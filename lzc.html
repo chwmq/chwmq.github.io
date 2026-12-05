@@ -3,85 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>罗志成转场</title>
+<title>视频 01</title>
 <style>
 :root{
   --bg:#ffffff;
   --ink:#000000;
-  --ar-num:1.7778;               /* 视频宽高比，JS 读取 metadata 后写入 */
-  --fit-w:calc((100dvh - 96px) * 1.7778);
+  --gap:8px;                      /* 视频框与网页边缘的间隙 */
   --radius:18px;
-  --line:rgba(0,0,0,.14);
-  --muted:rgba(0,0,0,.46);
+  --ease:cubic-bezier(.22,.61,.36,1);
   --sans:"Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
 }
 *,*::before,*::after{box-sizing:border-box}
+html{height:100%}
 html,body{height:100%}
 body{
   margin:0;background:var(--bg);color:var(--ink);
   font-family:var(--sans);
-  min-height:100dvh;
-  display:flex;align-items:center;justify-content:center;
-  padding:clamp(14px,3vmin,34px);
+  height:100dvh;padding:var(--gap);overflow:hidden;
 }
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 svg{display:block;fill:currentColor}
 
-/* ===== 黑色边框圆角长方形 ===== */
+/* ===== 视频框：与网页同尺寸，四周仅留 --gap 的间隙 ===== */
 .frame{
-  width:100%;max-width:var(--fit-w);
+  position:relative;
+  width:100%;height:100%;
   border:2px solid var(--ink);
   border-radius:var(--radius);
-  overflow:hidden;background:var(--bg);
+  overflow:hidden;background:#000;
   box-shadow:0 26px 64px -34px rgba(0,0,0,.55);
-  transition:max-width .35s cubic-bezier(.22,.61,.36,1);
+  transition:background-color .55s var(--ease);
 }
-.stage{
-  position:relative;width:100%;
-  aspect-ratio:var(--ar-num);
-  background:#000;
-}
+.stage{position:absolute;inset:0;background:#000}
 .stage video{width:100%;height:100%;object-fit:contain;display:block}
 
-/* 居中播放按钮 */
-.bigplay{
-  position:absolute;inset:0;margin:auto;width:68px;height:68px;border-radius:50%;
-  background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.75);
-  backdrop-filter:blur(3px);display:grid;place-items:center;
-  transition:opacity .3s cubic-bezier(.22,.61,.36,1),transform .3s cubic-bezier(.22,.61,.36,1);
+/* ===== 圆形点状进度条 ===== */
+.loader{
+  position:absolute;inset:0;z-index:6;background:#000;
+  display:grid;place-items:center;
+  transition:opacity .55s var(--ease),visibility .55s var(--ease);
 }
-.bigplay svg{width:22px;height:22px;fill:#fff;margin-left:4px}
-.bigplay:hover{background:rgba(255,255,255,.28);transform:scale(1.05)}
-.frame.playing .bigplay{opacity:0;pointer-events:none;transform:scale(.85)}
+.loader.done{opacity:0;visibility:hidden;pointer-events:none}
+.loader__in{display:grid;justify-items:center;gap:24px}
+.ring{position:relative;width:64px;height:64px;animation:spin 9s linear infinite}
+.ring i{
+  position:absolute;top:50%;left:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;
+  border-radius:50%;background:#fff;opacity:.16;
+  transform:rotate(var(--a)) translateY(-23px);
+  transition:opacity .3s var(--ease);
+}
+.ring i.on{opacity:1}
+.ring i.on:nth-child(3n){opacity:.7}
+.ring.wave i{opacity:.14;animation:wave 1.3s ease-in-out infinite;animation-delay:calc(var(--i) * -0.108s)}
+@keyframes wave{0%,100%{opacity:.12}32%{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader__txt{
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+  color:rgba(255,255,255,.5);text-align:center;line-height:2;
+}
+.loader__txt b{color:#fff;font-weight:400;font-variant-numeric:tabular-nums}
+.loader__txt span{display:block;font-size:10px;letter-spacing:.22em;color:rgba(255,255,255,.3)}
 
-/* ===== 控制条 ===== */
-.bar{
-  display:flex;align-items:center;gap:12px;
-  height:48px;padding:0 14px;
-  background:var(--bg);border-top:1px solid var(--ink);
+/* ===== 居中播放按钮 ===== */
+.bigplay-wrap{
+  position:absolute;inset:0;z-index:4;display:grid;place-items:center;align-content:center;gap:16px;
+  transition:opacity .4s var(--ease);pointer-events:none
 }
+.bigplay{
+  width:76px;height:76px;border-radius:50%;
+  background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.78);
+  backdrop-filter:blur(3px);display:grid;place-items:center;pointer-events:auto;
+  transition:background .3s var(--ease),transform .3s var(--ease);
+}
+.bigplay svg{width:24px;height:24px;fill:#fff;margin-left:4px}
+.bigplay:hover{background:rgba(255,255,255,.3);transform:scale(1.06)}
+.bigplay-cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;color:rgba(255,255,255,.72)}
+.frame.playing .bigplay-wrap,.frame.loading .bigplay-wrap{opacity:0;pointer-events:none}
+
+/* ===== 静音提示（自动播放通常被静音） ===== */
+.unmute{
+  position:absolute;top:14px;right:14px;z-index:5;
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.28);
+  padding:8px 12px;border-radius:999px;backdrop-filter:blur(6px);
+  transition:opacity .35s var(--ease),transform .35s var(--ease);
+}
+.unmute svg{width:14px;height:14px}
+.unmute[hidden]{display:none}
+.frame.idle .unmute{opacity:0;pointer-events:none}
+
+/* ===== 控制条：浮在画面底部 ===== */
+.bar{
+  position:absolute;left:0;right:0;bottom:0;z-index:5;
+  display:flex;align-items:center;gap:12px;
+  height:54px;padding:0 14px;
+  color:#fff;
+  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.72) 48%,rgba(0,0,0,.88));
+  transition:opacity .35s var(--ease),transform .35s var(--ease);
+}
+.frame.idle .bar{opacity:0;transform:translateY(12px);pointer-events:none}
 .icb{width:30px;height:30px;flex:0 0 auto;display:grid;place-items:center;border-radius:6px;
-  transition:background .2s ease,opacity .2s ease}
-.icb:hover{background:rgba(0,0,0,.07)}
+  transition:background .2s ease}
+.icb:hover{background:rgba(255,255,255,.16)}
 .icb svg{width:16px;height:16px}
-.t{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;
+.t{font-family:var(--mono);font-size:11.5px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums;
   letter-spacing:.02em;flex:0 0 auto}
 .spacer{flex:1 1 auto}
 .track{
   position:relative;flex:1 1 auto;height:22px;display:flex;align-items:center;
   cursor:pointer;touch-action:none;min-width:40px;outline:none
 }
-.track__bg{position:absolute;left:0;right:0;height:3px;border-radius:2px;background:rgba(0,0,0,.16)}
-.track__buf{position:absolute;left:0;height:3px;border-radius:2px;background:rgba(0,0,0,.3);width:0}
-.track__fill{position:absolute;left:0;height:3px;border-radius:2px;background:var(--ink);width:0}
-.track__knob{position:absolute;top:50%;left:0;width:11px;height:11px;border-radius:50%;background:var(--ink);
+.track__bg{position:absolute;left:0;right:0;height:3px;border-radius:2px;background:rgba(255,255,255,.26)}
+.track__buf{position:absolute;left:0;height:3px;border-radius:2px;background:rgba(255,255,255,.42);width:0}
+.track__fill{position:absolute;left:0;height:3px;border-radius:2px;background:#fff;width:0}
+.track__knob{position:absolute;top:50%;left:0;width:11px;height:11px;border-radius:50%;background:#fff;
   transform:translate(-50%,-50%) scale(.55);opacity:0;transition:opacity .2s ease,transform .2s ease}
 .track:hover .track__knob,.track.act .track__knob{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
 /* ===== 文件缺失提示 ===== */
 .empty{
-  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;
   gap:14px;text-align:center;padding:24px;background:#000;color:#fff
 }
 .frame.error .empty{display:flex}
@@ -92,38 +135,61 @@ svg{display:block;fill:currentColor}
   border:1px solid rgba(255,255,255,.4);padding:10px 16px;border-radius:999px;cursor:pointer;transition:.25s ease}
 .empty label:hover{background:#fff;color:#000}
 
-.frame:fullscreen{border:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;background:#000}
-.frame:fullscreen .stage{max-width:none;flex:1 1 auto;aspect-ratio:auto;height:calc(100dvh - 50px)}
-.frame:fullscreen .bar{background:#000;border-top:1px solid rgba(255,255,255,.18);color:#fff}
-.frame:fullscreen .t{color:rgba(255,255,255,.6)}
-.frame:fullscreen .track__bg{background:rgba(255,255,255,.2)}
-.frame:fullscreen .track__fill{background:#fff}
-.frame:fullscreen .track__knob{background:#fff}
-.frame:fullscreen .track__buf{background:rgba(255,255,255,.35)}
-.frame:fullscreen .icb:hover{background:rgba(255,255,255,.16)}
-.frame:fullscreen .empty{background:#000}
+.frame:fullscreen{border:0;border-radius:0;box-shadow:none}
+.frame:fullscreen .bar{height:58px}
 
 @media (max-width:560px){
-  .bar{gap:8px;padding:0 10px;height:44px}
+  .bar{gap:8px;padding:0 10px;height:48px}
   .t.hideSm{display:none}
   .frame{border-radius:14px}
+  .bigplay{width:62px;height:62px}
+  :root{--gap:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ring{animation:none}
 }
 </style>
 </head>
 <body>
-  <div class="frame" id="frame">
+  <div class="frame loading" id="frame">
     <div class="stage" id="stage">
-      <video id="video" playsinline preload="metadata" src="1.mp4"></video>
-      <button class="bigplay" id="bigPlay" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      <video id="video" playsinline preload="auto" muted></video>
+
+      <!-- 加载遮罩：圆形点状进度条 -->
+      <div class="loader" id="loader">
+        <div class="loader__in">
+          <div class="ring" id="ring"></div>
+          <div class="loader__txt">
+            <div>正在加载视频 <b id="loadPct">0%</b></div>
+            <span id="loadHint">LOADING</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 居中播放按钮（自动播放被拦截时的兜底入口） -->
+      <div class="bigplay-wrap">
+        <button class="bigplay" id="bigPlay" aria-label="播放">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <div class="bigplay-cap">点击播放</div>
+      </div>
+
+      <!-- 静音提示 -->
+      <button class="unmute" id="unmute" hidden>
+        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm16.5 3l2.8-2.8-1.4-1.4L18 10.6l-2.9-2.9-1.4 1.4 2.9 2.9-2.9 2.9 1.4 1.4 2.9-2.9 2.9 2.9 1.4-1.4z"/></svg>
+        声音已关闭 · 点击开启
+      </button>
+
       <div class="empty" id="empty">
-        <h4>视频已损坏</h4>
+        <h4>未找到视频文件</h4>
         <p>请把 <code>1.mp4</code> 放在本页面同级目录下，或直接选择本地视频文件。</p>
-        <!--<label for="filePick">选择本地视频</label>-->
+        <label for="filePick">选择本地视频</label>
         <input type="file" id="filePick" accept="video/*" hidden>
       </div>
     </div>
 
-    <div class="bar">
+    <!-- 控制条（浮在画面底部） -->
+    <div class="bar" id="bar">
       <button class="icb" id="playBtn" aria-label="播放 / 暂停">
         <svg id="icPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         <svg id="icPause" viewBox="0 0 24 24" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
@@ -134,13 +200,13 @@ svg{display:block;fill:currentColor}
         <div class="track__bg"><div class="track__buf" id="buf"></div><div class="track__fill" id="fill"></div></div>
         <div class="track__knob" id="knob"></div>
       </div>
-      <span class="t" id="tDur">00:00</span>
+      <span class="t hideSm" id="tDur">00:00</span>
       <span class="spacer"></span>
-      <button class="icb" id="muteBtn" aria-label="静音" aria-pressed="false">
+      <button class="icb" id="muteBtn" aria-label="静音 / 取消静音" aria-pressed="false">
         <svg id="icVol" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4z"/></svg>
         <svg id="icMute" viewBox="0 0 24 24" style="display:none"><path d="M3 9v6h4l5 5V4L7 9H3zm16.5 3l2.8-2.8-1.4-1.4L18 10.6l-2.9-2.9-1.4 1.4 2.9 2.9-2.9 2.9 1.4 1.4 2.9-2.9 2.9 2.9 1.4-1.4z"/></svg>
       </button>
-      <button class="icb" id="fsBtn" aria-label="全屏">
+      <button class="icb" id="fsBtn" aria-label="全屏 / 退出全屏">
         <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
       </button>
     </div>
@@ -149,80 +215,270 @@ svg{display:block;fill:currentColor}
 <script>
 (function(){
   "use strict";
-  var $ = function(s){ return document.querySelector(s); };
-  var frame=$("#frame"), video=$("#video"), stage=$("#stage"), bar=$(".bar");
+  var $=function(s){ return document.querySelector(s); };
+  var frame=$("#frame"), video=$("#video"), stage=$("#stage"), bar=$("#bar");
   var track=$("#track"), fill=$("#fill"), buf=$("#buf"), knob=$("#knob");
   var tCur=$("#tCur"), tDur=$("#tDur");
-  var state={ar:16/9,dur:0};
+  var loader=$("#loader"), ring=$("#ring"), loadPct=$("#loadPct"), loadHint=$("#loadHint");
+  var state={dur:0,ready:false,mode:"blob",idle:null};
 
+  /* =====================================================================
+     视频来源配置 —— 两套方案，二选一
+     ---------------------------------------------------------------------
+     方案 A（当前启用）：本地视频
+        与 index.html 同级目录的文件；文件名可以是中文或纯 ASCII。
+     方案 B（已注释禁用）：链接视频
+        取消下面 mode / remoteUrl 两行的注释即可切换到远程直链，
+        链接需支持 CORS（否则自动退回流式播放，仍可正常观看）。
+     ===================================================================== */
+  var CONFIG = {
+    // ---------- 方案 A：本地视频（启用中）----------
+    mode: "local",
+    sources: ["1.mp4"],                 // 依次尝试，404 则换下一个
+
+    // ---------- 方案 B：链接视频（禁用，取消注释即可启用）----------
+    // mode: "remote",
+    // remoteUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+  };
+  /* ===================================================================== */
+
+  /* 超过该体积则放弃整体读取，改用流式播放（GitHub 单文件上限 100MB） */
+  var MAX_BLOB=100*1024*1024;
+
+  /* ---------- 圆形点阵 ---------- */
+  var DOTS=12,dots=[];
+  for(var i=0;i<DOTS;i++){
+    var d=document.createElement("i");
+    d.style.setProperty("--a",(360/DOTS*i)+"deg");
+    d.style.setProperty("--i",i);
+    ring.appendChild(d); dots.push(d);
+  }
+  function setProgress(p){
+    p=Math.max(0,Math.min(100,p));
+    var lit=Math.round(p/100*DOTS);
+    for(var i=0;i<DOTS;i++) dots[i].classList.toggle("on", i<lit);
+    loadPct.textContent=Math.round(p)+"%";
+  }
+  function setIndeterminate(){
+    ring.classList.add("wave");
+    loadPct.textContent="…";
+    loadHint.textContent="DOWNLOADING";
+  }
+  function open(){
+    if(state.ready) return;
+    state.ready=true;
+    ring.classList.remove("wave");
+    setProgress(100);
+    loader.classList.add("done");
+    frame.classList.remove("loading");
+    autoplay();                 /* 就绪后自动播放 */
+  }
+  function fail(){
+    loader.classList.add("done");
+    frame.classList.remove("loading");
+    frame.classList.add("error");
+  }
+
+  /* ---------- 自动播放 ---------- */
+  function autoplay(){
+    var p;
+    video.muted=false;                      /* 先尝试有声自动播放 */
+    try{ p=video.play(); }catch(e){ video.muted=true; syncMute(); return; }
+    if(p&&p.catch){
+      p.catch(function(){
+        /* 浏览器拦截有声自动播放 → 静音后再试 */
+        video.muted=true;
+        syncMute();
+        video.play().catch(function(){});
+      });
+    }
+  }
+  function syncMute(){
+    $("#muteBtn").setAttribute("aria-pressed",String(video.muted));
+    $("#icVol").style.display=video.muted?"none":"block";
+    $("#icMute").style.display=video.muted?"block":"none";
+    $("#unmute").hidden=!video.muted;
+  }
+  $("#unmute").addEventListener("click",function(){
+    video.muted=false;
+    syncMute();
+    video.play().catch(function(){});
+  });
+
+  /* ---------- 加载 ---------- */
+  function loadStream(url){
+    state.mode="stream";
+    loadHint.textContent="STREAMING";
+    video.src=url;
+    video.load();
+  }
+  function bufferedPct(){
+    var d=state.dur||video.duration||0;
+    if(!d) return 0;
+    try{
+      var b=video.buffered;
+      for(var i=b.length-1;i>=0;i--){ if(b.end(i)>0) return Math.min(100,b.end(i)/d*100); }
+    }catch(e){}
+    return 0;
+  }
+  async function readBlob(res,len){
+    if(!len) setIndeterminate();
+    var reader=res.body.getReader(), chunks=[], received=0;
+    for(;;){
+      var r=await reader.read();
+      if(r.done) break;
+      chunks.push(r.value);
+      received+=r.value.byteLength;
+      if(len) setProgress(received/len*100);
+    }
+    ring.classList.remove("wave");
+    loadHint.textContent="READY";
+    video.src=URL.createObjectURL(new Blob(chunks,{type:"video/mp4"}));
+    video.load();
+  }
+
+  /* 方案 A：本地视频 */
+  async function bootLocal(){
+    for(var i=0;i<CONFIG.sources.length;i++){
+      var name=CONFIG.sources[i], url=encodeURI(name), res;
+      try{
+        res=await fetch(url,{cache:"force-cache"});
+      }catch(e){
+        loadStream(url); return;              /* file:// 或受限环境 → 流式 */
+      }
+      if(!res.ok) continue;                   /* 404 → 试下一个文件名 */
+      var len=Number(res.headers.get("content-length")||0);
+      if(len>MAX_BLOB){
+        try{ res.body&&res.body.cancel(); }catch(e){}
+        loadStream(url); return;              /* 体积过大 → 流式 */
+      }
+      if(!res.body){ loadStream(url); return; }
+      await readBlob(res,len);
+      return;
+    }
+    fail();
+  }
+
+  /* 方案 B：链接视频（默认注释禁用，启用后走这里） */
+  async function bootRemote(){
+    var url=CONFIG.remoteUrl, res;
+    try{
+      res=await fetch(url,{cache:"force-cache"});
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      var len=Number(res.headers.get("content-length")||0);
+      if(len>MAX_BLOB||!res.body){
+        try{ res.body&&res.body.cancel(); }catch(e){}
+        loadStream(url); return;
+      }
+      await readBlob(res,len);
+    }catch(e){
+      loadStream(url);                         /* 链接无 CORS → 直接流式播放 */
+    }
+  }
+
+  function boot(){
+    if(CONFIG.mode==="remote") bootRemote();
+    else bootLocal();
+  }
+
+  /* ---------- 媒体事件 ---------- */
+  video.addEventListener("loadedmetadata",function(){
+    state.dur=video.duration||0;
+    tDur.textContent=fmt(state.dur);
+    frame.classList.remove("error");
+    render();
+  });
+  video.addEventListener("progress",function(){
+    if(state.mode==="stream"){ setProgress(bufferedPct()); }
+    if(state.mode==="stream"&&video.readyState>=3) open();
+  });
+  video.addEventListener("canplay",function(){
+    if(state.mode==="stream") setProgress(bufferedPct());
+    if(video.readyState>=3) open();
+  });
+  video.addEventListener("loadeddata",function(){
+    if(state.mode==="stream") setProgress(bufferedPct());
+    if(video.readyState>=3) open();
+  });
+  video.addEventListener("error",function(){
+    if(state.mode==="stream"&&srcFallback()) return;
+    fail();
+  });
+  var tried=0;
+  function srcFallback(){
+    tried++;
+    if(tried<CONFIG.sources.length){
+      video.src=encodeURI(CONFIG.sources[tried]);
+      video.load();
+      return true;
+    }
+    return false;
+  }
+
+  /* 兜底：网络过慢时最长等待 60 秒后放行，避免用户被锁死 */
+  setTimeout(function(){
+    if(!state.ready){
+      loadHint.textContent="仍在加载，可稍后点击画面开始";
+      if(video.readyState>=2) open();
+    }
+  },60000);
+
+  /* ---------- 播放控制 ---------- */
   function fmt(s){
     if(!isFinite(s)||s<0) s=0;
     var m=Math.floor(s/60), x=Math.floor(s%60);
     return (m<10?"0":"")+m+":"+(x<10?"0":"")+x;
   }
-
-  /* ---------- 自适应：按视频比例 + 可用视口高度反推框体最大宽度 ---------- */
-  function layout(){
-    var pad=parseFloat(getComputedStyle(document.body).paddingLeft)||0;
-    var chrome=pad*2 + bar.offsetHeight + 4;          /* 页面留白 + 控制条 + 上下边框 */
-    document.documentElement.style.setProperty("--fit-w",
-      "calc((100dvh - " + chrome + "px) * " + state.ar + ")");
-  }
-  window.addEventListener("resize",layout);
-  window.addEventListener("orientationchange",function(){ setTimeout(layout,120); });
-  if(window.ResizeObserver){ new ResizeObserver(layout).observe(bar); }
-
-  /* ---------- 元数据 ---------- */
-  video.addEventListener("loadedmetadata",function(){
-    var w=video.videoWidth||1920, h=video.videoHeight||1080;
-    state.ar=w/h;
-    state.dur=video.duration||0;
-    document.documentElement.style.setProperty("--ar-num",String(state.ar));
-    document.querySelector('meta[name=viewport]');
-    tDur.textContent=fmt(state.dur);
-    frame.classList.remove("error");
-    layout();
-    render();
-  });
-  video.addEventListener("error",function(){
-    frame.classList.add("error");
-    state.ar=16/9;
-    document.documentElement.style.setProperty("--ar-num",String(state.ar));
-    layout();
-  });
-
-  /* ---------- 播放控制 ---------- */
   function toggle(){
-    if(video.paused||video.ended){ video.play().catch(function(){}); }
+    if(video.paused||video.ended){ autoplay(); }
     else video.pause();
   }
   $("#playBtn").addEventListener("click",toggle);
-  $("#bigPlay").addEventListener("click",toggle);
+  $("#bigPlay").addEventListener("click",function(e){ e.stopPropagation(); autoplay(); });
   video.addEventListener("click",toggle);
   video.addEventListener("play",function(){
     frame.classList.add("playing");
+    syncMute();
     $("#icPlay").style.display="none"; $("#icPause").style.display="block";
+    wake();
   });
   video.addEventListener("pause",function(){
     frame.classList.remove("playing");
+    frame.classList.remove("idle");
     $("#icPlay").style.display="block"; $("#icPause").style.display="none";
   });
   video.addEventListener("ended",function(){
     frame.classList.remove("playing");
+    frame.classList.remove("idle");
     $("#icPlay").style.display="block"; $("#icPause").style.display="none";
+  });
+
+  /* 控制条自动隐藏（仅播放中） */
+  function wake(){
+    frame.classList.remove("idle");
+    clearTimeout(state.idle);
+    state.idle=setTimeout(function(){
+      if(!video.paused&&!video.ended) frame.classList.add("idle");
+    },2600);
+  }
+  frame.addEventListener("mousemove",wake);
+  frame.addEventListener("touchstart",wake);
+  frame.addEventListener("mouseleave",function(){
+    if(!video.paused&&!video.ended) frame.classList.add("idle");
   });
 
   $("#muteBtn").addEventListener("click",function(){
     video.muted=!video.muted;
-    this.setAttribute("aria-pressed",String(video.muted));
-    $("#icVol").style.display=video.muted?"none":"block";
-    $("#icMute").style.display=video.muted?"block":"none";
+    syncMute();
+    if(!video.muted) video.play().catch(function(){});
   });
   $("#fsBtn").addEventListener("click",function(){
     if(document.fullscreenElement||document.webkitFullscreenElement){
       (document.exitFullscreen||document.webkitExitFullscreen).call(document);
     } else if(frame.requestFullscreen||frame.webkitRequestFullscreen){
       (frame.requestFullscreen||frame.webkitRequestFullscreen).call(frame);
+    } else if(video.webkitEnterFullscreen){
+      video.webkitEnterFullscreen();
     }
   });
 
@@ -268,10 +524,13 @@ svg{display:block;fill:currentColor}
     var f=e.target.files&&e.target.files[0]; if(!f) return;
     video.src=URL.createObjectURL(f);
     frame.classList.remove("error");
+    state.ready=false; state.mode="stream";
     video.load(); video.play().catch(function(){});
   });
 
-  layout(); render();
+  syncMute();
+  setProgress(0);
+  boot();
 })();
 </script>
 </body>
