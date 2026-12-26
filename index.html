@@ -27,12 +27,12 @@
             scroll-behavior: smooth;   /* 点击底部提示时平滑滚动 */
         }
 
-        /* ===== 配色：冷雾灰底 + 柔化的石板灰黑（不是纯白 #FFF / 纯黑 #000）===== */
+        /* ===== 配色：冷雾灰 + 石板黑（不是纯白 #FFF / 纯黑 #000）===== */
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
                          "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
             background-color: #F1F5F9;   /* 冷雾灰（slate-100）：带蓝调的雾面灰白 */
-            color: #334155;              /* slate-700：柔和的灰黑，不刺眼 */
+            color: #0F172A;              /* 石板黑（slate-900） */
             overflow-x: hidden;
 
             min-height: 100vh;
@@ -76,15 +76,15 @@
             letter-spacing: clamp(4px, 1.6vw, 14px);
             /* 抵消最后一个字母后面的字距，让标题视觉居中 */
             padding-left: clamp(4px, 1.6vw, 14px);
-            color: #334155;
+            color: #0F172A;
             line-height: 1;
             text-align: center;
             max-width: 100%;
         }
 
-        /* 标题链接：石板灰黑、无下划线 */
+        /* 标题链接：石板黑、无下划线 */
         .title-link {
-            color: #334155;
+            color: #0F172A;
             text-decoration: none;
         }
 
@@ -99,9 +99,9 @@
         .search-wrap {
             display: flex;
             align-items: center;
-            border: 2px solid #475569;   /* slate-600：柔和描边，替代纯黑 */
+            border: 2px solid #1E293B;   /* slate-800 描边，替代纯黑 */
             border-radius: 4px;
-            background: rgba(248, 250, 252, 0.86);   /* slate-50 半透，让彩虹隐约透出 */
+            background: rgba(248, 250, 252, 0.88);   /* slate-50 半透，让彩虹隐约透出 */
             width: 100%;
             max-width: 100%;
         }
@@ -116,7 +116,7 @@
             background: transparent;
             padding: 0 16px;
             font-family: inherit;
-            color: #334155;
+            color: #0F172A;
         }
 
         /* 输入框内的默认提示文字 */
@@ -138,7 +138,7 @@
 
         .arrow-btn {
             flex: none;            /* 按钮不参与压缩，始终完整可见 */
-            background: #475569;   /* slate-600 按钮，柔和不死黑 */
+            background: #1E293B;   /* slate-800 按钮，替代纯黑 */
             border: none;
             cursor: pointer;
             height: clamp(44px, 11vw, 56px);
@@ -167,7 +167,7 @@
             flex-direction: column;
             align-items: center;
             padding: 6px 12px;
-            color: #475569;          /* slate-600 */
+            color: #1E293B;          /* slate-800 */
             text-decoration: none;
             opacity: 0.55;
             transition: opacity 0.2s ease;
@@ -209,31 +209,31 @@
             text-align: center;
             margin-top: 8px;
             font-size: 14px;
-            color: #475569;
+            color: #1E293B;
             text-decoration: underline;
         }
         .anon-link:hover {
             color: #334155;
         }
 
-        /* ===== 背景：渐变蒙化彩虹（轻雾化，能看出色彩过渡）===== */
+        /* ===== 背景：渐变彩色虹（轻雾化，色彩层次清晰可见）===== */
         .bg-rainbow {
             position: fixed;
-            inset: -3%;                 /* 略大于视口，模糊后边缘不露白 */
+            inset: -2%;                 /* 略大于视口，模糊后边缘不露白 */
             z-index: 0;
             pointer-events: none;
             background: linear-gradient(135deg,
-                #ffc2c9 0%,
-                #ffd9b0 16%,
-                #fff4bf 33%,
-                #c4f1cf 50%,
-                #b7dcff 68%,
-                #d0c1ff 85%,
-                #ffc2e6 100%);
+                #ffb8c2 0%,
+                #ffd49a 16%,
+                #fff2a8 33%,
+                #b4efc4 50%,
+                #a4d2ff 68%,
+                #c7b3ff 85%,
+                #ffb3e2 100%);
             background-size: 160% 160%;
             background-position: 20% 30%;
-            filter: blur(28px) saturate(112%);
-            opacity: 0.62;
+            filter: blur(10px) saturate(120%);
+            opacity: 0.7;
             transform: translateZ(0);
         }
 
@@ -264,7 +264,7 @@
             -webkit-backdrop-filter: blur(16px) saturate(150%);
             border: 1px solid rgba(255, 255, 255, 0.85);
             box-shadow:
-                0 10px 30px rgba(51, 65, 85, 0.08),
+                0 10px 30px rgba(15, 23, 42, 0.08),
                 inset 0 1px 0 rgba(255, 255, 255, 0.95),
                 inset 0 -1px 0 rgba(255, 255, 255, 0.40);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -284,14 +284,14 @@
         .article-card:hover {
             transform: translateY(-2px);
             box-shadow:
-                0 14px 36px rgba(51, 65, 85, 0.12),
+                0 14px 36px rgba(15, 23, 42, 0.12),
                 inset 0 1px 0 rgba(255, 255, 255, 0.95);
         }
 
         .article-title {
             font-size: 16px;
             font-weight: 600;
-            color: #334155;
+            color: #0F172A;
             line-height: 1.35;
             margin-bottom: 6px;
         }
@@ -321,12 +321,12 @@
             min-width: 40px;
             height: 40px;
             padding: 0 10px;
-            border: 1px solid rgba(51, 65, 85, 0.16);
+            border: 1px solid rgba(15, 23, 42, 0.14);
             border-radius: 999px;
             background: rgba(248, 250, 252, 0.82);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
-            color: #475569;   /* slate-600 */
+            color: #334155;   /* slate-700 */
             font-size: 14px;
             font-weight: 600;
             font-family: inherit;
@@ -334,17 +334,17 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 8px rgba(51, 65, 85, 0.06);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
             transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
         .page-btn:hover:not(:disabled):not(.active) {
             transform: translateY(-3px);
-            border-color: rgba(51, 65, 85, 0.42);
-            box-shadow: 0 8px 18px rgba(51, 65, 85, 0.12);
-            color: #334155;
+            border-color: rgba(15, 23, 42, 0.40);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+            color: #0F172A;
         }
         .page-btn.active {
-            background: linear-gradient(135deg, #475569 0%, #64748B 100%);
+            background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
             color: #F8FAFC;
             border-color: transparent;
             transform: translateY(-2px) scale(1.06);
@@ -361,8 +361,8 @@
         }
 
         @keyframes page-glow {
-            0%, 100% { box-shadow: 0 8px 20px rgba(51, 65, 85, 0.26); }
-            50% { box-shadow: 0 10px 26px rgba(51, 65, 85, 0.36), 0 0 0 4px rgba(255, 77, 109, 0.16); }
+            0%, 100% { box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28); }
+            50% { box-shadow: 0 10px 26px rgba(15, 23, 42, 0.40), 0 0 0 4px rgba(255, 77, 109, 0.16); }
         }
 
         /* ===== 底部动态信息 ===== */
@@ -375,7 +375,7 @@
             text-align: center;
             padding-top: 18px;
             margin-top: 8px;
-            border-top: 1px solid rgba(51, 65, 85, 0.10);
+            border-top: 1px solid rgba(15, 23, 42, 0.08);
             color: #64748B;
             font-size: 13px;
             line-height: 1.5;
@@ -405,8 +405,8 @@
             transition: color 0.2s ease, border-color 0.2s ease;
         }
         .coffee-link:hover {
-            color: #334155;
-            border-bottom-color: #334155;
+            color: #0F172A;
+            border-bottom-color: #0F172A;
         }
 
         /* 横屏手机 / 矮屏幕：整体再收一档，保证一屏放下 */
