@@ -90,7 +90,7 @@
             white-space: nowrap;
         }
 
-        /* 标题的每个字母：可单独跳动、掉落 */
+        /* 标题的每个字母：可单独抖动、掉落 */
         .letter {
             display: inline-block;
             cursor: pointer;
@@ -209,9 +209,6 @@
         @keyframes hint-bob {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(4px); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .scroll-hint svg { animation: none; }
         }
 
         /* 匿名提问链接 */
@@ -509,7 +506,6 @@
             </div>
             <p id="ageLine">CHWMQ年龄：--</p>
             <p id="runLine">本站年龄：--</p>
-            <p id="visitLine">本站访问：-- 次</p>
         </footer>
     </main>
 
@@ -555,12 +551,10 @@ input.addEventListener('keydown', (e) => {
 
 input.addEventListener('input', refreshHint);
 
-// ===== 点击撒彩屑（更干脆的短动画）=====
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ===== 点击撒彩屑 =====
 const CONFETTI_COLORS = ['#ff8fa3', '#ffb86b', '#ffe066', '#7ee2a8', '#6cc6ff', '#b39dff', '#ff9fe0'];
 
 function burstConfetti(x, y) {
-    if (reduceMotion) return;
     const count = 12;
     for (let i = 0; i < count; i++) {
         const p = document.createElement('span');
@@ -591,54 +585,78 @@ function burstConfetti(x, y) {
     }
 }
 
+// 鼠标左键 / 触屏点击都响应（不再根据系统“减少动态效果”开关屏蔽）
 document.addEventListener('pointerdown', function (e) {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     burstConfetti(e.clientX, e.clientY);
 }, { passive: true });
 
-// ===== 标题字母：鼠标碰到会跳动；点击则跳动 -> 掉落到页面最底部 -> 弹回原位 =====
+// ===== 标题字母：鼠标碰到会抖动；点击则自然下落 -> 反复反弹 -> 回到原位 =====
 const titleLink = document.querySelector('#titleLink');
 const letters = Array.from(document.querySelectorAll('.letter'));
 
-// 鼠标/触控笔划过：轻轻跳一下（0.4 秒）
-function hopLetter(letter) {
-    if (!letter || reduceMotion) return;
-    if (letter.dataset.dropping === '1' || letter.dataset.hopping === '1') return;
-    letter.dataset.hopping = '1';
+// 鼠标/触控笔划过：左右抖动（0.4 秒）
+function shakeLetter(letter) {
+    if (!letter) return;
+    if (letter.dataset.dropping === '1' || letter.dataset.shaking === '1') return;
+    if (Number(letter.dataset.cooldown || 0) > Date.now()) return;   // 刚掉完弹回来时不立刻抖动
+    letter.dataset.shaking = '1';
     const dir = Math.random() < 0.5 ? -1 : 1;
     const anim = letter.animate([
-        { transform: 'translateY(0) rotate(0deg) scale(1)', offset: 0, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
-        { transform: 'translateY(-18px) rotate(' + (dir * 4) + 'deg) scale(1.06)', offset: 0.4, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
-        { transform: 'translateY(0) rotate(0deg) scale(1)', offset: 1 }
-    ], { duration: 400 });
-    anim.onfinish = anim.oncancel = function () { delete letter.dataset.hopping; };
+        { transform: 'translate(0px, 0px) rotate(0deg)', offset: 0 },
+        { transform: 'translate(' + (dir * 3) + 'px, -2px) rotate(' + (dir * 4) + 'deg)', offset: 0.15 },
+        { transform: 'translate(' + (dir * -3) + 'px, 0px) rotate(' + (dir * -4) + 'deg)', offset: 0.3 },
+        { transform: 'translate(' + (dir * 3) + 'px, 0px) rotate(' + (dir * 3) + 'deg)', offset: 0.45 },
+        { transform: 'translate(' + (dir * -2) + 'px, 0px) rotate(' + (dir * -3) + 'deg)', offset: 0.6 },
+        { transform: 'translate(' + (dir * 1.5) + 'px, 0px) rotate(' + (dir * 1.5) + 'deg)', offset: 0.75 },
+        { transform: 'translate(0px, 0px) rotate(0deg)', offset: 1 }
+    ], { duration: 400, easing: 'ease-in-out' });
+    anim.onfinish = anim.oncancel = function () { delete letter.dataset.shaking; };
 }
 
-// 点击：跳一下 -> 掉到屏幕最底部 -> 小弹一下 -> 弹回原位（全程 1 秒）
+// 点击：自然落下 -> 触底反复反弹（越弹越矮）-> 飞回原位（全程 1.4 秒）
 function dropLetter(letter) {
     if (!letter || letter.dataset.dropping === '1') return;
     if (letter.getAnimations) {
         letter.getAnimations().forEach(function (a) { a.cancel(); });
     }
-    delete letter.dataset.hopping;
+    delete letter.dataset.shaking;
     letter.dataset.dropping = '1';
+    letter.dataset.cooldown = String(Date.now() + 2200);
 
     const rect = letter.getBoundingClientRect();
-    // 落到当前可视区域的最底部：目标点 = 视口底部往上留 6px
+    // 落到屏幕最底部：目标点 = 视口底部往上留 6px
     const dy = Math.max(0, window.innerHeight - rect.bottom - 6);
     const dir = Math.random() < 0.5 ? -1 : 1;
+
+    // 构造某一时刻的姿态：高度 y + 旋转 deg，squash=true 时触地压扁一点
+    function at(y, deg, squash) {
+        return 'translateY(' + y + 'px) rotate(' + (dir * deg) + 'deg)' + (squash ? ' scale(1.04, 0.94)' : '');
+    }
+
+    const h1 = dy * 0.26;   // 第一次反弹高度
+    const h2 = dy * 0.10;   // 第二次
+    const h3 = dy * 0.035;  // 第三次
+
+    const fallStart = 'cubic-bezier(0.4, 0, 0.9, 0.45)';   // 自由落体：越落越快
+    const fall      = 'cubic-bezier(0.5, 0, 0.9, 0.55)';
+    const rise      = 'cubic-bezier(0.2, 0.7, 0.35, 1)';    // 弹起：越近顶点越慢
+    const home      = 'cubic-bezier(0.35, 0, 0.25, 1)';     // 回到原位
 
     letter.style.position = 'relative';
     letter.style.zIndex = '5';
 
     const anim = letter.animate([
-        { transform: 'translateY(0) rotate(0deg) scale(1)', offset: 0, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' },
-        { transform: 'translateY(-30px) rotate(' + (dir * 6) + 'deg) scale(1.06)', offset: 0.15, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
-        { transform: 'translateY(' + dy + 'px) rotate(' + (dir * 14) + 'deg) scale(1)', offset: 0.5, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' },
-        { transform: 'translateY(' + (dy - 20) + 'px) rotate(' + (dir * 8) + 'deg) scale(1)', offset: 0.64, easing: 'ease-in' },
-        { transform: 'translateY(' + dy + 'px) rotate(' + (dir * 12) + 'deg) scale(1)', offset: 0.74, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
-        { transform: 'translateY(0) rotate(0deg) scale(1)', offset: 1 }
-    ], { duration: 1000 });
+        { transform: at(0, 0, false),        offset: 0,    easing: fallStart },
+        { transform: at(dy, 16, true),        offset: 0.28, easing: rise },      // 第一次触底
+        { transform: at(dy - h1, 7, false),   offset: 0.42, easing: fall },      // 第一次弹起顶点
+        { transform: at(dy, 13, true),        offset: 0.56, easing: rise },      // 第二次触底
+        { transform: at(dy - h2, -3, false),  offset: 0.67, easing: fall },      // 第二次弹起顶点
+        { transform: at(dy, 9, true),         offset: 0.77, easing: rise },      // 第三次触底
+        { transform: at(dy - h3, 2, false),   offset: 0.84, easing: fall },      // 第三次弹起顶点
+        { transform: at(dy, 5, false),        offset: 0.89, easing: home },      // 停稳后飞回
+        { transform: at(0, 0, false),         offset: 1 }
+    ], { duration: 1400 });
 
     anim.onfinish = anim.oncancel = function () {
         letter.style.position = '';
@@ -649,7 +667,7 @@ function dropLetter(letter) {
 
 letters.forEach(function (letter) {
     letter.addEventListener('pointerenter', function (e) {
-        if (e.pointerType === 'mouse' || e.pointerType === 'pen') hopLetter(letter);
+        if (e.pointerType === 'mouse' || e.pointerType === 'pen') shakeLetter(letter);
     });
 });
 
@@ -658,44 +676,6 @@ titleLink.addEventListener('click', function (e) {
     const letter = e.target.closest('.letter');
     dropLetter(letter || letters[0]);
 });
-
-// ===== 访问次数（第三方免费计数服务，失败时退回本地计数）=====
-const visitLine = document.querySelector('#visitLine');
-const VISIT_KEY = 'chwmq_github_io_home_visits';
-
-function showVisits(n) {
-    if (!visitLine) return;
-    visitLine.textContent = '本站访问：' + Number(n).toLocaleString('zh-CN') + ' 次';
-}
-
-(function countVisit() {
-    const hasAbort = typeof AbortController !== 'undefined';
-    const ctrl = hasAbort ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
-    const opts = { cache: 'no-store' };
-    if (ctrl) opts.signal = ctrl.signal;
-
-    fetch('https://countapi.mileshilliard.com/api/v1/hit/' + VISIT_KEY, opts)
-        .then(function (r) {
-            if (!r.ok) throw new Error('bad status');
-            return r.json();
-        })
-        .then(function (data) {
-            if (timer) clearTimeout(timer);
-            const n = parseInt(data && data.value, 10);
-            if (!isFinite(n)) throw new Error('bad data');
-            showVisits(n);
-        })
-        .catch(function () {
-            if (timer) clearTimeout(timer);
-            // 计数服务不可达时：用本地计数保证页面上仍有数字
-            let local = 0;
-            try { local = parseInt(localStorage.getItem('chwmq_local_visits') || '0', 10) || 0; } catch (err) {}
-            local += 1;
-            try { localStorage.setItem('chwmq_local_visits', String(local)); } catch (err) {}
-            showVisits(local);
-        });
-})();
 
 // ===== 文章列表（每页最多 10 条）=====
 // 在此数组中添加/修改文章：title=标题，intro=简介；可选 url=点击后打开的文章链接
