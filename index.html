@@ -374,24 +374,23 @@
             background: #ffffff;
             box-shadow: 0 0 8px 2px rgba(255, 45, 138, 0.9), 0 0 14px 4px rgba(168, 85, 247, 0.55);
         }
-        /* 正在播放时跳动的音律柱：贴在输入框上沿右侧，矮一点，不占歌词位置 */
+        /* 正在播放时跳动的音律柱：就放在进度条正上方，矮矮一排 */
         .eq {
-            position: absolute;
-            right: 8px;
-            bottom: calc(100% + 4px);
+            position: relative;
+            z-index: 1;
             display: inline-flex;
             align-items: flex-end;
-            gap: 2px;
+            gap: 3px;
             height: 9px;
+            margin-bottom: 5px;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s ease;
-            z-index: 4;
         }
         .eq.on { opacity: 1; }
         .eq i {
             display: block;
-            width: 2.5px;
+            width: 3px;
             height: 100%;
             border-radius: 2px;
             background: linear-gradient(180deg, #ff2d8a, #a855f7);
@@ -430,15 +429,6 @@
             pointer-events: none;
             border: 2px solid rgba(255, 45, 138, 0.85);
             box-shadow: 0 0 10px rgba(168, 85, 247, 0.65), inset 0 0 6px rgba(56, 189, 248, 0.5);
-        }
-        /* 点击开启音乐时的大光圈 */
-        .start-ripple {
-            position: fixed;
-            z-index: 9996;
-            border-radius: 50%;
-            pointer-events: none;
-            border: 2px solid rgba(255, 255, 255, 0.95);
-            box-shadow: 0 0 22px rgba(255, 108, 190, 0.65), inset 0 0 16px rgba(120, 200, 255, 0.55);
         }
         /* 点击开启音乐时飘起的彩色音符 */
         .music-note {
@@ -838,9 +828,6 @@
                             <path d="M5 12h14M14 7l5 5-5 5"></path>
                         </svg>
                     </button>
-
-                    <!-- 播放中跳动的音律柱：贴在输入框上沿右侧，矮小不抢眼 -->
-                    <span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
                 </div>
 
                 <!-- 显示将要打开的文件名，方便确认拼接结果 -->
@@ -849,6 +836,8 @@
                 <!-- 歌词：按 LRC 真实时间轴逐字跳动，跟随《园游会》音频进度 + 底部进度条 -->
                 <div class="lyric-wrap">
                     <div class="lyric-line intro" id="lyricLine"><span class="note">♪</span> 《园游会》</div>
+                    <!-- 播放中跳动的音律柱：就在进度条正上方，矮小不抢眼 -->
+                    <span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
                     <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
                 </div>
 
@@ -1018,31 +1007,12 @@ document.addEventListener('visibilitychange', function () {
     if (!document.hidden) tryStartAudio();
 });
 
-// ===== 点击页面开始播放《园游会》时：美丽的光圈 + 飘起的彩色音符 =====
+// ===== 点击页面开始播放《园游会》时：只飘起彩色音符（不再显示光圈） =====
 let celebrated = false;
 
 function celebrateMusicStart(x, y) {
     if (celebrated) return;
     celebrated = true;
-
-    // 3 层由小变大的发光光圈（白粉 / 天蓝 / 淡黄）
-    const rippleColors = ['rgba(255, 150, 210, 0.95)', 'rgba(120, 200, 255, 0.9)', 'rgba(255, 225, 120, 0.85)'];
-    const base = 90;
-    for (let r = 0; r < 3; r++) {
-        const ring = document.createElement('span');
-        ring.className = 'start-ripple';
-        ring.style.left = (x - base / 2) + 'px';
-        ring.style.top = (y - base / 2) + 'px';
-        ring.style.width = base + 'px';
-        ring.style.height = base + 'px';
-        ring.style.borderColor = rippleColors[r];
-        document.body.appendChild(ring);
-        const anim = ring.animate([
-            { transform: 'scale(0.2)', opacity: 0.9 },
-            { transform: 'scale(16)', opacity: 0 }
-        ], { duration: 1150, delay: r * 120, easing: 'cubic-bezier(0.16, 0.7, 0.3, 1)', fill: 'both' });
-        anim.onfinish = anim.oncancel = function () { ring.remove(); };
-    }
 
     // 彩色音符从点击处向上飘起
     const notes = ['♪', '♫', '♬', '♪', '♫', '♩', '♪', '♫', '♬', '♪'];
@@ -1068,7 +1038,7 @@ function celebrateMusicStart(x, y) {
     }
 }
 
-// 第一次真实点击/触摸页面：尝试开播，成功后放光圈和音符
+// 第一次真实点击/触摸页面：尝试开播，成功后飘出彩色音符
 window.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (audioPlaying || celebrated || loadFailed) return;
