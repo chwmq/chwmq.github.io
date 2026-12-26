@@ -437,17 +437,6 @@
             color: #334155;
         }
 
-        /* ===== 点击玻璃碎裂：点击处一小块半透明玻璃碎成几片，落一地后再复原 ===== */
-        .glass-shard {
-            position: fixed;
-            z-index: 9999;
-            pointer-events: none;
-            will-change: transform, opacity;
-            background:
-                linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(214, 240, 255, 0.70) 42%, rgba(255, 255, 255, 0.55) 100%);
-            filter: drop-shadow(0 1px 2px rgba(100, 150, 200, 0.35));
-        }
-
         /* ===== 背景：渐变彩虹（颜色均匀分布，适度雾化）===== */
         .bg-rainbow {
             position: fixed;
@@ -1308,57 +1297,155 @@ function frame(now) {
 
 requestAnimationFrame(frame);
 
-// ===== 点击玻璃碎裂：点击处一小块半透明玻璃碎成 12 片，落到下方散一地，再回归原位“复原”后消失 =====
-function burstGlass(x, y) {
-    const N = 12;          // 碎片数量
-    const R = 36;          // 玻璃碎片盘半径
-    const base = Math.random() * Math.PI * 2;   // 随机裂纹朝向，每次都不一样
-    const pts = [];
-    for (let i = 0; i < N; i++) {
-        const a = base + (i / N) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
-        const r = R * (0.85 + Math.random() * 0.25);
-        pts.push({ x: R + Math.cos(a) * r, y: R + Math.sin(a) * r, a: a });
+// ===== 点击整页玻璃碎裂：以点击处为撞击点，全屏切成许多不规则玻璃块（Voronoi 裂纹），
+// 撞击点附近碎块细密、边缘块大，像真玻璃一样一块块倾倒坠落，落完自动恢复原页面 =====
+function shatterPage(x, y) {
+    if (document.querySelector('.shatter-layer')) return;   // 正在碎时不重复叠加
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const NS = 'http://www.w3.org/2000/svg';
+
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'shatter-layer');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    svg.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;overflow:hidden;';
+
+    // 真实玻璃质感：斜向高光渐变 + 边缘白色折射描边 + 撞击闪光
+    const defs = document.createElementNS(NS, 'defs');
+    defs.innerHTML =
+        '<linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">' +
+            '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>' +
+            '<stop offset="22%" stop-color="#d9f0ff" stop-opacity="0.30"/>' +
+            '<stop offset="46%" stop-color="#ffffff" stop-opacity="0.10"/>' +
+            '<stop offset="70%" stop-color="#bfe2ff" stop-opacity="0.36"/>' +
+            '<stop offset="100%" stop-color="#ffffff" stop-opacity="0.52"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="glassEdge" x1="0%" y1="0%" x2="100%" y2="100%">' +
+            '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>' +
+            '<stop offset="50%" stop-color="#a9d8ff" stop-opacity="0.75"/>' +
+            '<stop offset="100%" stop-color="#ffffff" stop-opacity="0.9"/>' +
+        '</linearGradient>' +
+        '<radialGradient id="impactFlash">' +
+            '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>' +
+            '<stop offset="60%" stop-color="#cfeaff" stop-opacity="0.45"/>' +
+            '<stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>' +
+        '</radialGradient>';
+    svg.appendChild(defs);
+
+    // 撒种子点：网格随机抖动铺满全屏 + 撞击点周围加密（碎得更细）
+    const seeds = [];
+    const cols = Math.max(4, Math.round(W / 170));
+    const rows = Math.max(4, Math.round(H / 170));
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            seeds.push({
+                x: (c + 0.5 + (Math.random() - 0.5) * 0.85) * W / cols,
+                y: (r + 0.5 + (Math.random() - 0.5) * 0.85) * H / rows
+            });
+        }
+    }
+    for (let i = 0; i < 9; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const rr = 12 + Math.random() * 72;
+        seeds.push({ x: x + Math.cos(a) * rr, y: y + Math.sin(a) * rr });
+    }
+    seeds.push({ x: x + (Math.random() - 0.5) * 10, y: y + (Math.random() - 0.5) * 10 });
+
+    // 半平面裁剪：保留更靠近 seed 的一侧
+    function clipHalfPlane(poly, mx, my, nx, ny) {
+        const out = [];
+        for (let i = 0; i < poly.length; i++) {
+            const A = poly[i];
+            const B = poly[(i + 1) % poly.length];
+            const da = (A.x - mx) * nx + (A.y - my) * ny;
+            const db = (B.x - mx) * nx + (B.y - my) * ny;
+            if (da <= 0) out.push(A);
+            if ((da < 0 && db > 0) || (da > 0 && db < 0)) {
+                const t = da / (da - db);
+                out.push({ x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t });
+            }
+        }
+        return out;
     }
 
-    for (let i = 0; i < N; i++) {
-        const p1 = pts[i];
-        const p2 = pts[(i + 1) % N];
-        // 裂纹中心略微抖动，每片都是不规则三角碎片
-        const cx = R + (Math.random() - 0.5) * 8;
-        const cy = R + (Math.random() - 0.5) * 8;
-        const shard = document.createElement('span');
-        shard.className = 'glass-shard';
-        shard.style.left = (x - R) + 'px';
-        shard.style.top = (y - R) + 'px';
-        shard.style.width = (R * 2) + 'px';
-        shard.style.height = (R * 2) + 'px';
-        shard.style.clipPath = 'polygon(' + cx + 'px ' + cy + 'px, ' + p1.x + 'px ' + p1.y + 'px, ' + p2.x + 'px ' + p2.y + 'px)';
-        shard.style.webkitClipPath = shard.style.clipPath;
-        document.body.appendChild(shard);
+    const rect = [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }];
+    let maxEnd = 0;
 
-        // 每片朝自己的方向飞出一点，再整体向下掉
-        const midA = (p1.a + (i + 1 === N ? base + Math.PI * 2 : pts[i + 1].a)) / 2;
-        const dx = Math.cos(midA) * (8 + Math.random() * 10);
-        const dy = Math.sin(midA) * (6 + Math.random() * 8) + 20 + Math.random() * 12;
-        const rot = (Math.random() - 0.5) * 70;
-        const dur = 620 + Math.random() * 140;
-        const delay = Math.random() * 30;
+    for (let i = 0; i < seeds.length; i++) {
+        const si = seeds[i];
+        let poly = rect;
+        for (let j = 0; j < seeds.length; j++) {
+            if (i === j) continue;
+            const sj = seeds[j];
+            poly = clipHalfPlane(poly, (si.x + sj.x) / 2, (si.y + sj.y) / 2, sj.x - si.x, sj.y - si.y);
+            if (poly.length < 3) break;
+        }
+        if (poly.length < 3) continue;
 
-        const anim = shard.animate([
+        // 算质心，用于判断碎片飞散方向与下落距离
+        let cx = 0, cy = 0;
+        for (let k = 0; k < poly.length; k++) { cx += poly[k].x; cy += poly[k].y; }
+        cx /= poly.length;
+        cy /= poly.length;
+
+        const pts = poly.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+        const polyEl = document.createElementNS(NS, 'polygon');
+        polyEl.setAttribute('points', pts);
+        polyEl.setAttribute('fill', 'url(#glassGrad)');
+        polyEl.setAttribute('fill-opacity', (0.55 + Math.random() * 0.45).toFixed(2));
+        polyEl.setAttribute('stroke', 'url(#glassEdge)');
+        polyEl.setAttribute('stroke-width', '1.1');
+        polyEl.setAttribute('stroke-linejoin', 'round');
+        polyEl.style.transformBox = 'fill-box';
+        polyEl.style.transformOrigin = '50% 50%';
+        polyEl.style.willChange = 'transform';
+        svg.appendChild(polyEl);
+
+        // 从撞击点向外崩开一点，再像受重力一样倾倒坠落
+        const dist = Math.hypot(cx - x, cy - y);
+        const ang = Math.atan2(cy - y, cx - x);
+        const popDx = Math.cos(ang) * (5 + Math.random() * 11);
+        const popDy = Math.sin(ang) * (5 + Math.random() * 11) + 3;
+        const fallDx = popDx * 2.2 + (Math.random() - 0.5) * 46;
+        const fallDy = (H - cy) + 220 + Math.random() * 140;
+        const rot = (Math.random() < 0.5 ? -1 : 1) * (35 + Math.random() * 165);
+        const dur = 780 + Math.random() * 360;
+        const delay = Math.min(520, dist * 0.42 + Math.random() * 40);
+        maxEnd = Math.max(maxEnd, delay + dur);
+
+        const anim = polyEl.animate([
             { transform: 'translate(0px, 0px) rotate(0deg)', opacity: 1 },
-            { transform: 'translate(' + (dx * 0.7).toFixed(1) + 'px, ' + (dy * 0.55).toFixed(1) + 'px) rotate(' + (rot * 0.5).toFixed(1) + 'deg)', opacity: 1, offset: 0.32, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
-            { transform: 'translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg)', opacity: 0.95, offset: 0.58, easing: 'cubic-bezier(0.3, 0, 0.4, 1)' },
-            { transform: 'translate(' + (dx * 1.08).toFixed(1) + 'px, ' + (dy + 10).toFixed(1) + 'px) rotate(' + (rot * 1.2).toFixed(1) + 'deg)', opacity: 0.9, offset: 0.72, easing: 'cubic-bezier(0.3, 0.6, 0.3, 1)' },
-            { transform: 'translate(0px, 0px) rotate(0deg)', opacity: 0 }
-        ], { duration: dur, delay: delay, fill: 'both' });
-        anim.onfinish = anim.oncancel = function () { shard.remove(); };
+            { transform: 'translate(' + popDx.toFixed(1) + 'px, ' + popDy.toFixed(1) + 'px) rotate(' + (rot * 0.07).toFixed(1) + 'deg)', opacity: 1, offset: 0.12, easing: 'cubic-bezier(0.15, 0.75, 0.3, 1)' },
+            { transform: 'translate(' + fallDx.toFixed(1) + 'px, ' + fallDy.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg)', opacity: 0.9 }
+        ], { duration: dur, delay: delay, fill: 'both', easing: 'cubic-bezier(0.45, 0.05, 0.8, 0.62)' });
+        anim.onfinish = anim.oncancel = function () { polyEl.remove(); };
     }
+
+    // 撞击点的白色闪光
+    const flash = document.createElementNS(NS, 'circle');
+    flash.setAttribute('cx', x);
+    flash.setAttribute('cy', y);
+    flash.setAttribute('r', 30);
+    flash.setAttribute('fill', 'url(#impactFlash)');
+    flash.style.transformBox = 'fill-box';
+    flash.style.transformOrigin = '50% 50%';
+    svg.appendChild(flash);
+    const fa = flash.animate([
+        { transform: 'scale(0.2)', opacity: 1 },
+        { transform: 'scale(2.6)', opacity: 0 }
+    ], { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'both' });
+    fa.onfinish = fa.oncancel = function () { flash.remove(); };
+
+    document.body.appendChild(svg);
+    setTimeout(function () { svg.remove(); }, maxEnd + 120);
 }
 
 // 鼠标左键 / 触屏点击都响应
 document.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    burstGlass(e.clientX, e.clientY);
+    shatterPage(e.clientX, e.clientY);
 }, { passive: true });
 
 // ===== 标题字母：鼠标碰到会抖动；点击自然下落并反复反弹，停在页面最底部；再点它才飞回原位 =====
