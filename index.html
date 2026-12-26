@@ -235,7 +235,7 @@
             fill: none;
         }
 
-        /* ===== 歌词：霓虹光晕 + 彩虹流动渐变 + 逐字跳动 + 冲击波/火花粒子 + 进度条 ===== */
+        /* ===== 歌词：逐字跳动 + 冲击波/火花粒子 + 进度条（不带头像模糊背景） ===== */
         .lyric-wrap {
             position: relative;
             width: 100%;
@@ -243,35 +243,6 @@
             flex-direction: column;
             align-items: center;
             gap: 7px;
-        }
-        /* 歌词背后缓慢流动的模糊彩虹光晕（已极度模糊，几乎看不见） */
-        .lyric-wrap::before {
-            content: "";
-            position: absolute;
-            left: 50%;
-            top: 40%;
-            width: 88%;
-            height: 46px;
-            transform: translate(-50%, -50%);
-            background: linear-gradient(90deg,
-                rgba(255, 45, 138, 0.30),
-                rgba(255, 138, 61, 0.26),
-                rgba(255, 225, 77, 0.24),
-                rgba(74, 222, 128, 0.24),
-                rgba(56, 189, 248, 0.26),
-                rgba(168, 85, 247, 0.30),
-                rgba(255, 45, 138, 0.30));
-            background-size: 200% 100%;
-            border-radius: 999px;
-            filter: blur(60px);
-            opacity: 0.06;
-            pointer-events: none;
-            z-index: 0;
-            animation: halo-flow 3.5s linear infinite;
-        }
-        @keyframes halo-flow {
-            0%   { background-position: 0% 50%; }
-            100% { background-position: 200% 50%; }
         }
         .lyric-line,
         .lyric-bar {
@@ -567,7 +538,7 @@
             overflow: hidden;
         }
 
-        /* ===== 分页：一朵蓬松的云（多圆泡拼接 + 白到淡蓝竖向渐变 + 顶部高光）===== */
+        /* ===== 分页：一朵蓬松的云（多圆泡拼接 + 白到淡蓝渐变 + 顶部高光）===== */
         .pagination {
             position: relative;
             width: clamp(170px, 46vw, 224px);
@@ -1178,18 +1149,30 @@ function buildLyrics(dur) {
 let curLine = -2;       // -2 未初始化，-1 前奏/尾奏
 let lineSpans = [];
 let introKind = '';
+let introText = '';
 let fallbackClock = 0;
 let lastFrame = performance.now();
 
+// 前奏阶段轮播的趣味提示（每 2.6 秒换一句）
+const INTRO_LINES = [
+    '前奏进行中，先跟着节奏晃一晃',
+    '周杰伦 ·《园游会》',
+    '前奏的旋律正在赶来，马上开唱',
+    '嘘——把耳朵借给这段前奏',
+    '前奏 softly 铺开，下一句就轮到你唱了',
+    '♪ 数着拍子，等第一句歌词出现'
+];
+
 // 前奏 / 尾奏 / 等待播放时的提示文字
 function setIntro(kind, text) {
-    if (introKind === kind) return;
+    if (introKind === kind && introText === text) return;
     introKind = kind;
+    introText = text;
     curLine = -1;
     lineSpans = [];
     lyricLine.className = 'lyric-line intro swap';
     setTimeout(function () {
-        if (introKind !== kind) return;
+        if (introKind !== kind || introText !== text) return;
         lyricLine.innerHTML = '<span class="note">♪</span> ' + text;
         lyricLine.classList.remove('swap');
     }, 110);
@@ -1199,6 +1182,7 @@ function setIntro(kind, text) {
 function renderLine(i) {
     curLine = i;
     introKind = '';
+    introText = '';
     lineSpans = [];
     lyricLine.className = 'lyric-line swap';
     setTimeout(function () {
@@ -1280,13 +1264,17 @@ function frame(now) {
     const lastEnd = lyricLines[lyricLines.length - 1].end;
 
     if (t < firstStart) {
-        // 前奏期间（约 0–32.5 秒）不显示歌词
-        if (loadFailed) setIntro('intro', '《园游会》前奏');
-        else if (audioPlaying) setIntro('intro', '《园游会》前奏');
-        else if (audioReady) setIntro('prompt', '点一下页面，播放《园游会》');
-        else setIntro('idle', '《园游会》');
+        // 前奏期间（约 0–32.5 秒）不显示歌词，轮播趣味提示
+        if (loadFailed || audioPlaying) {
+            const idx = Math.floor(now / 2600) % INTRO_LINES.length;
+            setIntro('intro', INTRO_LINES[idx]);
+        } else if (audioReady) {
+            setIntro('prompt', '点一下页面，开启《园游会》');
+        } else {
+            setIntro('idle', '周杰伦 ·《园游会》');
+        }
     } else if (t >= lastEnd) {
-        setIntro('outro', '《园游会》');
+        setIntro('outro', '循环播放中 ·《园游会》');
     } else {
         let i = curLine;
         if (i < 0 || i >= lyricLines.length || t < lyricLines[i].start || t >= lyricLines[i].end) {
