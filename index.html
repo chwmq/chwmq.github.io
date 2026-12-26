@@ -555,7 +555,7 @@ input.addEventListener('keydown', (e) => {
 
 input.addEventListener('input', refreshHint);
 
-// ===== 点击撒彩屑 =====
+// ===== 点击撒彩屑（更干脆的短动画）=====
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CONFETTI_COLORS = ['#ff8fa3', '#ffb86b', '#ffe066', '#7ee2a8', '#6cc6ff', '#b39dff', '#ff9fe0'];
 
@@ -584,7 +584,7 @@ function burstConfetti(x, y) {
             { transform: 'translate(-50%, -50%) translate(' + dx + 'px, ' + dy + 'px) rotate(' + (rot * 0.4) + 'deg) scale(1)', opacity: 1, offset: 0.35 },
             { transform: 'translate(-50%, -50%) translate(' + (dx * 1.15) + 'px, ' + (dy + 48) + 'px) rotate(' + rot + 'deg) scale(0.9)', opacity: 0 }
         ], {
-            duration: 680 + Math.random() * 350,
+            duration: 420 + Math.random() * 220,
             easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)'
         });
         anim.onfinish = anim.oncancel = function () { p.remove(); };
@@ -596,13 +596,32 @@ document.addEventListener('pointerdown', function (e) {
     burstConfetti(e.clientX, e.clientY);
 }, { passive: true });
 
-// ===== 点击标题字母：跳动 -> 掉落页面最底部 -> 弹回原位 =====
+// ===== 标题字母：鼠标碰到会跳动；点击则跳动 -> 掉落到页面最底部 -> 弹回原位 =====
 const titleLink = document.querySelector('#titleLink');
 const letters = Array.from(document.querySelectorAll('.letter'));
 
+// 鼠标/触控笔划过：轻轻跳一下（0.4 秒）
+function hopLetter(letter) {
+    if (!letter || reduceMotion) return;
+    if (letter.dataset.dropping === '1' || letter.dataset.hopping === '1') return;
+    letter.dataset.hopping = '1';
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    const anim = letter.animate([
+        { transform: 'translateY(0) rotate(0deg) scale(1)', offset: 0, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
+        { transform: 'translateY(-18px) rotate(' + (dir * 4) + 'deg) scale(1.06)', offset: 0.4, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
+        { transform: 'translateY(0) rotate(0deg) scale(1)', offset: 1 }
+    ], { duration: 400 });
+    anim.onfinish = anim.oncancel = function () { delete letter.dataset.hopping; };
+}
+
+// 点击：跳一下 -> 掉到屏幕最底部 -> 小弹一下 -> 弹回原位（全程 1 秒）
 function dropLetter(letter) {
-    if (!letter || letter.dataset.animating === '1') return;
-    letter.dataset.animating = '1';
+    if (!letter || letter.dataset.dropping === '1') return;
+    if (letter.getAnimations) {
+        letter.getAnimations().forEach(function (a) { a.cancel(); });
+    }
+    delete letter.dataset.hopping;
+    letter.dataset.dropping = '1';
 
     const rect = letter.getBoundingClientRect();
     // 落到当前可视区域的最底部：目标点 = 视口底部往上留 6px
@@ -614,22 +633,25 @@ function dropLetter(letter) {
 
     const anim = letter.animate([
         { transform: 'translateY(0) rotate(0deg) scale(1)', offset: 0, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' },
-        { transform: 'translateY(-36px) rotate(' + (dir * 6) + 'deg) scale(1.08)', offset: 0.18, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
-        { transform: 'translateY(' + dy + 'px) rotate(' + (dir * 14) + 'deg) scale(1)', offset: 0.6, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' },
-        { transform: 'translateY(' + (dy - 28) + 'px) rotate(' + (dir * 8) + 'deg) scale(1)', offset: 0.72, easing: 'ease-in' },
-        { transform: 'translateY(' + dy + 'px) rotate(' + (dir * 12) + 'deg) scale(1)', offset: 0.8, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
+        { transform: 'translateY(-30px) rotate(' + (dir * 6) + 'deg) scale(1.06)', offset: 0.15, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
+        { transform: 'translateY(' + dy + 'px) rotate(' + (dir * 14) + 'deg) scale(1)', offset: 0.5, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' },
+        { transform: 'translateY(' + (dy - 20) + 'px) rotate(' + (dir * 8) + 'deg) scale(1)', offset: 0.64, easing: 'ease-in' },
+        { transform: 'translateY(' + dy + 'px) rotate(' + (dir * 12) + 'deg) scale(1)', offset: 0.74, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
         { transform: 'translateY(0) rotate(0deg) scale(1)', offset: 1 }
-    ], {
-        duration: 1700,
-        fill: 'none'
-    });
+    ], { duration: 1000 });
 
     anim.onfinish = anim.oncancel = function () {
         letter.style.position = '';
         letter.style.zIndex = '';
-        delete letter.dataset.animating;
+        delete letter.dataset.dropping;
     };
 }
+
+letters.forEach(function (letter) {
+    letter.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'mouse' || e.pointerType === 'pen') hopLetter(letter);
+    });
+});
 
 titleLink.addEventListener('click', function (e) {
     e.preventDefault();   // 点击标题不再跳转，改为掉落彩蛋
