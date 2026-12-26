@@ -322,34 +322,34 @@
             overflow: hidden;
         }
 
-        /* ===== 分页：整朵云当翻页器（尺寸收小）===== */
+        /* ===== 分页：整朵云当翻页器（扁一些的云）===== */
         .pagination {
             position: relative;
             width: clamp(150px, 40vw, 200px);
-            aspect-ratio: 21 / 15;      /* 云朵的包围盒比例 */
+            aspect-ratio: 21 / 12;      /* 云朵包围盒：降低高度，云更扁 */
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
         }
 
-        /* 彩虹：藏在云后面，只露出半边；斜着从云里冒出来 */
+        /* 彩虹：藏在云后面，只露出半边；斜向右上方从云里冒出来 */
         .cloud-rainbow {
             position: absolute;
-            top: -10%;                  /* 压低位置，下半截藏在云后面 */
-            right: -10%;
-            width: 72%;
+            top: -16%;                  /* 压低位置，下半截藏在云后面 */
+            right: -12%;
+            width: 70%;
             aspect-ratio: 120 / 74;
             z-index: 0;                 /* 在云朵下面，只露出上半截 */
             pointer-events: none;
             opacity: 0;
             transform-origin: 60% 100%;
-            transform: translateY(60%) rotate(-20deg) scale(0.55);
+            transform: translateY(60%) rotate(20deg) scale(0.55);
             transition: opacity 0.3s ease, transform 0.55s cubic-bezier(0.2, 1.5, 0.4, 1);
         }
         .cloud-rainbow.show {
             opacity: 1;
-            transform: translateY(0) rotate(-20deg) scale(1);
+            transform: translateY(0) rotate(20deg) scale(1);
         }
         .cloud-rainbow svg {
             display: block;
@@ -358,7 +358,7 @@
             overflow: visible;
         }
 
-        /* 云朵本体：矢量 SVG，边缘清晰 */
+        /* 云朵本体：矢量 SVG，边缘清晰（preserveAspectRatio=none 让它随容器变扁） */
         .cloud-bg {
             position: absolute;
             inset: 0;
@@ -565,7 +565,7 @@
         <section class="articles" id="articles">
             <div class="articles-list" id="articlesList"></div>
             <div class="pagination" id="pagination" aria-label="分页">
-                <!-- 彩虹：藏在云后面，点击云朵后从云右上角斜着冒出来 -->
+                <!-- 彩虹：藏在云后面，点击云朵后从云右上角斜着冒出来，顶端带笑脸 -->
                 <div class="cloud-rainbow" id="cloudRainbow" aria-hidden="true">
                     <svg viewBox="0 0 120 74">
                         <g fill="none" stroke-linecap="round">
@@ -576,11 +576,18 @@
                             <path d="M40 68 A20 20 0 0 1 80 68" stroke="#4dabf7" stroke-width="8"/>
                             <path d="M48 68 A12 12 0 0 1 72 68" stroke="#9775fa" stroke-width="8"/>
                         </g>
+                        <!-- 笑脸：贴在彩虹顶部 -->
+                        <circle cx="60" cy="18" r="14" fill="#fff3c4" stroke="#ffb703" stroke-width="1.6"/>
+                        <circle cx="55" cy="16" r="2" fill="#5b3a00"/>
+                        <circle cx="65" cy="16" r="2" fill="#5b3a00"/>
+                        <path d="M54 22 Q60 28 66 22" fill="none" stroke="#5b3a00" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="51" cy="21" r="1.6" fill="#ff9aa2" opacity="0.8"/>
+                        <circle cx="69" cy="21" r="1.6" fill="#ff9aa2" opacity="0.8"/>
                     </svg>
                 </div>
-                <!-- 云朵背景 -->
-                <svg class="cloud-bg" viewBox="1.5 4.5 21 15" aria-hidden="true">
-                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                <!-- 云朵背景（preserveAspectRatio=none：跟随容器变扁） -->
+                <svg class="cloud-bg" viewBox="1.5 4.5 21 15" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" vector-effect="non-scaling-stroke"/>
                 </svg>
                 <!-- 云里的翻页按钮 -->
                 <div class="cloud-controls" id="paginationControls"></div>
