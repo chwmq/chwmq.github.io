@@ -117,7 +117,7 @@
             width: clamp(40px, 10vw, 50px);
             aspect-ratio: 120 / 124;
             pointer-events: none;
-            z-index: 2;
+            z-index: 3;
             will-change: transform;
             transform-origin: 50% 100%;
             filter: drop-shadow(0 3px 4px rgba(92, 51, 18, 0.22));
@@ -274,7 +274,7 @@
             100% { background-position: 200% 50%; }
         }
         .lyric-line,
-        .lyric-bar-row {
+        .lyric-bar {
             position: relative;
             z-index: 1;
         }
@@ -343,44 +343,9 @@
             0%, 100% { transform: translateY(0); }
             50%      { transform: translateY(-4px); }
         }
-        /* 进度条 + 正在播放时跳动的小音律柱 */
-        .lyric-bar-row {
-            width: min(78%, 280px);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .eq {
-            flex: none;
-            display: inline-flex;
-            align-items: flex-end;
-            gap: 2px;
-            height: 12px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-        .eq.on { opacity: 1; }
-        .eq i {
-            display: block;
-            width: 3px;
-            height: 100%;
-            border-radius: 2px;
-            background: linear-gradient(180deg, #ff2d8a, #a855f7);
-            transform-origin: 50% 100%;
-            transform: scaleY(0.25);
-        }
-        .eq.on i { animation: eq-bounce 0.8s ease-in-out infinite; }
-        .eq i:nth-child(1) { animation-delay: 0s; }
-        .eq i:nth-child(2) { animation-delay: 0.12s; animation-duration: 0.65s; }
-        .eq i:nth-child(3) { animation-delay: 0.24s; animation-duration: 0.9s; }
-        .eq i:nth-child(4) { animation-delay: 0.06s; animation-duration: 0.7s; }
-        .eq i:nth-child(5) { animation-delay: 0.18s; animation-duration: 0.85s; }
-        @keyframes eq-bounce {
-            0%, 100% { transform: scaleY(0.25); }
-            50%      { transform: scaleY(1); }
-        }
+        /* 进度条 */
         .lyric-bar {
-            flex: 1;
+            width: min(78%, 280px);
             height: 4px;
             border-radius: 999px;
             background: rgba(236, 72, 153, 0.14);
@@ -408,6 +373,40 @@
             transform: translate(50%, -50%);
             background: #ffffff;
             box-shadow: 0 0 8px 2px rgba(255, 45, 138, 0.9), 0 0 14px 4px rgba(168, 85, 247, 0.55);
+        }
+        /* 正在播放时跳动的音律柱：贴在输入框上沿右侧，矮一点，不占歌词位置 */
+        .eq {
+            position: absolute;
+            right: 8px;
+            bottom: calc(100% + 4px);
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 9px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 4;
+        }
+        .eq.on { opacity: 1; }
+        .eq i {
+            display: block;
+            width: 2.5px;
+            height: 100%;
+            border-radius: 2px;
+            background: linear-gradient(180deg, #ff2d8a, #a855f7);
+            transform-origin: 50% 100%;
+            transform: scaleY(0.25);
+        }
+        .eq.on i { animation: eq-bounce 0.8s ease-in-out infinite; }
+        .eq i:nth-child(1) { animation-delay: 0s; }
+        .eq i:nth-child(2) { animation-delay: 0.12s; animation-duration: 0.65s; }
+        .eq i:nth-child(3) { animation-delay: 0.24s; animation-duration: 0.9s; }
+        .eq i:nth-child(4) { animation-delay: 0.06s; animation-duration: 0.7s; }
+        .eq i:nth-child(5) { animation-delay: 0.18s; animation-duration: 0.85s; }
+        @keyframes eq-bounce {
+            0%, 100% { transform: scaleY(0.25); }
+            50%      { transform: scaleY(1); }
         }
         /* 字跳起来时迸出的火花粒子 */
         .spark {
@@ -753,12 +752,12 @@
             }
         }
 
-        /* 移动端 / 触屏：背景彩虹雾化更重、整体更淡更柔，不要那么清晰抢眼 */
+        /* 移动端 / 触屏：背景彩虹适度雾化（比桌面柔一点，但颜色仍看得清） */
         @media (max-width: 768px), (hover: none) and (pointer: coarse) {
             .bg-rainbow {
-                inset: -5%;
-                filter: blur(18px) saturate(115%);
-                opacity: 0.62;
+                inset: -4%;
+                filter: blur(12px) saturate(125%);
+                opacity: 0.70;
             }
         }
 
@@ -839,6 +838,9 @@
                             <path d="M5 12h14M14 7l5 5-5 5"></path>
                         </svg>
                     </button>
+
+                    <!-- 播放中跳动的音律柱：贴在输入框上沿右侧，矮小不抢眼 -->
+                    <span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
                 </div>
 
                 <!-- 显示将要打开的文件名，方便确认拼接结果 -->
@@ -847,10 +849,7 @@
                 <!-- 歌词：按 LRC 真实时间轴逐字跳动，跟随《园游会》音频进度 + 底部进度条 -->
                 <div class="lyric-wrap">
                     <div class="lyric-line intro" id="lyricLine"><span class="note">♪</span> 《园游会》</div>
-                    <div class="lyric-bar-row">
-                        <span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-                        <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
-                    </div>
+                    <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
                 </div>
 
                 <!-- 新增：匿名提问链接 -->
