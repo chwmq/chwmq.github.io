@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>谢谢你的支持</title>
+<style>
+  :root {
+    --text: #1f2329;
+    --muted: #8a919c;
+    --accent: #000000;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #ffffff;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    padding: 40px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .cup {
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+    display: block;
+    margin-bottom: 28px;
+  }
+  .title {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 36px;
+  }
+  .btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 17px;
+    letter-spacing: 2px;
+    padding: 13px 52px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); opacity: .88; }
+  .btn:active { transform: translateY(0); }
+
+  /* 弹窗 */
+  .mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 99;
+  }
+  .mask.show { display: flex; }
+  .modal {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 28px 24px 24px;
+    width: 300px;
+    max-width: 100%;
+    position: relative;
+    animation: pop .2s ease;
+  }
+  @keyframes pop {
+    from { transform: scale(.92); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  .close {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    border: none;
+    background: none;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .modal .qrcode {
+    width: 220px;
+    height: 220px;
+    object-fit: contain;
+    display: block;
+    margin: 6px auto 14px;
+  }
+  .modal .hint {
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .pay-missing {
+    width: 220px;
+    height: 220px;
+    margin: 6px auto 14px;
+    border: 2px dashed #d9dce1;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <img class="cup" src="assets/coffee.webp" alt="咖啡杯">
+    <div class="title">谢谢你的支持</div>
+    <button class="btn" id="donateBtn">赞赏</button>
+  </div>
+
+  <div class="mask" id="mask">
+    <div class="modal">
+      <button class="close" id="closeBtn" aria-label="关闭">&times;</button>
+      <img class="qrcode" id="payImg" src="pay.png" alt="付款码" onerror="onPayMissing()">
+      <div class="pay-missing" id="payMissing" style="display:none;">
+        请将收款码图片命名为<br>pay.png 放到本页面同目录下
+      </div>
+      <div class="hint">长按或扫码支持我</div>
+    </div>
+  </div>
+
+  <script>
+    var mask = document.getElementById('mask');
+    var donateBtn = document.getElementById('donateBtn');
+    var closeBtn = document.getElementById('closeBtn');
+    var payImg = document.getElementById('payImg');
+    var payMissing = document.getElementById('payMissing');
+
+    function onPayMissing() {
+      payImg.style.display = 'none';
+      payMissing.style.display = 'flex';
+    }
+
+    donateBtn.addEventListener('click', function () {
+      mask.classList.add('show');
+    });
+
+    closeBtn.addEventListener('click', function () {
+      mask.classList.remove('show');
+    });
+
+    mask.addEventListener('click', function (e) {
+      if (e.target === mask) mask.classList.remove('show');
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') mask.classList.remove('show');
+    });
+  </script>
+</body>
+</html>
