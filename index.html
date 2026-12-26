@@ -550,29 +550,25 @@
             overflow: hidden;
         }
 
-        /* ===== 分页：整朵云当翻页器（更扁更低）===== */
+        /* ===== 分页：一朵蓬松的云（多圆泡拼接 + 白到淡蓝竖向渐变 + 顶部高光）===== */
         .pagination {
             position: relative;
-            width: clamp(150px, 40vw, 200px);
-            aspect-ratio: 21 / 10;      /* 云朵包围盒：再降低高度，云更矮 */
+            width: clamp(170px, 46vw, 224px);
+            aspect-ratio: 210 / 110;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
         }
 
-        /* 云朵本体：矢量 SVG，边缘清晰（preserveAspectRatio=none 让它随容器变扁） */
         .cloud-bg {
             position: absolute;
             inset: 0;
             width: 100%;
             height: 100%;
+            overflow: visible;
             z-index: 1;
-            fill: rgba(248, 250, 252, 0.82);
-            stroke: rgba(255, 255, 255, 0.95);
-            stroke-width: 0.35;
-            stroke-linejoin: round;
-            filter: drop-shadow(0 10px 20px rgba(15, 23, 42, 0.10));
+            filter: drop-shadow(0 10px 18px rgba(59, 100, 160, 0.18));
             animation: cloud-float 4.5s ease-in-out infinite;
         }
         @keyframes cloud-float {
@@ -587,8 +583,8 @@
             align-items: center;
             justify-content: center;
             flex-wrap: wrap;
-            gap: 4px;
-            padding-top: 4%;
+            gap: 5px;
+            padding-top: 2%;
         }
 
         .page-btn {
@@ -725,7 +721,7 @@
                 bottom: 2px;
             }
             .pagination {
-                width: clamp(126px, 32vw, 160px);
+                width: clamp(140px, 36vw, 176px);
             }
         }
     </style>
@@ -784,7 +780,7 @@
 
                 <!-- 歌词：粉红霓虹渐变逐字跳动，跟随《园游会》音频进度 + 底部进度条 -->
                 <div class="lyric-wrap">
-                    <div class="lyric-line intro" id="lyricLine"><span class="note">♪</span> 加载《园游会》中…</div>
+                    <div class="lyric-line intro" id="lyricLine"><span class="note">♪</span> 《园游会》</div>
                     <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
                 </div>
 
@@ -803,9 +799,26 @@
         <section class="articles" id="articles">
             <div class="articles-list" id="articlesList"></div>
             <div class="pagination" id="pagination" aria-label="分页">
-                <!-- 云朵背景（preserveAspectRatio=none：跟随容器变扁） -->
-                <svg class="cloud-bg" viewBox="1.5 4.5 21 15" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" vector-effect="non-scaling-stroke"/>
+                <!-- 蓬松的云朵：多圆泡拼接，白→淡蓝渐变，顶部带高光 -->
+                <svg class="cloud-bg" viewBox="15 0 210 110" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="cloudGrad" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="98">
+                            <stop offset="0%" stop-color="#FFFFFF"/>
+                            <stop offset="55%" stop-color="#F7FBFF"/>
+                            <stop offset="100%" stop-color="#DCE9F7"/>
+                        </linearGradient>
+                    </defs>
+                    <g fill="url(#cloudGrad)">
+                        <rect x="30" y="52" width="180" height="44" rx="22"/>
+                        <circle cx="64" cy="56" r="29"/>
+                        <circle cx="104" cy="42" r="35"/>
+                        <circle cx="150" cy="45" r="31"/>
+                        <circle cx="182" cy="61" r="25"/>
+                    </g>
+                    <!-- 柔和的顶部高光 -->
+                    <ellipse cx="100" cy="25" rx="20" ry="7" fill="#FFFFFF" opacity="0.85"/>
+                    <ellipse cx="150" cy="34" rx="13" ry="5" fill="#FFFFFF" opacity="0.7"/>
+                    <ellipse cx="60" cy="45" rx="9" ry="4.5" fill="#FFFFFF" opacity="0.6"/>
                 </svg>
                 <!-- 云里的翻页按钮 -->
                 <div class="cloud-controls" id="paginationControls"></div>
@@ -902,106 +915,38 @@ if (miniPoop && searchWrap) {
     });
 }
 
-// ===== 音频：网页游戏常用的 Web Audio API（AudioContext 解码 + 播放，比 <audio> 更稳）=====
+// ===== 音频：边下边播（流式 <audio>，不用等整首 10MB 下载+解码完），打开就能响 =====
 const AUDIO_URL = './%E5%91%A8%E6%9D%B0%E4%BC%A6%E5%9B%AD%E6%B8%B8%E4%BC%9A.mp3';   // 周杰伦园游会.mp3
-const AudioCtor = window.AudioContext || window.webkitAudioContext;
-let actx = null;          // AudioContext
-let gainNode = null;      // 音量节点
-let audioBuffer = null;   // 解码后的音频
-let sourceNode = null;    // 正在播放的音源
-let startedAt = 0;        // 开始播放时的 AudioContext 时间
+const bgm = new Audio();
+bgm.preload = 'auto';
+bgm.loop = true;
+bgm.src = AUDIO_URL;
 let audioReady = false;
 let audioPlaying = false;
 let loadFailed = false;
 
-function initAudio() {
-    if (!AudioCtor) { loadFailed = true; return; }
-    try {
-        actx = new AudioCtor();
-    } catch (err) { loadFailed = true; return; }
-
-    gainNode = actx.createGain();
-    gainNode.gain.value = 0.9;
-    gainNode.connect(actx.destination);
-
-    // 先尝试直接恢复（浏览器允许自动播放时会立刻生效）
-    actx.resume().then(tryStartAudio).catch(function () {});
-
-    // 拉取音频并解码成 AudioBuffer
-    fetch(AUDIO_URL)
-        .then(function (r) {
-            if (!r.ok) throw new Error('http ' + r.status);
-            return r.arrayBuffer();
-        })
-        .then(function (ab) {
-            return new Promise(function (resolve, reject) {
-                actx.decodeAudioData(ab, resolve, reject);
-            });
-        })
-        .then(function (buf) {
-            audioBuffer = buf;
-            audioReady = true;
-            tryStartAudio();
-        })
-        .catch(function () {
-            loadFailed = true;
-            audioReady = false;
-        });
-}
-
-// 真正开始播放（循环）
-function startSource(offset) {
-    if (!audioBuffer || !actx || actx.state !== 'running') return;
-    if (sourceNode) {
-        try { sourceNode.stop(); } catch (err) {}
-        try { sourceNode.disconnect(); } catch (err) {}
-    }
-    sourceNode = actx.createBufferSource();
-    sourceNode.buffer = audioBuffer;
-    sourceNode.loop = true;
-    sourceNode.connect(gainNode);
-    sourceNode.start(0, (offset || 0) % audioBuffer.duration);
-    startedAt = actx.currentTime - (offset || 0);
-    audioPlaying = true;
-}
-
 function tryStartAudio() {
-    if (!audioReady || audioPlaying || !actx) return;
-    if (actx.state === 'running') {
-        startSource(0);
-    } else {
-        actx.resume().then(function () {
-            if (actx.state === 'running') startSource(0);
-        }).catch(function () {});
-    }
+    if (loadFailed) return;
+    if (!bgm.paused) return;
+    try {
+        const p = bgm.play();
+        if (p && p.then) p.catch(function () { /* 被浏览器自动播放策略拦住，等用户第一次交互再播 */ });
+    } catch (err) { /* 忽略 */ }
 }
 
-// 用户第一次点击 / 触摸 / 按键时恢复 AudioContext 并开播（必须同步写在事件回调里，浏览器才认为这是用户手势）
-function unlockAudio() {
-    if (!actx || loadFailed) return;
-    if (actx.state !== 'running') {
-        actx.resume().then(tryStartAudio).catch(function () {});
-    } else {
-        tryStartAudio();
-    }
-}
+bgm.addEventListener('loadedmetadata', function () { audioReady = true; tryStartAudio(); });
+bgm.addEventListener('canplay', function () { audioReady = true; tryStartAudio(); });
+bgm.addEventListener('playing', function () { audioPlaying = true; });
+bgm.addEventListener('pause', function () { audioPlaying = false; });
+bgm.addEventListener('error', function () { loadFailed = true; audioPlaying = false; });
 
-if (AudioCtor) {
-    initAudio();
-    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (evt) {
-        document.addEventListener(evt, unlockAudio, { passive: true });
-    });
-}
+tryStartAudio();   // 先尝试自动播放
+// 自动播放被拦截时：用户第一次点击 / 触摸 / 按键就立刻开播
+['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (evt) {
+    document.addEventListener(evt, tryStartAudio, { passive: true });
+});
 
-// 当前歌曲播放到第几秒（循环播放时自动取余）
-function getSongTime() {
-    if (!actx || !audioBuffer || !audioPlaying) return 0;
-    let t = actx.currentTime - startedAt;
-    if (t < 0) t = 0;
-    return t % audioBuffer.duration;
-}
-
-// ===== 《园游会》：霓虹渐变逐字跳动歌词（跟着 Web Audio 播放时间同步）=====
+// ===== 《园游会》：霓虹渐变逐字跳动歌词（跟着音频时间同步）=====
 const lyricLine = document.querySelector('#lyricLine');
 const lyricBarFill = document.querySelector('#lyricBarFill');
 
@@ -1154,22 +1099,22 @@ function frame(now) {
     lastFrame = now;
 
     let t, total;
-    if (loadFailed || !AudioCtor) {
+    if (loadFailed) {
         // 音频加载失败时退回内部计时，歌词照样走
         fallbackClock += dt;
         total = LYRIC_TOTAL;
         if (fallbackClock > total) fallbackClock = 0;
         t = fallbackClock;
     } else {
-        total = (audioBuffer && audioBuffer.duration > LYRIC_END) ? audioBuffer.duration : LYRIC_TOTAL;
-        t = getSongTime();
+        total = (isFinite(bgm.duration) && bgm.duration > LYRIC_END) ? bgm.duration : LYRIC_TOTAL;
+        t = audioPlaying ? bgm.currentTime : 0;
     }
 
     if (t < LYRIC_START) {
-        if (loadFailed || !AudioCtor) setIntro('intro', '《园游会》前奏');
-        else if (!audioReady) setIntro('loading', '加载《园游会》中…');
+        if (loadFailed) setIntro('intro', '《园游会》前奏');
         else if (audioPlaying) setIntro('intro', '《园游会》前奏');
-        else setIntro('prompt', '点一下页面，播放《园游会》');
+        else if (audioReady) setIntro('prompt', '点一下页面，播放《园游会》');
+        else setIntro('idle', '《园游会》');
     } else if (t >= LYRIC_END) {
         setIntro('outro', '《园游会》');
     } else {
