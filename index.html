@@ -274,7 +274,7 @@
             100% { background-position: 200% 50%; }
         }
         .lyric-line,
-        .lyric-bar-block {
+        .lyric-bar {
             position: relative;
             z-index: 1;
         }
@@ -343,16 +343,8 @@
             0%, 100% { transform: translateY(0); }
             50%      { transform: translateY(-4px); }
         }
-        /* 进度条 + 贴在它上面的音律柱：装在同一容器里，间距为 0，保证每根柱子底部紧贴进度条上边缘 */
-        .lyric-bar-block {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0;
-        }
+        /* 进度条 */
         .lyric-bar {
-            position: relative;
-            z-index: 1;
             width: min(78%, 280px);
             height: 4px;
             border-radius: 999px;
@@ -381,40 +373,6 @@
             transform: translate(50%, -50%);
             background: #ffffff;
             box-shadow: 0 0 8px 2px rgba(255, 45, 138, 0.9), 0 0 14px 4px rgba(168, 85, 247, 0.55);
-        }
-        /* 正在播放时跳动的音律柱：底部贴住进度条上沿，不留空隙 */
-        .eq {
-            display: inline-flex;
-            align-items: flex-end;
-            gap: 3px;
-            height: 9px;
-            margin: 0;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-            line-height: 0;
-            font-size: 0;
-        }
-        .eq.on { opacity: 1; }
-        .eq i {
-            display: block;
-            width: 3px;
-            height: 100%;
-            border-radius: 2px 2px 0 0;
-            background: linear-gradient(180deg, #ff2d8a, #a855f7);
-            transform-origin: 50% 100%;
-            transform: scaleY(0.25);
-            vertical-align: bottom;
-        }
-        .eq.on i { animation: eq-bounce 0.8s ease-in-out infinite; }
-        .eq i:nth-child(1) { animation-delay: 0s; }
-        .eq i:nth-child(2) { animation-delay: 0.12s; animation-duration: 0.65s; }
-        .eq i:nth-child(3) { animation-delay: 0.24s; animation-duration: 0.9s; }
-        .eq i:nth-child(4) { animation-delay: 0.06s; animation-duration: 0.7s; }
-        .eq i:nth-child(5) { animation-delay: 0.18s; animation-duration: 0.85s; }
-        @keyframes eq-bounce {
-            0%, 100% { transform: scaleY(0.25); }
-            50%      { transform: scaleY(1); }
         }
         /* 字跳起来时迸出的火花粒子 */
         .spark {
@@ -845,11 +803,7 @@
                 <!-- 歌词：按 LRC 真实时间轴逐字跳动，跟随《园游会》音频进度 + 底部进度条 -->
                 <div class="lyric-wrap">
                     <div class="lyric-line intro" id="lyricLine"><span class="note">♪</span> 《园游会》</div>
-                    <!-- 播放中跳动的音律柱 + 进度条：同一容器，间距为 0，柱子底部紧贴进度条上沿 -->
-                    <div class="lyric-bar-block">
-                        <span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-                        <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
-                    </div>
+                    <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
                 </div>
 
                 <!-- 新增：匿名提问链接 -->
@@ -1144,7 +1098,6 @@ window.addEventListener('keydown', function (e) {
 // ===== 《园游会》歌词：真实 LRC 时间轴，并按音频实际时长等比校准 =====
 const lyricLine = document.querySelector('#lyricLine');
 const lyricBarFill = document.querySelector('#lyricBarFill');
-const eqEl = document.querySelector('#eq');
 
 // [开始秒数, 歌词]，来自《园游会》LRC（前奏到 32.54 秒才开口）
 const LRC = [
@@ -1203,7 +1156,6 @@ const LRC_REF_DURATION = 255.5;   // 上面这份时间轴对应的参考时长�
 
 let lyricLines = [];
 let lyricKey = '';
-let eqOn = false;
 
 // 用音频真实时长把 LRC 等比缩放后生成每句起止时间
 function buildLyrics(dur) {
@@ -1309,12 +1261,6 @@ function frame(now) {
     // 音频实际时长（秒）：元数据一到就有，未拿到时用参考时长
     const D = (isFinite(bgm.duration) && bgm.duration > 0) ? bgm.duration : LRC_REF_DURATION;
     buildLyrics(D);
-
-    // 播放中才显示跳动的音律柱
-    if (audioPlaying !== eqOn) {
-        eqOn = audioPlaying;
-        eqEl.classList.toggle('on', eqOn);
-    }
 
     let t;
     if (loadFailed) {
