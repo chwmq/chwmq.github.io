@@ -280,7 +280,7 @@
             -webkit-backdrop-filter: blur(16px) saturate(150%);
             border: 1px solid rgba(255, 255, 255, 0.85);
             box-shadow:
-                0 10px 30px rgba(15, 23, 42, 0.08),
+                0 10px 30px rgba(15, 23, 42, 0.06),
                 inset 0 1px 0 rgba(255, 255, 255, 0.95),
                 inset 0 -1px 0 rgba(255, 255, 255, 0.40);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -334,7 +334,7 @@
         }
 
         /* 彩虹：藏在云后面，点云才从云里冒出来（云朵右上角） */
-        .cloud-sun {
+        .cloud-rainbow {
             position: absolute;
             top: -32%;
             right: -6%;
@@ -347,11 +347,11 @@
             transform-origin: 50% 100%;
             transition: opacity 0.3s ease, transform 0.55s cubic-bezier(0.2, 1.5, 0.4, 1);
         }
-        .cloud-sun.show {
+        .cloud-rainbow.show {
             opacity: 1;
             transform: translateY(0) scale(1);
         }
-        .cloud-sun svg {
+        .cloud-rainbow svg {
             display: block;
             width: 100%;
             height: 100%;
