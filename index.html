@@ -696,6 +696,15 @@
             }
         }
 
+        /* 移动端 / 触屏：背景彩虹雾化更重、整体更淡更柔，不要那么清晰抢眼 */
+        @media (max-width: 768px), (hover: none) and (pointer: coarse) {
+            .bg-rainbow {
+                inset: -5%;
+                filter: blur(18px) saturate(115%);
+                opacity: 0.62;
+            }
+        }
+
         /* 横屏手机 / 矮屏幕：整体再收一档，保证一屏放下 */
         @media (max-height: 520px) {
             .page,
