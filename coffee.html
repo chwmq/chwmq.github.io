@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>谢谢你的支持</title>
+<title>期待你的支持</title>
 <style>
   :root {
     --text: #1f2329;
@@ -22,12 +22,15 @@
     justify-content: center;
     text-align: center;
     -webkit-font-smoothing: antialiased;
+    overflow: hidden;
   }
   .wrap {
     padding: 40px 24px;
     display: flex;
     flex-direction: column;
     align-items: center;
+    position: relative;
+    z-index: 2;
   }
   .cup {
     width: 140px;
@@ -41,6 +44,15 @@
     font-weight: 600;
     letter-spacing: 1px;
     margin-bottom: 36px;
+    transition: transform .3s ease;
+  }
+  .title.thanks {
+    animation: thankPop .6s ease;
+  }
+  @keyframes thankPop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.12); }
+    100% { transform: scale(1); }
   }
   .btn {
     display: inline-block;
@@ -56,6 +68,17 @@
   }
   .btn:hover { transform: translateY(-2px); opacity: .88; }
   .btn:active { transform: translateY(0); }
+
+  /* 烟花画布 */
+  #fw {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    pointer-events: none;
+    z-index: 50;
+  }
 
   /* 弹窗 */
   .mask {
@@ -123,9 +146,11 @@
 </style>
 </head>
 <body>
+  <canvas id="fw"></canvas>
+
   <div class="wrap">
     <img class="cup" src="assets/coffee.webp" alt="咖啡杯">
-    <div class="title">谢谢你的支持</div>
+    <div class="title" id="title">期待你的支持</div>
     <button class="btn" id="donateBtn">赞赏</button>
   </div>
 
@@ -144,28 +169,114 @@
     var mask = document.getElementById('mask');
     var donateBtn = document.getElementById('donateBtn');
     var closeBtn = document.getElementById('closeBtn');
+    var title = document.getElementById('title');
     var payImg = document.getElementById('payImg');
     var payMissing = document.getElementById('payMissing');
 
+    /* ===== 付款码弹窗 ===== */
     function onPayMissing() {
       payImg.style.display = 'none';
       payMissing.style.display = 'flex';
     }
 
-    donateBtn.addEventListener('click', function () {
+    function openModal() {
       mask.classList.add('show');
-    });
-
-    closeBtn.addEventListener('click', function () {
+    }
+    function closeModal() {
       mask.classList.remove('show');
-    });
+    }
 
+    closeBtn.addEventListener('click', closeModal);
     mask.addEventListener('click', function (e) {
-      if (e.target === mask) mask.classList.remove('show');
+      if (e.target === mask) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModal();
     });
 
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') mask.classList.remove('show');
+    /* ===== 烟花 ===== */
+    var canvas = document.getElementById('fw');
+    var ctx = canvas.getContext('2d');
+    var particles = [];
+    var colors = ['#ff5e5e', '#ffd166', '#ff8fab', '#6ee7b7', '#7dd3fc', '#c4b5fd', '#f9a8d4', '#ff9f1c'];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function burst(x, y) {
+      var color = colors[Math.floor(Math.random() * colors.length)];
+      var n = 50 + Math.floor(Math.random() * 40);
+      for (var i = 0; i < n; i++) {
+        var a = (Math.PI * 2 * i) / n;
+        var sp = 1.5 + Math.random() * 3.5;
+        particles.push({
+          x: x, y: y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          life: 1,
+          decay: 0.008 + Math.random() * 0.012,
+          color: color,
+          r: 1.5 + Math.random() * 1.5
+        });
+      }
+    }
+
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;   // 重力
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+      if (particles.length > 0) {
+        requestAnimationFrame(tick);
+      } else {
+        canvas.style.display = 'none';
+      }
+    }
+
+    function startFireworks() {
+      canvas.style.display = 'block';
+      for (var k = 0; k < 6; k++) {
+        var x = canvas.width * (0.15 + Math.random() * 0.7);
+        var y = canvas.height * (0.12 + Math.random() * 0.35);
+        burst(x, y);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* ===== 点击赞赏 ===== */
+    donateBtn.addEventListener('click', function () {
+      // 文字切换
+      title.textContent = '谢谢你的支持';
+      title.classList.remove('thanks');
+      void title.offsetWidth; // 强制重绘以重新触发动画
+      title.classList.add('thanks');
+      // 烟花
+      startFireworks();
+      // 稍后弹出付款码
+      setTimeout(openModal, 900);
     });
   </script>
 </body>
