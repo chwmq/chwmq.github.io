@@ -101,7 +101,7 @@
             align-items: center;
             border: 2px solid #1E293B;   /* slate-800 描边，替代纯黑 */
             border-radius: 4px;
-            background: #F8FAFC;          /* slate-50，比背景亮一档的雾白 */
+            background: rgba(248, 250, 252, 0.88);   /* slate-50 半透，让彩虹隐约透出 */
             width: 100%;
             max-width: 100%;
         }
@@ -157,11 +157,11 @@
             fill: none;
         }
 
-        /* ===== 向下滚动提示：两个朝下的尖角 ===== */
+        /* ===== 向下滚动提示：两个扁平的朝下尖角 ===== */
         .scroll-hint {
             position: absolute;
             left: 50%;
-            bottom: clamp(10px, 2.5vh, 24px);
+            bottom: clamp(8px, 2vh, 20px);
             transform: translateX(-50%);
             display: flex;
             flex-direction: column;
@@ -179,11 +179,11 @@
         }
         .scroll-hint svg {
             display: block;
-            width: clamp(22px, 5.5vw, 28px);
-            height: clamp(11px, 2.75vw, 14px);
+            width: clamp(28px, 8vw, 38px);   /* 更宽 */
+            height: clamp(8px, 2.4vw, 11px); /* 更矮，尖角更扁 */
             fill: none;
             stroke: currentColor;
-            stroke-width: 2.2;
+            stroke-width: 2;
             stroke-linecap: round;
             stroke-linejoin: round;
             animation: hint-bob 1.7s ease-in-out infinite;
@@ -196,7 +196,7 @@
         }
         @keyframes hint-bob {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(5px); }
+            50% { transform: translateY(4px); }
         }
         @media (prefers-reduced-motion: reduce) {
             .scroll-hint svg { animation: none; }
@@ -216,18 +216,26 @@
             color: #334155;
         }
 
-        /* ===== 背景装饰：柔和光斑，衬托液态玻璃卡片的模糊效果 ===== */
-        .bg-blob {
+        /* ===== 背景：渐变蒙化彩虹 ===== */
+        .bg-rainbow {
             position: fixed;
+            inset: -5%;                 /* 略大于视口，模糊后边缘不露白 */
             z-index: 0;
-            border-radius: 50%;
-            filter: blur(70px);
-            opacity: 0.32;
             pointer-events: none;
+            background: linear-gradient(135deg,
+                #ffc2c9 0%,
+                #ffd9b0 16%,
+                #fff4bf 33%,
+                #c4f1cf 50%,
+                #b7dcff 68%,
+                #d0c1ff 85%,
+                #ffc2e6 100%);
+            background-size: 160% 160%;
+            background-position: 20% 30%;
+            filter: blur(70px) saturate(115%);
+            opacity: 0.6;
+            transform: translateZ(0);
         }
-        .blob-1 { width: 300px; height: 300px; background: #ffd6e9; top: 6%; left: -110px; }
-        .blob-2 { width: 260px; height: 260px; background: #cfe8ff; bottom: 8%; right: -90px; }
-        .blob-3 { width: 220px; height: 220px; background: #d8f6e2; bottom: 34%; left: -80px; opacity: 0.28; }
 
         /* ===== 文章列表 ===== */
         .articles {
@@ -423,15 +431,14 @@
                 height: 42px;
             }
             .scroll-hint {
-                bottom: 4px;
+                bottom: 2px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="bg-blob blob-1"></div>
-    <div class="bg-blob blob-2"></div>
-    <div class="bg-blob blob-3"></div>
+    <!-- 渐变蒙化彩虹背景 -->
+    <div class="bg-rainbow" aria-hidden="true"></div>
 
     <main class="page">
         <section class="hero">
@@ -456,10 +463,10 @@
                 <!--<a class="anon-link" href="chat.html" target="_blank" rel="noopener">匿名私信/投稿</a>-->
             </div>
 
-            <!-- 向下滚动提示：两个朝下的尖角，点击平滑滚动到文章列表 -->
+            <!-- 向下滚动提示：两个扁平的朝下尖角，点击平滑滚动到文章列表 -->
             <a class="scroll-hint" href="#articles" aria-label="向下滚动查看文章">
-                <svg viewBox="0 0 24 12" aria-hidden="true"><polyline points="4,2 12,10 20,2"/></svg>
-                <svg viewBox="0 0 24 12" aria-hidden="true"><polyline points="4,2 12,10 20,2"/></svg>
+                <svg viewBox="0 0 32 10" aria-hidden="true"><polyline points="4,2 16,8 28,2"/></svg>
+                <svg viewBox="0 0 32 10" aria-hidden="true"><polyline points="4,2 16,8 28,2"/></svg>
             </a>
         </section>
 
