@@ -244,7 +244,7 @@
             align-items: center;
             gap: 7px;
         }
-        /* 歌词背后缓慢流动的模糊彩虹光晕 */
+        /* 歌词背后缓慢流动的模糊彩虹光晕（已极度模糊，几乎看不见） */
         .lyric-wrap::before {
             content: "";
             position: absolute;
@@ -263,8 +263,8 @@
                 rgba(255, 45, 138, 0.30));
             background-size: 200% 100%;
             border-radius: 999px;
-            filter: blur(16px);
-            opacity: 0.75;
+            filter: blur(60px);
+            opacity: 0.06;
             pointer-events: none;
             z-index: 0;
             animation: halo-flow 3.5s linear infinite;
@@ -1247,8 +1247,8 @@ function spawnSparks(el) {
         const sc = 0.6 + Math.random() * 0.9;
         const anim = sp.animate([
             { transform: 'translate(0px, 0px) scale(0.5)', opacity: 1 },
-            { transform: 'translate(' + (dx * 0.6) + 'px, ' + (dy * 0.6) + 'px) scale(' + sc + ')', opacity: 0.95, offset: 0.45 },
-            { transform: 'translate(' + dx + 'px, ' + (dy + 14) + 'px) scale(0.2)', opacity: 0 }
+            { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + sc + ')', opacity: 0.95, offset: 0.45 },
+            { transform: 'translate(' + Math.round(dx * 1.1) + 'px, ' + (dy + 14) + 'px) scale(0.2)', opacity: 0 }
         ], { duration: 380 + Math.random() * 180, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' });
         anim.onfinish = anim.oncancel = function () { sp.remove(); };
     }
