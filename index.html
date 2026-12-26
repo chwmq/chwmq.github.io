@@ -768,18 +768,27 @@ function dropLetter(letter) {
     };
 }
 
-// 再次点击停在底部的字母：飞回原位
+// 再次点击停在底部的字母：沿着较近的一侧（左/右）滚动回原位
 function flyHome(letter) {
     if (!letter || letter.dataset.state !== 'bottom') return;
     letter.dataset.state = 'returning';
     const dy = Number(letter.dataset.dy || 0);
     const dir = Number(letter.dataset.dir || 1);
 
+    const rect = letter.getBoundingClientRect();
+    // 判断靠哪边近就滚哪边
+    const spaceLeft = rect.left;
+    const spaceRight = window.innerWidth - rect.right;
+    const goLeft = spaceLeft <= spaceRight;
+    const edgeDx = goLeft ? (8 - rect.left) : (window.innerWidth - 8 - rect.right);
+    const roll = goLeft ? -360 : 360;   // 沿边滚动一整圈
+
     const anim = letter.animate([
-        { transform: 'translateY(' + dy + 'px) rotate(' + (dir * 5) + 'deg)' },
-        { transform: 'translateY(' + Math.round(dy * 0.45) + 'px) rotate(' + (dir * -4) + 'deg)', offset: 0.55 },
-        { transform: 'translateY(0px) rotate(0deg)' }
-    ], { duration: 600, easing: 'cubic-bezier(0.35, 0.05, 0.25, 1)' });
+        { transform: 'translate(0px, ' + dy + 'px) rotate(' + (dir * 5) + 'deg)', easing: 'ease-in-out' },
+        { transform: 'translate(' + edgeDx + 'px, ' + dy + 'px) rotate(' + (dir * 5 + roll) + 'deg)', offset: 0.28, easing: 'ease-in-out' },
+        { transform: 'translate(' + edgeDx + 'px, 0px) rotate(' + (dir * 5 + roll * 2) + 'deg)', offset: 0.72, easing: 'ease-in-out' },
+        { transform: 'translate(0px, 0px) rotate(0deg)' }
+    ], { duration: 1100 });
 
     function reset() {
         letter.style.transform = '';
@@ -818,7 +827,7 @@ titleLink.addEventListener('click', function (e) {
     const letter = e.target.closest('.letter');
     if (!letter) return;
     if (letter.dataset.state === 'bottom') {
-        flyHome(letter);        // 停在底部的字母：再点一下飞回原位
+        flyHome(letter);        // 停在底部的字母：再点一下沿边滚回原位
     } else {
         dropLetter(letter);     // 正常状态：掉下去弹几下并停在底部
     }
