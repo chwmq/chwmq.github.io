@@ -101,11 +101,32 @@
         }
 
         .search-block {
+            position: relative;   /* 给小彩虹做定位参照 */
             width: 100%;
             max-width: 420px;
             display: flex;
             flex-direction: column;
             gap: 10px;
+        }
+
+        /* ===== 小彩虹：浮在输入框上方随机跳动 ===== */
+        .mini-rainbow {
+            position: absolute;
+            left: 0;
+            bottom: calc(100% + 6px);
+            width: clamp(42px, 11vw, 54px);
+            aspect-ratio: 120 / 74;
+            pointer-events: none;
+            z-index: 2;
+            will-change: transform;
+            transform: translate(0px, 0px);
+            filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.12));
+        }
+        .mini-rainbow svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
         }
 
         .search-wrap {
@@ -322,40 +343,15 @@
             overflow: hidden;
         }
 
-        /* ===== 分页：整朵云当翻页器（扁一些的云）===== */
+        /* ===== 分页：整朵云当翻页器（更扁更低）===== */
         .pagination {
             position: relative;
             width: clamp(150px, 40vw, 200px);
-            aspect-ratio: 21 / 12;      /* 云朵包围盒：降低高度，云更扁 */
+            aspect-ratio: 21 / 10;      /* 云朵包围盒：再降低高度，云更矮 */
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-        }
-
-        /* 彩虹：藏在云后面，只露出半边；斜向右上方从云里冒出来 */
-        .cloud-rainbow {
-            position: absolute;
-            top: -16%;                  /* 压低位置，下半截藏在云后面 */
-            right: -12%;
-            width: 70%;
-            aspect-ratio: 120 / 74;
-            z-index: 0;                 /* 在云朵下面，只露出上半截 */
-            pointer-events: none;
-            opacity: 0;
-            transform-origin: 60% 100%;
-            transform: translateY(60%) rotate(20deg) scale(0.55);
-            transition: opacity 0.3s ease, transform 0.55s cubic-bezier(0.2, 1.5, 0.4, 1);
-        }
-        .cloud-rainbow.show {
-            opacity: 1;
-            transform: translateY(0) rotate(20deg) scale(1);
-        }
-        .cloud-rainbow svg {
-            display: block;
-            width: 100%;
-            height: 100%;
-            overflow: visible;
         }
 
         /* 云朵本体：矢量 SVG，边缘清晰（preserveAspectRatio=none 让它随容器变扁） */
@@ -385,7 +381,7 @@
             justify-content: center;
             flex-wrap: wrap;
             gap: 4px;
-            padding-top: 6%;
+            padding-top: 4%;
         }
 
         .page-btn {
@@ -536,6 +532,20 @@
             <h1 class="title"><a href="./index.html" class="title-link" id="titleLink" aria-label="CHWMQ"><span class="letter">C</span><span class="letter">H</span><span class="letter">W</span><span class="letter">M</span><span class="letter">Q</span></a></h1>
 
             <div class="search-block">
+                <!-- 小彩虹：浮在输入框上方随机跳动 -->
+                <div class="mini-rainbow" id="miniRainbow" aria-hidden="true">
+                    <svg viewBox="0 0 120 74">
+                        <g fill="none" stroke-linecap="round">
+                            <path d="M8 68 A52 52 0 0 1 112 68" stroke="#ff6b81" stroke-width="8"/>
+                            <path d="M16 68 A44 44 0 0 1 104 68" stroke="#ffa94d" stroke-width="8"/>
+                            <path d="M24 68 A36 36 0 0 1 96 68" stroke="#ffe066" stroke-width="8"/>
+                            <path d="M32 68 A28 28 0 0 1 88 68" stroke="#69db7c" stroke-width="8"/>
+                            <path d="M40 68 A20 20 0 0 1 80 68" stroke="#4dabf7" stroke-width="8"/>
+                            <path d="M48 68 A12 12 0 0 1 72 68" stroke="#9775fa" stroke-width="8"/>
+                        </g>
+                    </svg>
+                </div>
+
                 <div class="search-wrap">
                     <!-- 用 placeholder 做默认提示文字，不作为真实输入值 -->
                     <input class="search-input" id="searchInput" type="text" placeholder=":("
@@ -565,26 +575,6 @@
         <section class="articles" id="articles">
             <div class="articles-list" id="articlesList"></div>
             <div class="pagination" id="pagination" aria-label="分页">
-                <!-- 彩虹：藏在云后面，点击云朵后从云右上角斜着冒出来，顶端带笑脸 -->
-                <div class="cloud-rainbow" id="cloudRainbow" aria-hidden="true">
-                    <svg viewBox="0 0 120 74">
-                        <g fill="none" stroke-linecap="round">
-                            <path d="M8 68 A52 52 0 0 1 112 68" stroke="#ff6b81" stroke-width="8"/>
-                            <path d="M16 68 A44 44 0 0 1 104 68" stroke="#ffa94d" stroke-width="8"/>
-                            <path d="M24 68 A36 36 0 0 1 96 68" stroke="#ffe066" stroke-width="8"/>
-                            <path d="M32 68 A28 28 0 0 1 88 68" stroke="#69db7c" stroke-width="8"/>
-                            <path d="M40 68 A20 20 0 0 1 80 68" stroke="#4dabf7" stroke-width="8"/>
-                            <path d="M48 68 A12 12 0 0 1 72 68" stroke="#9775fa" stroke-width="8"/>
-                        </g>
-                        <!-- 笑脸：贴在彩虹顶部 -->
-                        <circle cx="60" cy="18" r="14" fill="#fff3c4" stroke="#ffb703" stroke-width="1.6"/>
-                        <circle cx="55" cy="16" r="2" fill="#5b3a00"/>
-                        <circle cx="65" cy="16" r="2" fill="#5b3a00"/>
-                        <path d="M54 22 Q60 28 66 22" fill="none" stroke="#5b3a00" stroke-width="2" stroke-linecap="round"/>
-                        <circle cx="51" cy="21" r="1.6" fill="#ff9aa2" opacity="0.8"/>
-                        <circle cx="69" cy="21" r="1.6" fill="#ff9aa2" opacity="0.8"/>
-                    </svg>
-                </div>
                 <!-- 云朵背景（preserveAspectRatio=none：跟随容器变扁） -->
                 <svg class="cloud-bg" viewBox="1.5 4.5 21 15" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" vector-effect="non-scaling-stroke"/>
@@ -650,6 +640,40 @@ input.addEventListener('keydown', (e) => {
 });
 
 input.addEventListener('input', refreshHint);
+
+// ===== 小彩虹：在输入框上方随机跳动 =====
+const miniRainbow = document.querySelector('#miniRainbow');
+const searchBlock = document.querySelector('.search-block');
+if (miniRainbow && searchBlock) {
+    let curX = 0;
+    let curY = 0;
+    let curRot = 0;
+
+    function hop() {
+        const maxX = Math.max(0, searchBlock.clientWidth - miniRainbow.offsetWidth);
+        const nx = Math.round(Math.random() * maxX);
+        const ny = -Math.round(Math.random() * 26);          // 在输入框上方上下浮动
+        const midX = (curX + nx) / 2;
+        const midY = Math.min(curY, ny) - (22 + Math.random() * 24);   // 跳起来的最高点
+        const tilt = (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 10);
+        const endRot = tilt * 0.3;
+
+        const anim = miniRainbow.animate([
+            { transform: 'translate(' + curX + 'px,' + curY + 'px) rotate(' + curRot + 'deg)', easing: 'cubic-bezier(0.3, 0, 0.7, 0.4)' },
+            { transform: 'translate(' + midX + 'px,' + midY + 'px) rotate(' + tilt + 'deg)', offset: 0.5, easing: 'cubic-bezier(0.3, 0.6, 0.7, 1)' },
+            { transform: 'translate(' + nx + 'px,' + ny + 'px) rotate(' + endRot + 'deg)' }
+        ], { duration: 460 });
+
+        anim.onfinish = function () {
+            curX = nx;
+            curY = ny;
+            curRot = endRot;
+            miniRainbow.style.transform = 'translate(' + curX + 'px,' + curY + 'px) rotate(' + curRot + 'deg)';
+            setTimeout(hop, 160 + Math.random() * 380);
+        };
+    }
+    hop();
+}
 
 // ===== 点击撒彩屑（更清晰：大一点、边缘利落、不做缩放模糊）=====
 const CONFETTI_COLORS = ['#ff5d8f', '#ff9f43', '#ffd43b', '#2fd39b', '#3fb6ff', '#9b7bff', '#ff6ec7'];
@@ -832,20 +856,6 @@ titleLink.addEventListener('click', function (e) {
         dropLetter(letter);     // 正常状态：掉下去弹几下并停在底部
     }
 });
-
-// ===== 点云朵：彩虹从云里冒出来（云朵右上角）=====
-const paginationBox = document.querySelector('#pagination');
-const cloudRainbow = document.querySelector('#cloudRainbow');
-let rainbowTimer = null;
-function popRainbow() {
-    if (!cloudRainbow) return;
-    cloudRainbow.classList.remove('show');
-    void cloudRainbow.offsetWidth;   // 强制重排，连点也能重新冒出
-    cloudRainbow.classList.add('show');
-    clearTimeout(rainbowTimer);
-    rainbowTimer = setTimeout(function () { cloudRainbow.classList.remove('show'); }, 4500);
-}
-if (paginationBox) paginationBox.addEventListener('click', popRainbow);
 
 // ===== 文章列表（每页最多 5 条）=====
 // 在此数组中添加/修改文章：title=标题，intro=简介；可选 url=点击后打开的文章链接
