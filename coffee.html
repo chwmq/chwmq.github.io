@@ -69,10 +69,10 @@
   .btn:hover { transform: translateY(-2px); opacity: .88; }
   .btn:active { transform: translateY(0); }
 
-  /* 点击赞赏后出现的“首页”按钮：透明底 + 黑色边框 + 黑色文字 */
+  /* 点击赞赏后出现的透明按钮：位置在上方，文字为“赞赏”（与下方黑底按钮互换文字） */
   .home-btn {
     display: none;
-    margin-bottom: 14px;   /* 出现在赞赏按钮上方，与赞赏互换位置 */
+    margin-bottom: 14px;
     background: transparent;
     color: #000000;
     border: 1.5px solid #000000;
@@ -80,7 +80,6 @@
     font-size: 15px;
     letter-spacing: 2px;
     padding: 10px 40px;
-    text-decoration: none;
     cursor: pointer;
     transition: transform .15s ease, background .15s ease, color .15s ease;
   }
@@ -181,7 +180,7 @@
   <div class="wrap">
     <img class="cup" src="assets/coffee.webp" alt="咖啡杯">
     <div class="title" id="title">期待你的支持</div>
-    <a class="home-btn" id="homeBtn" href="index.html">首页</a>
+    <button class="home-btn" id="againBtn">赞赏</button>
     <button class="btn" id="donateBtn">赞赏</button>
   </div>
 
@@ -199,11 +198,11 @@
   <script>
     var mask = document.getElementById('mask');
     var donateBtn = document.getElementById('donateBtn');
+    var againBtn = document.getElementById('againBtn');
     var closeBtn = document.getElementById('closeBtn');
     var title = document.getElementById('title');
     var payImg = document.getElementById('payImg');
     var payMissing = document.getElementById('payMissing');
-    var homeBtn = document.getElementById('homeBtn');
 
     /* ===== 付款码弹窗 ===== */
     function onPayMissing() {
@@ -303,19 +302,32 @@
       requestAnimationFrame(tick);
     }
 
-    /* ===== 点击赞赏 ===== */
-    donateBtn.addEventListener('click', function () {
-      // 文字切换
+    /* ===== 点击赞赏：位置不变，只互换文字 =====
+       上方透明按钮文字 = “赞赏”，下方黑底按钮文字 = “首页” */
+    function showThanks() {
       title.textContent = '谢谢你的支持';
       title.classList.remove('thanks');
       void title.offsetWidth; // 强制重绘以重新触发动画
       title.classList.add('thanks');
-      // 显示透明底黑框黑字的“首页”按钮
-      homeBtn.classList.add('show');
-      // 烟花
       startFireworks();
-      // 稍后弹出付款码
       setTimeout(openModal, 500);
+    }
+
+    /* 黑底按钮：第一次点触发赞赏，文字变“首页”后再点就回首页 */
+    donateBtn.addEventListener('click', function () {
+      if (donateBtn.dataset.home === '1') {
+        window.location.href = 'index.html';
+        return;
+      }
+      donateBtn.dataset.home = '1';
+      donateBtn.textContent = '首页';
+      againBtn.classList.add('show');
+      showThanks();
+    });
+
+    /* 上方透明“赞赏”按钮：再点一次重新放烟花、弹收款码 */
+    againBtn.addEventListener('click', function () {
+      if (againBtn.classList.contains('show')) showThanks();
     });
   </script>
 </body>
