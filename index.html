@@ -26,12 +26,12 @@
             text-size-adjust: 100%;
         }
 
-        /* ===== 配色：霜白 + 玄灰（不是纯白 #FFF / 纯黑 #000）===== */
+        /* ===== 配色：冷雾灰 + 石板黑（不是纯白 #FFF / 纯黑 #000）===== */
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
                          "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
-            background-color: #F7F7F5;   /* 霜白：带一点暖调的纸白 */
-            color: #1E1E1C;              /* 玄墨：柔和的近黑 */
+            background-color: #F1F5F9;   /* 冷雾灰（slate-100）：带蓝调的雾面灰白 */
+            color: #0F172A;              /* 石板黑（slate-900） */
             overflow-x: hidden;
 
             min-height: 100vh;
@@ -72,15 +72,15 @@
             letter-spacing: clamp(4px, 1.6vw, 14px);
             /* 抵消最后一个字母后面的字距，让标题视觉居中 */
             padding-left: clamp(4px, 1.6vw, 14px);
-            color: #1E1E1C;
+            color: #0F172A;
             line-height: 1;
             text-align: center;
             max-width: 100%;
         }
 
-        /* 标题链接：玄墨色、无下划线 */
+        /* 标题链接：石板黑、无下划线 */
         .title-link {
-            color: #1E1E1C;
+            color: #0F172A;
             text-decoration: none;
         }
 
@@ -95,9 +95,9 @@
         .search-wrap {
             display: flex;
             align-items: center;
-            border: 2px solid #2B2B29;   /* 玄灰描边，替代纯黑 */
+            border: 2px solid #1E293B;   /* slate-800 描边，替代纯黑 */
             border-radius: 4px;
-            background: #FDFDFB;          /* 比背景略亮一档的纸面 */
+            background: #F8FAFC;          /* slate-50，比背景亮一档的雾白 */
             width: 100%;
             max-width: 100%;
         }
@@ -112,12 +112,12 @@
             background: transparent;
             padding: 0 16px;
             font-family: inherit;
-            color: #1E1E1C;
+            color: #0F172A;
         }
 
         /* 输入框内的默认提示文字 */
         .search-input::placeholder {
-            color: #8A8A84;
+            color: #94A3B8;   /* slate-400 */
             opacity: 1;
         }
 
@@ -127,14 +127,14 @@
             min-height: 18px;
             font-size: 13px;
             line-height: 1.4;
-            color: #7A7A73;
+            color: #64748B;   /* slate-500 */
             text-align: left;
             overflow-wrap: anywhere;
         }
 
         .arrow-btn {
             flex: none;            /* 按钮不参与压缩，始终完整可见 */
-            background: #2B2B29;   /* 玄灰按钮，替代纯黑 */
+            background: #1E293B;   /* slate-800 按钮，替代纯黑 */
             border: none;
             cursor: pointer;
             height: clamp(44px, 11vw, 56px);
@@ -148,7 +148,7 @@
         .arrow-btn svg {
             width: clamp(20px, 5vw, 28px);
             height: clamp(20px, 5vw, 28px);
-            stroke: #F7F7F5;       /* 霜白箭头 */
+            stroke: #F8FAFC;       /* 雾白箭头 */
             stroke-width: 2;
             fill: none;
         }
@@ -160,11 +160,11 @@
             text-align: center;
             margin-top: 8px;
             font-size: 14px;
-            color: #2B2B29;
+            color: #1E293B;
             text-decoration: underline;
         }
         .anon-link:hover {
-            color: #4D4D49;
+            color: #334155;
         }
 
         /* ===== 背景装饰：柔和光斑，衬托液态玻璃卡片的模糊效果 ===== */
@@ -202,12 +202,12 @@
             display: block;
             border-radius: 16px;
             padding: 16px 18px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.40));
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.70), rgba(255, 255, 255, 0.38));
             backdrop-filter: blur(16px) saturate(150%);
             -webkit-backdrop-filter: blur(16px) saturate(150%);
             border: 1px solid rgba(255, 255, 255, 0.85);
             box-shadow:
-                0 10px 30px rgba(40, 45, 55, 0.10),
+                0 10px 30px rgba(15, 23, 42, 0.08),
                 inset 0 1px 0 rgba(255, 255, 255, 0.95),
                 inset 0 -1px 0 rgba(255, 255, 255, 0.40);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -227,14 +227,14 @@
         .article-card:hover {
             transform: translateY(-2px);
             box-shadow:
-                0 14px 36px rgba(40, 45, 55, 0.14),
+                0 14px 36px rgba(15, 23, 42, 0.12),
                 inset 0 1px 0 rgba(255, 255, 255, 0.95);
         }
 
         .article-title {
             font-size: 16px;
             font-weight: 600;
-            color: #1E1E1C;
+            color: #0F172A;
             line-height: 1.35;
             margin-bottom: 6px;
         }
@@ -242,7 +242,7 @@
         .article-intro {
             font-size: 14px;
             line-height: 1.55;
-            color: #4D4D49;
+            color: #475569;   /* slate-600 */
             display: -webkit-box;
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
@@ -264,12 +264,12 @@
             min-width: 40px;
             height: 40px;
             padding: 0 10px;
-            border: 1px solid rgba(30, 30, 28, 0.16);
+            border: 1px solid rgba(15, 23, 42, 0.14);
             border-radius: 999px;
-            background: rgba(253, 253, 251, 0.78);
+            background: rgba(248, 250, 252, 0.82);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
-            color: #3D3D3A;
+            color: #334155;   /* slate-700 */
             font-size: 14px;
             font-weight: 600;
             font-family: inherit;
@@ -277,18 +277,18 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 8px rgba(30, 30, 28, 0.06);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
             transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
         .page-btn:hover:not(:disabled):not(.active) {
             transform: translateY(-3px);
-            border-color: rgba(30, 30, 28, 0.42);
-            box-shadow: 0 8px 18px rgba(30, 30, 28, 0.14);
-            color: #1E1E1C;
+            border-color: rgba(15, 23, 42, 0.40);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+            color: #0F172A;
         }
         .page-btn.active {
-            background: linear-gradient(135deg, #2B2B29 0%, #45453F 100%);
-            color: #F7F7F5;
+            background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+            color: #F8FAFC;
             border-color: transparent;
             transform: translateY(-2px) scale(1.06);
             animation: page-glow 2s ease-in-out infinite;
@@ -304,8 +304,8 @@
         }
 
         @keyframes page-glow {
-            0%, 100% { box-shadow: 0 8px 20px rgba(30, 30, 28, 0.28); }
-            50% { box-shadow: 0 10px 26px rgba(30, 30, 28, 0.40), 0 0 0 4px rgba(255, 77, 109, 0.16); }
+            0%, 100% { box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28); }
+            50% { box-shadow: 0 10px 26px rgba(15, 23, 42, 0.40), 0 0 0 4px rgba(255, 77, 109, 0.16); }
         }
 
         /* ===== 底部动态信息 ===== */
@@ -318,8 +318,8 @@
             text-align: center;
             padding-top: 18px;
             margin-top: 8px;
-            border-top: 1px solid rgba(30, 30, 28, 0.08);
-            color: #7A7A73;
+            border-top: 1px solid rgba(15, 23, 42, 0.08);
+            color: #64748B;
             font-size: 13px;
             line-height: 1.5;
             font-variant-numeric: tabular-nums;
@@ -342,14 +342,14 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            color: #7A7A73;
+            color: #64748B;
             text-decoration: none;
-            border-bottom: 1px dashed #BFBFB8;
+            border-bottom: 1px dashed #CBD5E1;   /* slate-300 */
             transition: color 0.2s ease, border-color 0.2s ease;
         }
         .coffee-link:hover {
-            color: #1E1E1C;
-            border-bottom-color: #1E1E1C;
+            color: #0F172A;
+            border-bottom-color: #0F172A;
         }
 
         /* 横屏手机 / 矮屏幕：整体再收一档，保证一屏放下 */
