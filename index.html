@@ -228,26 +228,91 @@
             fill: none;
         }
 
-        /* ===== 歌词：输入框下方，粉红色逐行自动切换，唱到哪个字哪个字跳 ===== */
+        /* ===== 歌词：霓虹彩虹渐变 + 伴随音乐逐字跳动 + 进度条 ===== */
+        .lyric-wrap {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+        }
         .lyric-line {
             width: 100%;
-            min-height: 28px;
+            min-height: 30px;
             padding-top: 2px;
-            font-size: clamp(14px, 3.8vw, 16px);
-            line-height: 1.6;
-            color: #ff8fc0;
+            font-size: clamp(15px, 4vw, 17px);
+            line-height: 1.65;
+            font-weight: 700;
             letter-spacing: 1px;
             text-align: center;
             white-space: pre-wrap;
-            transition: opacity 0.2s ease, transform 0.2s ease;
+            transition: opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease;
+        }
+        .lyric-line.intro {
+            font-weight: 500;
+            color: #ff3d8b;
+            letter-spacing: 2px;
+        }
+        .lyric-line.intro .note {
+            display: inline-block;
+            animation: note-bounce 1s ease-in-out infinite;
         }
         .lyric-line.swap {
             opacity: 0;
-            transform: translateY(4px);
+            transform: translateY(6px) scale(0.96);
+            filter: blur(2px);
         }
+        /* 没唱到的字：淡淡的粉，半透明 */
         .ly-char {
             display: inline-block;
+            color: rgba(236, 72, 153, 0.24);
             will-change: transform;
+            transition: color 0.16s ease, text-shadow 0.16s ease;
+        }
+        /* 唱过了的字：亮粉 + 霓虹辉光 */
+        .ly-char.sung {
+            color: #ff2d8a;
+            text-shadow: 0 0 8px rgba(255, 45, 138, 0.5), 0 0 18px rgba(255, 45, 138, 0.25);
+        }
+        /* 正在唱的字：彩虹流动渐变字 + 向上弹跳 + 辉光 */
+        .ly-char.now {
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(90deg, #ff2d8a, #ff8a3d, #ffe14d, #4ade80, #38bdf8, #a855f7, #ff2d8a);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            filter: drop-shadow(0 0 5px rgba(255, 45, 138, 0.7)) drop-shadow(0 0 12px rgba(168, 85, 247, 0.35));
+            animation: char-pop 0.34s cubic-bezier(0.2, 1.5, 0.4, 1) both, gradient-flow 1.1s linear infinite;
+        }
+        @keyframes char-pop {
+            0%   { transform: translateY(0) scale(1); }
+            38%  { transform: translateY(-10px) scale(1.45) rotate(-5deg); }
+            70%  { transform: translateY(1px) scale(1.12) rotate(2deg); }
+            100% { transform: translateY(0) scale(1.2) rotate(0deg); }
+        }
+        @keyframes gradient-flow {
+            0%   { background-position: 0% 50%; }
+            100% { background-position: 300% 50%; }
+        }
+        @keyframes note-bounce {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-4px); }
+        }
+        .lyric-bar {
+            width: min(72%, 260px);
+            height: 3px;
+            border-radius: 999px;
+            background: rgba(236, 72, 153, 0.14);
+            overflow: hidden;
+        }
+        .lyric-bar-fill {
+            display: block;
+            width: 0%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #ff2d8a, #ff8a3d, #ffe14d, #4ade80, #38bdf8, #a855f7);
+            box-shadow: 0 0 8px rgba(255, 45, 138, 0.55);
         }
 
         /* ===== 向下滚动提示：两个扁平的朝下尖角 ===== */
@@ -657,8 +722,11 @@
                 <!-- 显示将要打开的文件名，方便确认拼接结果 -->
                 <div class="file-hint" id="fileHint"></div>
 
-                <!-- 歌词：粉红色，在输入框下方逐行自动切换，唱到哪个字哪个字跳 -->
-                <div class="lyric-line" id="lyricLine">♪ 彩虹</div>
+                <!-- 歌词：粉红霓虹渐变逐字跳动，跟随《彩虹》音频进度 + 底部进度条 -->
+                <div class="lyric-wrap">
+                    <div class="lyric-line intro" id="lyricLine"><span class="note">♪</span> 《彩虹》</div>
+                    <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
+                </div>
 
                 <!-- 新增：匿名提问链接 -->
                 <!--<a class="anon-link" href="chat.html" target="_blank" rel="noopener">匿名私信/投稿</a>-->
@@ -698,6 +766,9 @@
             <p id="runLine">本站年龄：--</p>
         </footer>
     </main>
+
+    <!-- 《彩虹》音频：优先自动播放，被浏览器拦截时页面首次点击/按键就立刻播放 -->
+    <audio id="bgm" src="./%E5%91%A8%E6%9D%B0%E4%BC%A6%E5%BD%A9%E8%99%B9.mp3" autoplay loop preload="auto"></audio>
 
 <script>
 const input = document.querySelector('#searchInput');
@@ -774,8 +845,11 @@ if (miniSun && searchWrap) {
     });
 }
 
-// ===== 《彩虹》歌词：输入框下方粉红逐行显示，唱到哪个字哪个字跳（按时间推算）=====
+// ===== 《彩虹》：音频自动播放 + 霓虹渐变逐字跳动歌词（跟着音频时间同步）=====
 const lyricLine = document.querySelector('#lyricLine');
+const lyricBarFill = document.querySelector('#lyricBarFill');
+const bgm = document.querySelector('#bgm');
+
 const RAINBOW_LYRICS = [
     '哪里有彩虹告诉我',
     '能不能把我的愿望还给我',
@@ -818,47 +892,137 @@ const RAINBOW_LYRICS = [
     '当作我最后才明白'
 ];
 
-const CHAR_MS = 550;   // 每个字大约唱多久（毫秒）
+const LYRIC_START = 18;   // 前奏秒数：歌词大约从第 18 秒开始（可按实际听感微调）
+const CHAR_SEC = 0.46;    // 每个字大约唱多久（秒）
+const LINE_GAP = 0.7;     // 每句唱完留的间隔（秒）
 
-function showLyric(i) {
-    const text = RAINBOW_LYRICS[i];
-    const chars = text.split('');
-    lyricLine.classList.add('swap');
+// 按字数自动推算每句的起止时间
+const LYRIC_TIMES = [];
+let cursor = LYRIC_START;
+RAINBOW_LYRICS.forEach(function (line) {
+    const n = line.replace(/ /g, '').length;
+    const dur = n * CHAR_SEC + LINE_GAP;
+    LYRIC_TIMES.push({ start: cursor, end: cursor + dur, charSec: CHAR_SEC });
+    cursor += dur;
+});
+const LYRIC_END = cursor;
+const LYRIC_TOTAL = LYRIC_END + 5;   // 尾奏大约留几秒
 
+let curLine = -2;       // -2 未初始化，-1 前奏/尾奏
+let lineSpans = [];
+let introKind = '';
+
+// 音频状态
+let audioStarted = false;
+let audioFailed = false;
+let fallbackClock = 0;
+let lastFrame = performance.now();
+
+function tryPlayAudio() {
+    if (!bgm || audioFailed) return;
+    if (audioStarted && !bgm.paused) return;
+    try {
+        const p = bgm.play();
+        if (p && p.then) {
+            p.then(function () { audioStarted = true; })
+             .catch(function () { /* 被浏览器自动播放策略拦截，等用户第一次交互再播 */ });
+        }
+    } catch (err) { /* 忽略 */ }
+}
+
+if (bgm) {
+    bgm.addEventListener('error', function () { audioFailed = true; });
+    tryPlayAudio();   // 先尝试自动播放
+    // 自动播放被拦截时：用户第一次点击 / 触摸 / 按键就立刻开始播放
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (evt) {
+        document.addEventListener(evt, tryPlayAudio, { passive: true });
+    });
+}
+
+// 前奏 / 尾奏 / 等待播放时的提示文字
+function setIntro(kind, text) {
+    if (introKind === kind) return;
+    introKind = kind;
+    curLine = -1;
+    lineSpans = [];
+    lyricLine.className = 'lyric-line intro swap';
     setTimeout(function () {
+        if (introKind !== kind) return;
+        lyricLine.innerHTML = '<span class="note">♪</span> ' + text;
+        lyricLine.classList.remove('swap');
+    }, 110);
+}
+
+// 切换当前句：逐字生成 span（未唱的是淡粉，唱到哪个哪个亮）
+function renderLine(i) {
+    curLine = i;
+    introKind = '';
+    lineSpans = [];
+    lyricLine.className = 'lyric-line swap';
+    setTimeout(function () {
+        if (curLine !== i) return;
         lyricLine.innerHTML = '';
-        const spans = [];
-        chars.forEach(function (ch) {
+        const text = RAINBOW_LYRICS[i];
+        Array.from(text).forEach(function (ch) {
             const s = document.createElement('span');
             s.className = 'ly-char';
             s.textContent = ch === ' ' ? '\u00a0' : ch;
+            s._st = 0;
             lyricLine.appendChild(s);
-            spans.push(s);
+            if (ch !== ' ') lineSpans.push(s);
         });
         lyricLine.classList.remove('swap');
-
-        // 按时间推算：轮到这个字时跳一下，跳完变成深粉色
-        let t = 0;
-        spans.forEach(function (s) {
-            if (s.textContent === '\u00a0') return;
-            s.animate([
-                { transform: 'translateY(0px) scale(1)', color: 'rgb(255, 143, 192)', offset: 0 },
-                { transform: 'translateY(-8px) scale(1.28)', color: 'rgb(230, 0, 122)', offset: 0.35 },
-                { transform: 'translateY(1px) scale(1.02)', color: 'rgb(230, 0, 122)', offset: 0.72 },
-                { transform: 'translateY(0px) scale(1.08)', color: 'rgb(230, 0, 122)', offset: 1 }
-            ], { duration: 320, delay: t, easing: 'ease-out', fill: 'both' });
-            t += CHAR_MS;
-        });
-
-        // 整句最后一个字跳完再换下一句
-        setTimeout(function () {
-            showLyric((i + 1) % RAINBOW_LYRICS.length);
-        }, Math.max(800, t + 500));
-    }, 150);
+    }, 110);
 }
 
-lyricLine.classList.remove('swap');
-showLyric(0);
+function frame(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+
+    let t, total;
+    if (bgm && !audioFailed) {
+        total = (isFinite(bgm.duration) && bgm.duration > LYRIC_END) ? bgm.duration : LYRIC_TOTAL;
+        t = audioStarted ? bgm.currentTime : 0;
+    } else {
+        // 音频加载失败时退回内部计时，歌词照样走
+        fallbackClock += dt;
+        total = LYRIC_TOTAL;
+        if (fallbackClock > total) fallbackClock = 0;
+        t = fallbackClock;
+    }
+
+    if (t < LYRIC_START) {
+        if (audioStarted) setIntro('intro', '《彩虹》前奏');
+        else setIntro('prompt', '点一下页面，播放《彩虹》');
+    } else if (t >= LYRIC_END) {
+        setIntro('outro', '《彩虹》');
+    } else {
+        let i = curLine;
+        if (i < 0 || i >= RAINBOW_LYRICS.length || t < LYRIC_TIMES[i].start || t >= LYRIC_TIMES[i].end) {
+            i = LYRIC_TIMES.findIndex(function (lt) { return t >= lt.start && t < lt.end; });
+            if (i < 0) i = RAINBOW_LYRICS.length - 1;
+            if (i !== curLine) renderLine(i);
+        }
+
+        // 逐字点亮：每句内按 0.46 秒一个字推进
+        const info = LYRIC_TIMES[i];
+        for (let k = 0; k < lineSpans.length; k++) {
+            const cs = info.start + k * info.charSec;
+            const ce = cs + info.charSec;
+            const st = (t >= ce) ? 2 : (t >= cs ? 1 : 0);
+            const s = lineSpans[k];
+            if (s._st === st) continue;
+            s._st = st;
+            s.classList.toggle('sung', st >= 1);
+            s.classList.toggle('now', st === 1);
+        }
+    }
+
+    lyricBarFill.style.width = Math.max(0, Math.min(100, t / total * 100)).toFixed(2) + '%';
+    requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
 
 // ===== 点击撒彩屑（更清晰：大一点、边缘利落、不做缩放模糊）=====
 const CONFETTI_COLORS = ['#ff5d8f', '#ff9f43', '#ffd43b', '#2fd39b', '#3fb6ff', '#9b7bff', '#ff6ec7'];
