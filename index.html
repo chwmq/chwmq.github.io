@@ -232,24 +232,24 @@
             pointer-events: none;
         }
 
-        /* ===== 背景：渐变彩色虹（轻雾化，色彩层次清晰可见）===== */
+        /* ===== 背景：渐变彩虹（更清晰：低雾化 + 高饱和）===== */
         .bg-rainbow {
             position: fixed;
             inset: -2%;                 /* 略大于视口，模糊后边缘不露白 */
             z-index: 0;
             pointer-events: none;
             background: linear-gradient(135deg,
-                #ffb8c2 0%,
-                #ffd49a 16%,
-                #fff2a8 33%,
-                #b4efc4 50%,
-                #a4d2ff 68%,
-                #c7b3ff 85%,
-                #ffb3e2 100%);
-            background-size: 160% 160%;
+                #ff9eb0 0%,
+                #ffc47a 16%,
+                #ffe97a 33%,
+                #8fe8a8 50%,
+                #7cc4ff 68%,
+                #b39bff 85%,
+                #ff9fdc 100%);
+            background-size: 150% 150%;
             background-position: 20% 30%;
-            filter: blur(10px) saturate(120%);
-            opacity: 0.7;
+            filter: blur(3px) saturate(165%);
+            opacity: 0.88;
             transform: translateZ(0);
         }
 
@@ -322,14 +322,15 @@
             overflow: hidden;
         }
 
-        /* ===== 分页：整朵云当翻页器 ===== */
+        /* ===== 分页：整朵云当翻页器（尺寸收小）===== */
         .pagination {
             position: relative;
-            width: clamp(200px, 56vw, 250px);
+            width: clamp(150px, 40vw, 200px);
             aspect-ratio: 21 / 15;      /* 云朵的包围盒比例 */
             display: flex;
             align-items: center;
             justify-content: center;
+            cursor: pointer;
         }
 
         /* 云朵本体：矢量 SVG，边缘清晰 */
@@ -357,19 +358,19 @@
             align-items: center;
             justify-content: center;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 4px;
             padding-top: 6%;
         }
 
         .page-btn {
-            min-width: 34px;
-            height: 34px;
-            padding: 0 8px;
+            min-width: 28px;
+            height: 28px;
+            padding: 0 6px;
             border: none;
             border-radius: 999px;
             background: rgba(30, 41, 59, 0.07);
             color: #334155;
-            font-size: 14px;
+            font-size: 12px;
             font-weight: 700;
             font-family: inherit;
             cursor: pointer;
@@ -390,7 +391,7 @@
             animation: page-glow 2s ease-in-out infinite;
         }
         .page-btn.arrow {
-            font-size: 18px;
+            font-size: 15px;
             line-height: 1;
         }
         .page-btn:disabled {
@@ -401,6 +402,46 @@
         @keyframes page-glow {
             0%, 100% { box-shadow: 0 6px 16px rgba(15, 23, 42, 0.26); }
             50% { box-shadow: 0 8px 22px rgba(15, 23, 42, 0.36), 0 0 0 4px rgba(255, 77, 109, 0.16); }
+        }
+
+        /* ===== 右上角太阳（点云朵后冒出）===== */
+        .sun {
+            position: fixed;
+            top: clamp(10px, 3vw, 26px);
+            right: clamp(10px, 3vw, 26px);
+            width: clamp(58px, 15vw, 92px);
+            aspect-ratio: 1 / 1;
+            z-index: 9998;
+            pointer-events: none;
+            opacity: 0;
+            transform: scale(0.2) translateY(-14px);
+            transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
+        }
+        .sun.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+        .sun-rays {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: repeating-conic-gradient(from 0deg,
+                #ffd34d 0deg 9deg, transparent 9deg 30deg);
+            -webkit-mask: radial-gradient(circle, transparent 40%, #000 42%);
+            mask: radial-gradient(circle, transparent 40%, #000 42%);
+            animation: sun-spin 9s linear infinite;
+        }
+        .sun-core {
+            position: absolute;
+            inset: 27%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff8c4, #ffd23c 55%, #ff9f1c);
+            box-shadow:
+                0 0 18px rgba(255, 190, 60, 0.85),
+                0 0 42px rgba(255, 165, 40, 0.45);
+        }
+        @keyframes sun-spin {
+            to { transform: rotate(360deg); }
         }
 
         /* ===== 底部动态信息 ===== */
@@ -447,6 +488,29 @@
             border-bottom-color: #0F172A;
         }
 
+        /* ===== 移动端优化：标题更大、输入框不要过长 ===== */
+        @media (max-width: 640px) {
+            .title {
+                font-size: clamp(50px, 16vw, 78px);
+                letter-spacing: clamp(2px, 1.4vw, 8px);
+                padding-left: clamp(2px, 1.4vw, 8px);
+            }
+            .search-block {
+                width: 86%;
+                max-width: 300px;
+            }
+            .search-input {
+                font-size: 16px;
+                padding: 0 12px;
+            }
+            .arrow-btn {
+                padding: 0 12px;
+            }
+            .cloud-controls {
+                gap: 3px;
+            }
+        }
+
         /* 横屏手机 / 矮屏幕：整体再收一档，保证一屏放下 */
         @media (max-height: 520px) {
             .page,
@@ -457,7 +521,7 @@
                 padding: 40px 0 44px;
             }
             .title {
-                font-size: clamp(28px, 8vw, 44px);
+                font-size: clamp(34px, 10vw, 52px);
                 letter-spacing: clamp(3px, 1vw, 8px);
                 padding-left: clamp(3px, 1vw, 8px);
             }
@@ -472,7 +536,7 @@
                 bottom: 2px;
             }
             .pagination {
-                width: clamp(170px, 46vw, 200px);
+                width: clamp(126px, 32vw, 160px);
             }
         }
     </style>
@@ -480,6 +544,12 @@
 <body>
     <!-- 渐变蒙化彩虹背景 -->
     <div class="bg-rainbow" aria-hidden="true"></div>
+
+    <!-- 点云朵后右上角冒出来的太阳 -->
+    <div class="sun" id="sun" aria-hidden="true">
+        <div class="sun-rays"></div>
+        <div class="sun-core"></div>
+    </div>
 
     <main class="page">
         <section class="hero">
@@ -517,7 +587,7 @@
             <div class="pagination" id="pagination" aria-label="分页">
                 <!-- 云朵背景 -->
                 <svg class="cloud-bg" viewBox="1.5 4.5 21 15" aria-hidden="true">
-                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a3 3 0 1 1 0 9Z"/>
                 </svg>
                 <!-- 云里的翻页按钮 -->
                 <div class="cloud-controls" id="paginationControls"></div>
@@ -753,6 +823,20 @@ titleLink.addEventListener('click', function (e) {
         dropLetter(letter);     // 正常状态：掉下去弹几下并停在底部
     }
 });
+
+// ===== 点云朵：右上角冒出一个太阳 =====
+const paginationBox = document.querySelector('#pagination');
+const sunEl = document.querySelector('#sun');
+let sunTimer = null;
+function popSun() {
+    if (!sunEl) return;
+    sunEl.classList.remove('show');
+    void sunEl.offsetWidth;   // 强制重排，连点也能重新弹出
+    sunEl.classList.add('show');
+    clearTimeout(sunTimer);
+    sunTimer = setTimeout(function () { sunEl.classList.remove('show'); }, 4500);
+}
+if (paginationBox) paginationBox.addEventListener('click', popSun);
 
 // ===== 文章列表（每页最多 5 条）=====
 // 在此数组中添加/修改文章：title=标题，intro=简介；可选 url=点击后打开的文章链接
