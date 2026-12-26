@@ -274,7 +274,7 @@
             100% { background-position: 200% 50%; }
         }
         .lyric-line,
-        .lyric-bar {
+        .lyric-bar-block {
             position: relative;
             z-index: 1;
         }
@@ -343,8 +343,16 @@
             0%, 100% { transform: translateY(0); }
             50%      { transform: translateY(-4px); }
         }
-        /* 进度条 */
+        /* 进度条 + 贴在它上面的音律柱：装在同一容器里，间距为 0，保证每根柱子底部紧贴进度条上边缘 */
+        .lyric-bar-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+        }
         .lyric-bar {
+            position: relative;
+            z-index: 1;
             width: min(78%, 280px);
             height: 4px;
             border-radius: 999px;
@@ -374,28 +382,29 @@
             background: #ffffff;
             box-shadow: 0 0 8px 2px rgba(255, 45, 138, 0.9), 0 0 14px 4px rgba(168, 85, 247, 0.55);
         }
-        /* 正在播放时跳动的音律柱：就放在进度条正上方，矮矮一排 */
+        /* 正在播放时跳动的音律柱：底部贴住进度条上沿，不留空隙 */
         .eq {
-            position: relative;
-            z-index: 1;
             display: inline-flex;
             align-items: flex-end;
             gap: 3px;
             height: 9px;
-            margin-bottom: 5px;
+            margin: 0;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s ease;
+            line-height: 0;
+            font-size: 0;
         }
         .eq.on { opacity: 1; }
         .eq i {
             display: block;
             width: 3px;
             height: 100%;
-            border-radius: 2px;
+            border-radius: 2px 2px 0 0;
             background: linear-gradient(180deg, #ff2d8a, #a855f7);
             transform-origin: 50% 100%;
             transform: scaleY(0.25);
+            vertical-align: bottom;
         }
         .eq.on i { animation: eq-bounce 0.8s ease-in-out infinite; }
         .eq i:nth-child(1) { animation-delay: 0s; }
@@ -836,9 +845,11 @@
                 <!-- 歌词：按 LRC 真实时间轴逐字跳动，跟随《园游会》音频进度 + 底部进度条 -->
                 <div class="lyric-wrap">
                     <div class="lyric-line intro" id="lyricLine"><span class="note">♪</span> 《园游会》</div>
-                    <!-- 播放中跳动的音律柱：就在进度条正上方，矮小不抢眼 -->
-                    <span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-                    <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
+                    <!-- 播放中跳动的音律柱 + 进度条：同一容器，间距为 0，柱子底部紧贴进度条上沿 -->
+                    <div class="lyric-bar-block">
+                        <span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                        <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
+                    </div>
                 </div>
 
                 <!-- 新增：匿名提问链接 -->
