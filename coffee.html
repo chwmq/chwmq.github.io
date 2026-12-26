@@ -249,20 +249,25 @@
       }
       ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
-      if (particles.length > 0) {
+      if (fwActive) {
         requestAnimationFrame(tick);
-      } else {
-        canvas.style.display = 'none';
       }
     }
 
+    var fwActive = false;
+    var fwTimer = null;
+
     function startFireworks() {
+      if (fwActive) return;
+      fwActive = true;
       canvas.style.display = 'block';
-      for (var k = 0; k < 6; k++) {
+      function launch() {
         var x = canvas.width * (0.15 + Math.random() * 0.7);
         var y = canvas.height * (0.12 + Math.random() * 0.35);
         burst(x, y);
+        fwTimer = setTimeout(launch, 250 + Math.random() * 300);
       }
+      launch();
       requestAnimationFrame(tick);
     }
 
@@ -276,7 +281,7 @@
       // 烟花
       startFireworks();
       // 稍后弹出付款码
-      setTimeout(openModal, 900);
+      setTimeout(openModal, 500);
     });
   </script>
 </body>
