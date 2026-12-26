@@ -274,7 +274,7 @@
             100% { background-position: 200% 50%; }
         }
         .lyric-line,
-        .lyric-bar {
+        .lyric-bar-row {
             position: relative;
             z-index: 1;
         }
@@ -343,8 +343,44 @@
             0%, 100% { transform: translateY(0); }
             50%      { transform: translateY(-4px); }
         }
+        /* 进度条 + 正在播放时跳动的小音律柱 */
+        .lyric-bar-row {
+            width: min(78%, 280px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .eq {
+            flex: none;
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .eq.on { opacity: 1; }
+        .eq i {
+            display: block;
+            width: 3px;
+            height: 100%;
+            border-radius: 2px;
+            background: linear-gradient(180deg, #ff2d8a, #a855f7);
+            transform-origin: 50% 100%;
+            transform: scaleY(0.25);
+        }
+        .eq.on i { animation: eq-bounce 0.8s ease-in-out infinite; }
+        .eq i:nth-child(1) { animation-delay: 0s; }
+        .eq i:nth-child(2) { animation-delay: 0.12s; animation-duration: 0.65s; }
+        .eq i:nth-child(3) { animation-delay: 0.24s; animation-duration: 0.9s; }
+        .eq i:nth-child(4) { animation-delay: 0.06s; animation-duration: 0.7s; }
+        .eq i:nth-child(5) { animation-delay: 0.18s; animation-duration: 0.85s; }
+        @keyframes eq-bounce {
+            0%, 100% { transform: scaleY(0.25); }
+            50%      { transform: scaleY(1); }
+        }
         .lyric-bar {
-            width: min(72%, 260px);
+            flex: 1;
             height: 4px;
             border-radius: 999px;
             background: rgba(236, 72, 153, 0.14);
@@ -395,6 +431,27 @@
             pointer-events: none;
             border: 2px solid rgba(255, 45, 138, 0.85);
             box-shadow: 0 0 10px rgba(168, 85, 247, 0.65), inset 0 0 6px rgba(56, 189, 248, 0.5);
+        }
+        /* 点击开启音乐时的大光圈 */
+        .start-ripple {
+            position: fixed;
+            z-index: 9996;
+            border-radius: 50%;
+            pointer-events: none;
+            border: 2px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 22px rgba(255, 108, 190, 0.65), inset 0 0 16px rgba(120, 200, 255, 0.55);
+        }
+        /* 点击开启音乐时飘起的彩色音符 */
+        .music-note {
+            position: fixed;
+            z-index: 9998;
+            pointer-events: none;
+            font-weight: 800;
+            line-height: 1;
+            will-change: transform, opacity;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+            -webkit-user-select: none;
+            user-select: none;
         }
 
         /* ===== 向下滚动提示：两个扁平的朝下尖角 ===== */
@@ -790,7 +847,10 @@
                 <!-- 歌词：按 LRC 真实时间轴逐字跳动，跟随《园游会》音频进度 + 底部进度条 -->
                 <div class="lyric-wrap">
                     <div class="lyric-line intro" id="lyricLine"><span class="note">♪</span> 《园游会》</div>
-                    <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
+                    <div class="lyric-bar-row">
+                        <span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                        <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
+                    </div>
                 </div>
 
                 <!-- 新增：匿名提问链接 -->
@@ -959,9 +1019,79 @@ document.addEventListener('visibilitychange', function () {
     if (!document.hidden) tryStartAudio();
 });
 
+// ===== 点击页面开始播放《园游会》时：美丽的光圈 + 飘起的彩色音符 =====
+let celebrated = false;
+
+function celebrateMusicStart(x, y) {
+    if (celebrated) return;
+    celebrated = true;
+
+    // 3 层由小变大的发光光圈（白粉 / 天蓝 / 淡黄）
+    const rippleColors = ['rgba(255, 150, 210, 0.95)', 'rgba(120, 200, 255, 0.9)', 'rgba(255, 225, 120, 0.85)'];
+    const base = 90;
+    for (let r = 0; r < 3; r++) {
+        const ring = document.createElement('span');
+        ring.className = 'start-ripple';
+        ring.style.left = (x - base / 2) + 'px';
+        ring.style.top = (y - base / 2) + 'px';
+        ring.style.width = base + 'px';
+        ring.style.height = base + 'px';
+        ring.style.borderColor = rippleColors[r];
+        document.body.appendChild(ring);
+        const anim = ring.animate([
+            { transform: 'scale(0.2)', opacity: 0.9 },
+            { transform: 'scale(16)', opacity: 0 }
+        ], { duration: 1150, delay: r * 120, easing: 'cubic-bezier(0.16, 0.7, 0.3, 1)', fill: 'both' });
+        anim.onfinish = anim.oncancel = function () { ring.remove(); };
+    }
+
+    // 彩色音符从点击处向上飘起
+    const notes = ['♪', '♫', '♬', '♪', '♫', '♩', '♪', '♫', '♬', '♪'];
+    const noteColors = ['#ff2d8a', '#ff8a3d', '#ffd43b', '#2fd39b', '#38bdf8', '#a855f7'];
+    for (let j = 0; j < 10; j++) {
+        const n = document.createElement('span');
+        n.className = 'music-note';
+        n.textContent = notes[j % notes.length];
+        n.style.left = (x + (Math.random() - 0.5) * 44) + 'px';
+        n.style.top = (y - 8) + 'px';
+        n.style.color = noteColors[j % noteColors.length];
+        n.style.fontSize = (16 + Math.random() * 14) + 'px';
+        document.body.appendChild(n);
+        const dx = (Math.random() - 0.5) * 180;
+        const rise = 90 + Math.random() * 140;
+        const rot = (Math.random() - 0.5) * 60;
+        const anim = n.animate([
+            { transform: 'translate(-50%, -50%) scale(0.5) rotate(0deg)', opacity: 0 },
+            { transform: 'translate(calc(-50% + ' + (dx * 0.35) + 'px), calc(-50% - ' + (rise * 0.35) + 'px)) scale(1.15) rotate(' + (rot * 0.4) + 'deg)', opacity: 1, offset: 0.25 },
+            { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% - ' + rise + 'px)) scale(0.8) rotate(' + rot + 'deg)', opacity: 0 }
+        ], { duration: 1100 + Math.random() * 500, delay: Math.random() * 180, easing: 'cubic-bezier(0.2, 0.65, 0.3, 1)', fill: 'both' });
+        anim.onfinish = anim.oncancel = function () { n.remove(); };
+    }
+}
+
+// 第一次真实点击/触摸页面：尝试开播，成功后放光圈和音符
+window.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (audioPlaying || celebrated || loadFailed) return;
+    const cx = e.clientX;
+    const cy = e.clientY;
+    setTimeout(function () {
+        if (audioPlaying && !celebrated) celebrateMusicStart(cx, cy);
+    }, 80);
+}, { capture: true, passive: true });
+
+// 用键盘（空格/回车等）开启播放时，从屏幕中央飘出音符
+window.addEventListener('keydown', function (e) {
+    if (audioPlaying || celebrated || loadFailed) return;
+    setTimeout(function () {
+        if (audioPlaying && !celebrated) celebrateMusicStart(window.innerWidth / 2, window.innerHeight / 2);
+    }, 80);
+}, { capture: true, passive: true });
+
 // ===== 《园游会》歌词：真实 LRC 时间轴，并按音频实际时长等比校准 =====
 const lyricLine = document.querySelector('#lyricLine');
 const lyricBarFill = document.querySelector('#lyricBarFill');
+const eqEl = document.querySelector('#eq');
 
 // [开始秒数, 歌词]，来自《园游会》LRC（前奏到 32.54 秒才开口）
 const LRC = [
@@ -1020,6 +1150,7 @@ const LRC_REF_DURATION = 255.5;   // 上面这份时间轴对应的参考时长�
 
 let lyricLines = [];
 let lyricKey = '';
+let eqOn = false;
 
 // 用音频真实时长把 LRC 等比缩放后生成每句起止时间
 function buildLyrics(dur) {
@@ -1125,6 +1256,12 @@ function frame(now) {
     // 音频实际时长（秒）：元数据一到就有，未拿到时用参考时长
     const D = (isFinite(bgm.duration) && bgm.duration > 0) ? bgm.duration : LRC_REF_DURATION;
     buildLyrics(D);
+
+    // 播放中才显示跳动的音律柱
+    if (audioPlaying !== eqOn) {
+        eqOn = audioPlaying;
+        eqEl.classList.toggle('on', eqOn);
+    }
 
     let t;
     if (loadFailed) {
