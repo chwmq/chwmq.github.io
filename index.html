@@ -191,40 +191,17 @@
             fill: none;
         }
 
-        /* ===== 歌词播放器：输入框下方，粉红色逐行显示 ===== */
-        .lyric-player {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            padding-top: 4px;
-        }
-        .lyric-btn {
-            background: transparent;
-            border: 1.5px solid #ff4f95;
-            color: #ff3d8b;
-            border-radius: 999px;
-            padding: 6px 18px;
-            font-size: 13px;
-            font-family: inherit;
-            letter-spacing: 1px;
-            cursor: pointer;
-            transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
-        }
-        .lyric-btn:hover {
-            background: #ff4f95;
-            color: #fff;
-            transform: translateY(-1px);
-        }
+        /* ===== 歌词：输入框下方，粉红色逐行自动切换 ===== */
         .lyric-line {
+            width: 100%;
             min-height: 24px;
+            padding-top: 2px;
             font-size: clamp(14px, 3.8vw, 16px);
             line-height: 1.5;
             color: #ff3d8b;
             letter-spacing: 1px;
             text-align: center;
-            transition: opacity 0.25s ease, transform 0.25s ease;
+            transition: opacity 0.22s ease, transform 0.22s ease;
         }
         .lyric-line.swap {
             opacity: 0;
@@ -601,13 +578,8 @@
                 <!-- 显示将要打开的文件名，方便确认拼接结果 -->
                 <div class="file-hint" id="fileHint"></div>
 
-                <!-- 歌词播放器：粉红色逐行显示，随音频时间变化 -->
-                <div class="lyric-player" id="lyricPlayer">
-                    <button class="lyric-btn" id="lyricBtn" type="button">▶ 播放《彩虹》</button>
-                    <div class="lyric-line" id="lyricLine">♪ 点播放，听周杰伦《彩虹》</div>
-                    <input type="file" id="lyricFile" accept="audio/*" hidden>
-                    <audio id="bgm" src="rainbow.mp3" preload="none"></audio>
-                </div>
+                <!-- 歌词：粉红色，在输入框下方逐行自动切换 -->
+                <div class="lyric-line" id="lyricLine">♪ 彩虹</div>
 
                 <!-- 新增：匿名提问链接 -->
                 <!--<a class="anon-link" href="chat.html" target="_blank" rel="noopener">匿名私信/投稿</a>-->
@@ -734,121 +706,66 @@ if (miniRainbow && searchWrap) {
     });
 }
 
-// ===== 《彩虹》歌词播放器：粉红逐行、按音频时间切换 =====
-const bgm = document.querySelector('#bgm');
-const lyricBtn = document.querySelector('#lyricBtn');
+// ===== 《彩虹》歌词：输入框下方粉红逐行自动切换（按字数估算每句时长）=====
 const lyricLine = document.querySelector('#lyricLine');
-const lyricFile = document.querySelector('#lyricFile');
-
-// [开始时间(秒), 歌词]
 const RAINBOW_LYRICS = [
-    [18, '哪里有彩虹告诉我'],
-    [22, '能不能把我的愿望还给我'],
-    [27, '为什么天这么安静'],
-    [31, '所有的云都跑到我这里'],
-    [39, '有没有口罩一个给我'],
-    [43, '释怀说了太多就成真不了'],
-    [48, '也许时间是一种解药'],
-    [53, '也是我现在正服下的毒药'],
-    [60, '看不见你的笑 我怎么睡得着'],
-    [65, '你的声音这么近我却抱不到'],
-    [69, '没有地球太阳还是会绕'],
-    [74, '没有理由我也能自己走'],
-    [78, '你要离开 我知道很简单'],
-    [83, '你说依赖 是我们的阻碍'],
-    [88, '就算放开 但能不能别没收我的爱'],
-    [93, '当作我最后才明白'],
-    [100, '有没有口罩一个给我'],
-    [105, '释怀说了太多就成真不了'],
-    [109, '也许时间是一种解药'],
-    [114, '也是我现在正服下的毒药'],
-    [122, '看不见你的笑 我怎么睡得着'],
-    [127, '你的声音这么近我却抱不到'],
-    [131, '没有地球太阳还是会绕'],
-    [136, '没有理由我也能自己走'],
-    [140, '你要离开 我知道很简单'],
-    [145, '你说依赖 是我们的阻碍'],
-    [150, '就算放开 但能不能别没收我的爱'],
-    [155, '当作我最后才明白'],
-    [180, '看不见你的笑 要我怎么睡得着'],
-    [185, '你的身影这么近我却抱不到'],
-    [190, '没有地球太阳还是会绕会绕'],
-    [195, '没有理由我也能自己走掉'],
-    [200, '释怀说了太多就成真不了'],
-    [204, '也许时间是一种解药解药'],
-    [209, '也是我现在正服下的毒药'],
-    [225, '你要离开 我知道很简单'],
-    [230, '你说依赖 是我们的阻碍'],
-    [234, '就算放开 但能不能别没收我的爱'],
-    [239, '当作我最后才明白']
+    '哪里有彩虹告诉我',
+    '能不能把我的愿望还给我',
+    '为什么天这么安静',
+    '所有的云都跑到我这里',
+    '有没有口罩一个给我',
+    '释怀说了太多就成真不了',
+    '也许时间是一种解药',
+    '也是我现在正服下的毒药',
+    '看不见你的笑 我怎么睡得着',
+    '你的声音这么近我却抱不到',
+    '没有地球太阳还是会绕',
+    '没有理由我也能自己走',
+    '你要离开 我知道很简单',
+    '你说依赖 是我们的阻碍',
+    '就算放开 但能不能别没收我的爱',
+    '当作我最后才明白',
+    '有没有口罩一个给我',
+    '释怀说了太多就成真不了',
+    '也许时间是一种解药',
+    '也是我现在正服下的毒药',
+    '看不见你的笑 我怎么睡得着',
+    '你的声音这么近我却抱不到',
+    '没有地球太阳还是会绕',
+    '没有理由我也能自己走',
+    '你要离开 我知道很简单',
+    '你说依赖 是我们的阻碍',
+    '就算放开 但能不能别没收我的爱',
+    '当作我最后才明白',
+    '看不见你的笑 要我怎么睡得着',
+    '你的身影这么近我却抱不到',
+    '没有地球太阳还是会绕会绕',
+    '没有理由我也能自己走掉',
+    '释怀说了太多就成真不了',
+    '也许时间是一种解药解药',
+    '也是我现在正服下的毒药',
+    '你要离开 我知道很简单',
+    '你说依赖 是我们的阻碍',
+    '就算放开 但能不能别没收我的爱',
+    '当作我最后才明白'
 ];
 
-let curLyric = '';
-function lyricAt(t) {
-    let text = '';
-    for (let i = 0; i < RAINBOW_LYRICS.length; i++) {
-        if (t >= RAINBOW_LYRICS[i][0]) text = RAINBOW_LYRICS[i][1];
-        else break;
-    }
-    return text;
-}
-
-function setLyric(text) {
-    if (text === curLyric) return;
-    curLyric = text;
+function showLyric(i) {
+    const text = RAINBOW_LYRICS[i];
+    // 每个字约 0.55 秒，至少停留 1.2 秒
+    const hold = Math.max(1200, text.replace(/\s/g, '').length * 550);
     lyricLine.classList.add('swap');
     setTimeout(function () {
-        lyricLine.textContent = text || '♪';
+        lyricLine.textContent = text;
         lyricLine.classList.remove('swap');
-    }, 140);
+    }, 150);
+    setTimeout(function () {
+        showLyric((i + 1) % RAINBOW_LYRICS.length);
+    }, hold);
 }
-
-function syncLyric() {
-    if (!bgm.paused) {
-        setLyric(lyricAt(bgm.currentTime));
-        requestAnimationFrame(syncLyric);
-    }
-}
-
-let audioReady = false;
-function pickFile() {
-    // 没有 rainbow.mp3 时：本地选一首《彩虹》音频直接播放（不上传）
-    lyricFile.click();
-}
-
-function playBgm() {
-    bgm.play().then(function () {
-        audioReady = true;
-        lyricBtn.textContent = '⏸ 暂停'; 
-        requestAnimationFrame(syncLyric);
-    }).catch(function () {
-        pickFile();
-    });
-}
-
-lyricBtn.addEventListener('click', function () {
-    if (bgm.paused) {
-        playBgm();
-    } else {
-        bgm.pause();
-        lyricBtn.textContent = '▶ 播放《彩虹》';
-    }
-});
-
-bgm.addEventListener('error', function () { audioReady = false; });
-
-lyricFile.addEventListener('change', function () {
-    const f = lyricFile.files && lyricFile.files[0];
-    if (!f) return;
-    bgm.src = URL.createObjectURL(f);
-    bgm.load();
-    playBgm();
-});
-
-bgm.addEventListener('ended', function () {
-    lyricBtn.textContent = '▶ 播放《彩虹》';
-    setLyric('');
-});
+lyricLine.classList.remove('swap');
+lyricLine.textContent = RAINBOW_LYRICS[0];
+showLyric(1);
 
 // ===== 点击撒彩屑（更清晰：大一点、边缘利落、不做缩放模糊）=====
 const CONFETTI_COLORS = ['#ff5d8f', '#ff9f43', '#ffd43b', '#2fd39b', '#3fb6ff', '#9b7bff', '#ff6ec7'];
