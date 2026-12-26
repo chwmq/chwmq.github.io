@@ -964,14 +964,48 @@ if (miniPoop && searchWrap) {
         return Math.max(0, searchWrap.clientWidth - miniPoop.offsetWidth);
     }
 
-    // 小💩走到哪个字母正下方，就把那个字母往上顶一下（像被挤上去）
-    function nudgeLetter(letter) {
+    // 小💩走到哪个字母正下方，就把那个字母平滑地顶高一点（只沿竖直方向，不抖动）
+    function liftLetter(letter) {
         if (!letter || letter.dataset.state || letter.dataset.shaking === '1') return;
-        letter.animate([
-            { transform: 'translateY(0px) scale(1, 1)' },
-            { transform: 'translateY(-9px) scale(0.95, 1.08)', offset: 0.42 },
-            { transform: 'translateY(0px) scale(1, 1)' }
-        ], { duration: 260, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
+        const prev = letter._pushAnim;
+        const cs = getComputedStyle(letter).transform;
+        const from = (cs && cs !== 'none') ? cs : 'translateY(0px)';
+        if (prev) {
+            prev.onfinish = null;
+            prev.oncancel = null;
+            prev.cancel();
+        }
+        const anim = letter.animate([
+            { transform: from },
+            { transform: 'translateY(-10px)' }
+        ], {
+            duration: 180,
+            easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',   // 平滑上移，无回弹
+            fill: 'forwards'
+        });
+        letter._pushAnim = anim;
+    }
+
+    // 小💩走开后，字母平滑地落回原来的位置
+    function lowerLetter(letter) {
+        const prev = letter._pushAnim;
+        if (!prev) return;
+        const cs = getComputedStyle(letter).transform;
+        const from = (cs && cs !== 'none') ? cs : 'translateY(-10px)';
+        prev.onfinish = null;
+        prev.oncancel = null;
+        prev.cancel();
+        const anim = letter.animate([
+            { transform: from },
+            { transform: 'translateY(0px)' }
+        ], {
+            duration: 240,
+            easing: 'cubic-bezier(0.25, 0.8, 0.35, 1)'
+        });
+        anim.onfinish = anim.oncancel = function () {
+            if (letter._pushAnim === anim) letter._pushAnim = null;
+        };
+        letter._pushAnim = anim;
     }
 
     function checkNudge(now) {
@@ -981,18 +1015,21 @@ if (miniPoop && searchWrap) {
         // 用小💩身体中下部的位置去比字母
         const pcx = p.left + p.width / 2;
         const pTop = p.top;
+        // 正在被顶起的字母仍按它原本的位置判断（用 offset 位置避免越顶越高）
         for (let i = 0; i < walkLetters.length; i++) {
             const l = walkLetters[i];
             const r = l.getBoundingClientRect();
-            // 只有字母还在正常高度时才顶（掉到底部的不参与）
-            const hit = pcx > r.left - 2 && pcx < r.right + 2 && pTop < r.bottom + 90 && pTop > r.top - 20;
+            const baseTop = l.dataset.pushed === '1' ? r.top + 10 : r.top;
+            const baseBottom = l.dataset.pushed === '1' ? r.bottom + 10 : r.bottom;
+            const hit = pcx > r.left - 2 && pcx < r.right + 2 && pTop < baseBottom + 90 && pTop > baseTop - 20;
             if (hit) {
-                if (l.dataset.nudged !== '1') {
-                    l.dataset.nudged = '1';
-                    nudgeLetter(l);
+                if (l.dataset.pushed !== '1' && !l.dataset.state && l.dataset.shaking !== '1') {
+                    l.dataset.pushed = '1';
+                    liftLetter(l);
                 }
-            } else if (l.dataset.nudged === '1') {
-                delete l.dataset.nudged;   // 走开了，下次经过还能再顶
+            } else if (l.dataset.pushed === '1') {
+                delete l.dataset.pushed;   // 走开了，下次经过还能再顶
+                lowerLetter(l);
             }
         }
     }
@@ -1384,7 +1421,8 @@ const letters = Array.from(document.querySelectorAll('.letter'));
 // 鼠标/触控笔划过：左右抖动（0.4 秒）
 function shakeLetter(letter) {
     if (!letter || letter.dataset.shaking === '1') return;
-    if (letter.dataset.state) return;   // 掉落中 / 停在底部 / 飞回中都不抖动
+    if (letter.dataset.state) return;         // 掉落中 / 停在底部 / 飞回中都不抖动
+    if (letter.dataset.pushed === '1') return; // 正被小💩顶起时不打断
     letter.dataset.shaking = '1';
     const dir = Math.random() < 0.5 ? -1 : 1;
     const anim = letter.animate([
@@ -1405,6 +1443,11 @@ function dropLetter(letter) {
     if (letter.getAnimations) {
         letter.getAnimations().forEach(function (a) { a.cancel(); });
     }
+    // 清掉小💩顶起的状态
+    if (letter._pushAnim) {
+        letter._pushAnim = null;
+    }
+    delete letter.dataset.pushed;
     delete letter.dataset.shaking;
 
     const rect = letter.getBoundingClientRect();
@@ -1479,6 +1522,8 @@ function flyHome(letter) {
         delete letter.dataset.state;
         delete letter.dataset.dy;
         delete letter.dataset.dir;
+        delete letter.dataset.pushed;
+        letter._pushAnim = null;
     }
     anim.onfinish = reset;
     anim.oncancel = reset;
