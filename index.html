@@ -109,52 +109,68 @@
             gap: 10px;
         }
 
-        /* 小💩：一坨带小手小脚的便便，踩在输入框上沿来回走动（比之前的小太阳小一截） */
+        /* 小💩：直接用便便表情，配上黑色的可爱小手小腿，踩在输入框上沿来回走动 */
         .mini-poop {
             position: absolute;
             left: 0;
             bottom: 100%;              /* 脚底正好踩在输入框上沿 */
-            width: clamp(38px, 9.5vw, 48px);
-            aspect-ratio: 1 / 1;
+            width: clamp(40px, 10vw, 50px);
+            aspect-ratio: 120 / 124;
             pointer-events: none;
             z-index: 2;
             will-change: transform;
             transform-origin: 50% 100%;
-            filter: drop-shadow(0 3px 4px rgba(92, 51, 18, 0.25));
+            filter: drop-shadow(0 3px 4px rgba(92, 51, 18, 0.22));
         }
-        .mini-poop svg {
-            display: block;
+        /* 便便表情本体（系统彩色 Emoji） */
+        .poop-emoji {
+            position: absolute;
+            inset: 0 0 8% 0;           /* 略往上抬，给小腿小脚留位置 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+            font-size: 86%;
+            line-height: 1;
+            z-index: 2;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        /* 黑色的手脚（画在表情后面，从两侧/底部露出来） */
+        .poop-limbs {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             overflow: visible;
+            z-index: 1;
         }
-        /* 手脚以自身关节点为轴摆动 */
-        .mini-poop .limb {
+        .poop-limbs .limb {
             transform-box: view-box;
         }
-        .mini-poop .leg-l {
-            transform-origin: 48px 98px;
-            animation: leg-step 0.32s ease-in-out infinite alternate;
-        }
-        .mini-poop .leg-r {
-            transform-origin: 72px 98px;
-            animation: leg-step 0.32s ease-in-out infinite alternate-reverse;
-        }
-        .mini-poop .arm-l {
-            transform-origin: 30px 84px;
+        .poop-limbs .arm-l {
+            transform-origin: 24px 80px;
             animation: arm-swing 0.32s ease-in-out infinite alternate;
         }
-        .mini-poop .arm-r {
-            transform-origin: 90px 84px;
+        .poop-limbs .arm-r {
+            transform-origin: 96px 80px;
             animation: arm-swing 0.32s ease-in-out infinite alternate-reverse;
+        }
+        .poop-limbs .leg-l {
+            transform-origin: 46px 102px;
+            animation: leg-step 0.32s ease-in-out infinite alternate;
+        }
+        .poop-limbs .leg-r {
+            transform-origin: 74px 102px;
+            animation: leg-step 0.32s ease-in-out infinite alternate-reverse;
         }
         @keyframes leg-step {
             0%   { transform: rotate(-15deg); }
             100% { transform: rotate(15deg); }
         }
         @keyframes arm-swing {
-            0%   { transform: rotate(-11deg); }
-            100% { transform: rotate(11deg); }
+            0%   { transform: rotate(-12deg); }
+            100% { transform: rotate(12deg); }
         }
 
         .search-wrap {
@@ -724,53 +740,33 @@
 
             <div class="search-block">
                 <div class="search-wrap">
-                    <!-- 小💩：一坨带小手小脚的便便，踩在输入框上沿走来走去 -->
+                    <!-- 小💩：便便表情 + 黑色的可爱小手小腿，踩在输入框上沿走来走去 -->
                     <div class="mini-poop" id="miniPoop" aria-hidden="true">
-                        <svg viewBox="0 0 120 120">
-                            <defs>
-                                <linearGradient id="poopGrad" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#D29A63"/>
-                                    <stop offset="50%" stop-color="#A6602C"/>
-                                    <stop offset="100%" stop-color="#7E4619"/>
-                                </linearGradient>
-                            </defs>
-                            <!-- 两只小手（在身体后面，露在两侧） -->
+                        <!-- 黑色小手小腿（画在表情后面，从两侧/底部露出来） -->
+                        <svg class="poop-limbs" viewBox="0 0 120 124" preserveAspectRatio="none">
+                            <!-- 左手 -->
                             <g class="limb arm-l">
-                                <path d="M31 84 Q20 87 12 80" fill="none" stroke="#8B4E20" stroke-width="5.5" stroke-linecap="round"/>
-                                <circle cx="11.5" cy="79.5" r="4.8" fill="#B06C35" stroke="#7A4A1E" stroke-width="1.6"/>
+                                <path d="M26 80 Q12 85 6 71" fill="none" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+                                <circle cx="5.5" cy="69.5" r="5.2" fill="#1E293B"/>
                             </g>
+                            <!-- 右手 -->
                             <g class="limb arm-r">
-                                <path d="M89 84 Q100 87 108 80" fill="none" stroke="#8B4E20" stroke-width="5.5" stroke-linecap="round"/>
-                                <circle cx="108.5" cy="79.5" r="4.8" fill="#B06C35" stroke="#7A4A1E" stroke-width="1.6"/>
+                                <path d="M94 80 Q108 85 114 71" fill="none" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+                                <circle cx="114.5" cy="69.5" r="5.2" fill="#1E293B"/>
                             </g>
-                            <!-- 两条小腿 + 小脚 -->
+                            <!-- 左腿 + 小脚 -->
                             <g class="limb leg-l">
-                                <line x1="48" y1="98" x2="48" y2="108" stroke="#7A4A1E" stroke-width="5.5" stroke-linecap="round"/>
-                                <ellipse cx="45" cy="110.5" rx="8.5" ry="4.2" fill="#7A4A1E"/>
+                                <line x1="46" y1="102" x2="46" y2="113" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+                                <ellipse cx="42" cy="116.5" rx="9.5" ry="4.6" fill="#1E293B"/>
                             </g>
+                            <!-- 右腿 + 小脚 -->
                             <g class="limb leg-r">
-                                <line x1="72" y1="98" x2="72" y2="108" stroke="#7A4A1E" stroke-width="5.5" stroke-linecap="round"/>
-                                <ellipse cx="75" cy="110.5" rx="8.5" ry="4.2" fill="#7A4A1E"/>
+                                <line x1="74" y1="102" x2="74" y2="113" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+                                <ellipse cx="78" cy="116.5" rx="9.5" ry="4.6" fill="#1E293B"/>
                             </g>
-                            <!-- 三层盘旋的💩身体 -->
-                            <path d="M60 16 C68 16 74 22 73 29 C72 34 67 36 64 35 C62 35 61 37 63 39 C70 39 77 42 78 48 C79 52 76 56 72 57 C78 58 84 62 85 69 C86 75 83 79 79 80 C88 82 94 87 94 94 C94 102 80 106 60 106 C40 106 26 102 26 94 C26 87 32 82 41 80 C37 79 34 75 35 69 C36 62 42 58 48 57 C44 56 41 52 42 48 C43 42 50 39 57 39 C59 37 58 35 56 35 C53 36 48 34 47 29 C46 22 52 16 60 16 Z"
-                                  fill="url(#poopGrad)" stroke="#6E3F17" stroke-width="2.2" stroke-linejoin="round"/>
-                            <!-- 左侧高光，让身体不那么平 -->
-                            <ellipse cx="46" cy="88" rx="6" ry="10" fill="#FFFFFF" opacity="0.16" transform="rotate(20 46 88)"/>
-                            <ellipse cx="52" cy="67" rx="3.5" ry="6" fill="#FFFFFF" opacity="0.14" transform="rotate(15 52 67)"/>
-                            <!-- 大眼睛 + 高光 -->
-                            <ellipse cx="49" cy="64" rx="4.8" ry="5.4" fill="#FFFFFF" stroke="#5B3413" stroke-width="1.4"/>
-                            <ellipse cx="71" cy="64" rx="4.8" ry="5.4" fill="#FFFFFF" stroke="#5B3413" stroke-width="1.4"/>
-                            <circle cx="50" cy="65" r="2.7" fill="#2E1808"/>
-                            <circle cx="72" cy="65" r="2.7" fill="#2E1808"/>
-                            <circle cx="51" cy="63.8" r="1.0" fill="#FFFFFF"/>
-                            <circle cx="73" cy="63.8" r="1.0" fill="#FFFFFF"/>
-                            <!-- 腮红 -->
-                            <ellipse cx="39" cy="72" rx="4.4" ry="2.6" fill="#FF8FA3" opacity="0.55"/>
-                            <ellipse cx="81" cy="72" rx="4.4" ry="2.6" fill="#FF8FA3" opacity="0.55"/>
-                            <!-- 弯弯的笑嘴 -->
-                            <path d="M52 72 Q60 81 68 72" fill="none" stroke="#3B1F0E" stroke-width="3" stroke-linecap="round"/>
                         </svg>
+                        <!-- 便便表情本体 -->
+                        <span class="poop-emoji">💩</span>
                     </div>
 
                     <!-- 用 placeholder 做默认提示文字，不作为真实输入值 -->
@@ -873,7 +869,7 @@ input.addEventListener('keydown', (e) => {
 
 input.addEventListener('input', refreshHint);
 
-// ===== 小💩：有小手小脚，踩着输入框上沿来回走动 =====
+// ===== 小💩（表情 + 黑色小手小腿）：踩着输入框上沿来回走动 =====
 const miniPoop = document.querySelector('#miniPoop');
 const searchWrap = document.querySelector('.search-wrap');
 if (miniPoop && searchWrap) {
