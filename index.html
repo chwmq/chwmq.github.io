@@ -333,17 +333,17 @@
             cursor: pointer;
         }
 
-        /* 可爱的笑脸小太阳（没有光环）：藏在云后面，点云才从云里冒出头 */
+        /* 彩虹：藏在云后面，点云才从云里冒出来（云朵右上角） */
         .cloud-sun {
             position: absolute;
-            top: -15%;
-            right: 3%;
-            width: 44%;
-            aspect-ratio: 1 / 1;
-            z-index: 0;                 /* 在云朵下面，只露出头 */
+            top: -32%;
+            right: -6%;
+            width: 68%;
+            aspect-ratio: 120 / 74;
+            z-index: 0;                 /* 在云朵下面，只露出上半截 */
             pointer-events: none;
             opacity: 0;
-            transform: translateY(45%) scale(0.55);
+            transform: translateY(55%) scale(0.6);
             transform-origin: 50% 100%;
             transition: opacity 0.3s ease, transform 0.55s cubic-bezier(0.2, 1.5, 0.4, 1);
         }
@@ -565,24 +565,17 @@
         <section class="articles" id="articles">
             <div class="articles-list" id="articlesList"></div>
             <div class="pagination" id="pagination" aria-label="分页">
-                <!-- 可爱的笑脸小太阳（没有光环）：藏在云后面，点击云朵后从云右上角冒出头 -->
-                <div class="cloud-sun" id="cloudSun" aria-hidden="true">
-                    <svg viewBox="0 0 100 100">
-                        <defs>
-                            <radialGradient id="sunGrad" cx="35%" cy="30%" r="78%">
-                                <stop offset="0%" stop-color="#fff4b8"/>
-                                <stop offset="55%" stop-color="#ffdc55"/>
-                                <stop offset="100%" stop-color="#ffb52e"/>
-                            </radialGradient>
-                        </defs>
-                        <circle cx="50" cy="50" r="33" fill="url(#sunGrad)" stroke="#ffb01f" stroke-width="2.5"/>
-                        <ellipse cx="39" cy="47" rx="4.4" ry="5.4" fill="#5b3a00"/>
-                        <ellipse cx="61" cy="47" rx="4.4" ry="5.4" fill="#5b3a00"/>
-                        <circle cx="40.6" cy="44.6" r="1.7" fill="#ffffff"/>
-                        <circle cx="62.6" cy="44.6" r="1.7" fill="#ffffff"/>
-                        <ellipse cx="31" cy="57" rx="5.2" ry="3.4" fill="#ff9aa2" opacity="0.75"/>
-                        <ellipse cx="69" cy="57" rx="5.2" ry="3.4" fill="#ff9aa2" opacity="0.75"/>
-                        <path d="M41.5 58 Q50 66.5 58.5 58" fill="none" stroke="#5b3a00" stroke-width="3.4" stroke-linecap="round"/>
+                <!-- 彩虹：藏在云后面，点击云朵后从云右上角冒出来 -->
+                <div class="cloud-rainbow" id="cloudRainbow" aria-hidden="true">
+                    <svg viewBox="0 0 120 74">
+                        <g fill="none" stroke-linecap="round">
+                            <path d="M8 68 A52 52 0 0 1 112 68" stroke="#ff6b81" stroke-width="8"/>
+                            <path d="M16 68 A44 44 0 0 1 104 68" stroke="#ffa94d" stroke-width="8"/>
+                            <path d="M24 68 A36 36 0 0 1 96 68" stroke="#ffe066" stroke-width="8"/>
+                            <path d="M32 68 A28 28 0 0 1 88 68" stroke="#69db7c" stroke-width="8"/>
+                            <path d="M40 68 A20 20 0 0 1 80 68" stroke="#4dabf7" stroke-width="8"/>
+                            <path d="M48 68 A12 12 0 0 1 72 68" stroke="#9775fa" stroke-width="8"/>
+                        </g>
                     </svg>
                 </div>
                 <!-- 云朵背景 -->
@@ -824,19 +817,19 @@ titleLink.addEventListener('click', function (e) {
     }
 });
 
-// ===== 点云朵：带笑脸的太阳从云里冒出头（云朵右上角）=====
+// ===== 点云朵：彩虹从云里冒出来（云朵右上角）=====
 const paginationBox = document.querySelector('#pagination');
-const cloudSun = document.querySelector('#cloudSun');
-let sunTimer = null;
-function popSun() {
-    if (!cloudSun) return;
-    cloudSun.classList.remove('show');
-    void cloudSun.offsetWidth;   // 强制重排，连点也能重新冒出
-    cloudSun.classList.add('show');
-    clearTimeout(sunTimer);
-    sunTimer = setTimeout(function () { cloudSun.classList.remove('show'); }, 4500);
+const cloudRainbow = document.querySelector('#cloudRainbow');
+let rainbowTimer = null;
+function popRainbow() {
+    if (!cloudRainbow) return;
+    cloudRainbow.classList.remove('show');
+    void cloudRainbow.offsetWidth;   // 强制重排，连点也能重新冒出
+    cloudRainbow.classList.add('show');
+    clearTimeout(rainbowTimer);
+    rainbowTimer = setTimeout(function () { cloudRainbow.classList.remove('show'); }, 4500);
 }
-if (paginationBox) paginationBox.addEventListener('click', popSun);
+if (paginationBox) paginationBox.addEventListener('click', popRainbow);
 
 // ===== 文章列表（每页最多 5 条）=====
 // 在此数组中添加/修改文章：title=标题，intro=简介；可选 url=点击后打开的文章链接
