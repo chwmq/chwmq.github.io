@@ -946,9 +946,44 @@ if (miniPoop && searchWrap) {
     let x = 0;
     let dir = 1;
     let last = performance.now();
+    const walkLetters = Array.from(document.querySelectorAll('.letter'));
+    let lastNudgeCheck = 0;
 
     function maxX() {
         return Math.max(0, searchWrap.clientWidth - miniPoop.offsetWidth);
+    }
+
+    // 小💩走到哪个字母正下方，就把那个字母往上顶一下（像被挤上去）
+    function nudgeLetter(letter) {
+        if (!letter || letter.dataset.state || letter.dataset.shaking === '1') return;
+        letter.animate([
+            { transform: 'translateY(0px) scale(1, 1)' },
+            { transform: 'translateY(-9px) scale(0.95, 1.08)', offset: 0.42 },
+            { transform: 'translateY(0px) scale(1, 1)' }
+        ], { duration: 260, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
+    }
+
+    function checkNudge(now) {
+        if (now - lastNudgeCheck < 50) return;   // 约每 50ms 检测一次，省性能
+        lastNudgeCheck = now;
+        const p = miniPoop.getBoundingClientRect();
+        // 用小💩身体中下部的位置去比字母
+        const pcx = p.left + p.width / 2;
+        const pTop = p.top;
+        for (let i = 0; i < walkLetters.length; i++) {
+            const l = walkLetters[i];
+            const r = l.getBoundingClientRect();
+            // 只有字母还在正常高度时才顶（掉到底部的不参与）
+            const hit = pcx > r.left - 2 && pcx < r.right + 2 && pTop < r.bottom + 90 && pTop > r.top - 20;
+            if (hit) {
+                if (l.dataset.nudged !== '1') {
+                    l.dataset.nudged = '1';
+                    nudgeLetter(l);
+                }
+            } else if (l.dataset.nudged === '1') {
+                delete l.dataset.nudged;   // 走开了，下次经过还能再顶
+            }
+        }
     }
 
     x = Math.round(Math.random() * maxX());
@@ -963,6 +998,7 @@ if (miniPoop && searchWrap) {
         if (x <= 0) { x = 0; dir = 1; }
         const bob = Math.abs(Math.sin(now / 130)) * 1.2;   // 走路时轻轻上下颠
         miniPoop.style.transform = 'translate(' + x.toFixed(1) + 'px, ' + (-bob).toFixed(1) + 'px) scaleX(' + dir + ')';
+        checkNudge(now);
         requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
