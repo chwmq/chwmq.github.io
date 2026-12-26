@@ -109,24 +109,40 @@
             gap: 10px;
         }
 
-        /* 小彩虹：底部贴着输入框上沿，偶尔挣扎着跳起来 */
+        /* 小彩虹：长了两条小腿，踩在输入框上沿来回走动 */
         .mini-rainbow {
             position: absolute;
             left: 0;
-            bottom: 100%;              /* 底边正好坐在输入框上沿 */
-            width: clamp(42px, 11vw, 54px);
-            aspect-ratio: 120 / 74;
+            bottom: 100%;              /* 脚底正好踩在输入框上沿 */
+            width: clamp(34px, 8.5vw, 44px);
+            aspect-ratio: 120 / 98;
             pointer-events: none;
             z-index: 2;
             will-change: transform;
             transform-origin: 50% 100%;
-            filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.12));
+            filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.12));
         }
         .mini-rainbow svg {
             display: block;
             width: 100%;
             height: 100%;
             overflow: visible;
+        }
+        /* 两条小腿左右交替摆动 */
+        .mini-rainbow .leg {
+            transform-box: view-box;
+        }
+        .mini-rainbow .leg-l {
+            transform-origin: 46px 64px;
+            animation: leg-step 0.3s ease-in-out infinite alternate;
+        }
+        .mini-rainbow .leg-r {
+            transform-origin: 74px 64px;
+            animation: leg-step 0.3s ease-in-out infinite alternate-reverse;
+        }
+        @keyframes leg-step {
+            0%   { transform: rotate(-18deg); }
+            100% { transform: rotate(18deg); }
         }
 
         .search-wrap {
@@ -551,9 +567,9 @@
 
             <div class="search-block">
                 <div class="search-wrap">
-                    <!-- 小彩虹：底部贴着输入框上沿，偶尔挣扎跳起 -->
+                    <!-- 小彩虹：两条小腿踩在输入框上沿走来走去 -->
                     <div class="mini-rainbow" id="miniRainbow" aria-hidden="true">
-                        <svg viewBox="0 0 120 74">
+                        <svg viewBox="0 0 120 98">
                             <g fill="none" stroke-linecap="round">
                                 <path d="M8 68 A52 52 0 0 1 112 68" stroke="#ff6b81" stroke-width="8"/>
                                 <path d="M16 68 A44 44 0 0 1 104 68" stroke="#ffa94d" stroke-width="8"/>
@@ -561,6 +577,16 @@
                                 <path d="M32 68 A28 28 0 0 1 88 68" stroke="#69db7c" stroke-width="8"/>
                                 <path d="M40 68 A20 20 0 0 1 80 68" stroke="#4dabf7" stroke-width="8"/>
                                 <path d="M48 68 A12 12 0 0 1 72 68" stroke="#9775fa" stroke-width="8"/>
+                            </g>
+                            <!-- 左腿 -->
+                            <g class="leg leg-l">
+                                <line x1="46" y1="64" x2="46" y2="88" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+                                <ellipse cx="43" cy="90" rx="8" ry="4" fill="#1E293B"/>
+                            </g>
+                            <!-- 右腿 -->
+                            <g class="leg leg-r">
+                                <line x1="74" y1="64" x2="74" y2="88" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+                                <ellipse cx="77" cy="90" rx="8" ry="4" fill="#1E293B"/>
                             </g>
                         </svg>
                     </div>
@@ -662,47 +688,36 @@ input.addEventListener('keydown', (e) => {
 
 input.addEventListener('input', refreshHint);
 
-// ===== 小彩虹：底部贴着输入框上沿，偶尔挣扎着跳起来，然后落回原处 =====
+// ===== 小彩虹：长着两条小腿，踩着输入框上沿来回走动 =====
 const miniRainbow = document.querySelector('#miniRainbow');
 const searchWrap = document.querySelector('.search-wrap');
 if (miniRainbow && searchWrap) {
-    let curX = 0;
+    let x = 0;
+    let dir = 1;
+    let last = performance.now();
 
     function maxX() {
         return Math.max(0, searchWrap.clientWidth - miniRainbow.offsetWidth);
     }
-    function sit() {
-        miniRainbow.style.transform = 'translate(' + curX + 'px, 0px) rotate(0deg)';
-    }
-    curX = Math.round(Math.random() * maxX());
-    sit();
 
-    function struggle() {
-        const x = curX;
-        const lean = Math.random() < 0.5 ? -1 : 1;
-        const h = 14 + Math.random() * 10;
-        const anim = miniRainbow.animate([
-            { transform: 'translate(' + x + 'px, 0px) rotate(0deg)', offset: 0, easing: 'ease-out' },
-            { transform: 'translate(' + (x + lean * 2) + 'px, ' + (-h) + 'px) rotate(' + (lean * 10) + 'deg)', offset: 0.14, easing: 'ease-in' },
-            { transform: 'translate(' + x + 'px, 0px) rotate(' + (lean * -3) + 'deg) scale(1.06, 0.94)', offset: 0.30, easing: 'ease-out' },
-            { transform: 'translate(' + (x - lean * 2) + 'px, ' + (-h * 0.6) + 'px) rotate(' + (lean * 7) + 'deg)', offset: 0.44, easing: 'ease-in' },
-            { transform: 'translate(' + x + 'px, 0px) rotate(' + (lean * -2) + 'deg) scale(1.04, 0.96)', offset: 0.60, easing: 'ease-out' },
-            { transform: 'translate(' + x + 'px, ' + (-h * 0.25) + 'px) rotate(' + (lean * 4) + 'deg)', offset: 0.74, easing: 'ease-in' },
-            { transform: 'translate(' + x + 'px, 0px) rotate(0deg)', offset: 1 }
-        ], { duration: 1150 });
+    x = Math.round(Math.random() * maxX());
+    miniRainbow.style.transform = 'translate(' + x + 'px, 0px) scaleX(1)';
 
-        anim.onfinish = function () {
-            // 落回后偶尔换个位置，仍然贴着输入框上沿
-            if (Math.random() < 0.45) curX = Math.round(Math.random() * maxX());
-            sit();
-            setTimeout(struggle, 2400 + Math.random() * 3200);
-        };
+    function step(now) {
+        const dt = Math.min(50, now - last);
+        last = now;
+        x += dir * 46 * dt / 1000;          // 每秒走 46px，慢慢溜达
+        const m = maxX();
+        if (x >= m) { x = m; dir = -1; }    // 走到头就掉头
+        if (x <= 0) { x = 0; dir = 1; }
+        const bob = Math.abs(Math.sin(now / 130)) * 1.2;   // 走路时轻轻上下颠
+        miniRainbow.style.transform = 'translate(' + x.toFixed(1) + 'px, ' + (-bob).toFixed(1) + 'px) scaleX(' + dir + ')';
+        requestAnimationFrame(step);
     }
-    setTimeout(struggle, 1500 + Math.random() * 1500);
+    requestAnimationFrame(step);
 
     window.addEventListener('resize', function () {
-        if (curX > maxX()) curX = Math.round(maxX());
-        sit();
+        if (x > maxX()) x = maxX();
     });
 }
 
