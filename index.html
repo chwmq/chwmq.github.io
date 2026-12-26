@@ -232,24 +232,24 @@
             pointer-events: none;
         }
 
-        /* ===== 背景：渐变彩虹（更清晰：低雾化 + 高饱和）===== */
+        /* ===== 背景：渐变彩虹（颜色均匀分布，适度雾化）===== */
         .bg-rainbow {
             position: fixed;
             inset: -2%;                 /* 略大于视口，模糊后边缘不露白 */
             z-index: 0;
             pointer-events: none;
+            /* 七色严格等距：每个颜色占 1/7 */
             background: linear-gradient(135deg,
-                #ff9eb0 0%,
-                #ffc47a 16%,
-                #ffe97a 33%,
-                #8fe8a8 50%,
-                #7cc4ff 68%,
-                #b39bff 85%,
-                #ff9fdc 100%);
-            background-size: 150% 150%;
-            background-position: 20% 30%;
-            filter: blur(3px) saturate(165%);
-            opacity: 0.88;
+                #ffb8c2 0%,
+                #ffd49a 16.67%,
+                #fff2a8 33.33%,
+                #b4efc4 50%,
+                #a4d2ff 66.67%,
+                #c7b3ff 83.33%,
+                #ffb3e2 100%);
+            background-size: 100% 100%;
+            filter: blur(6px) saturate(140%);
+            opacity: 0.8;
             transform: translateZ(0);
         }
 
@@ -333,12 +333,46 @@
             cursor: pointer;
         }
 
+        /* 笑脸小太阳：藏在云后面，点云才从云里冒出头，位置在云朵右上角 */
+        .cloud-sun {
+            position: absolute;
+            top: -12%;
+            right: 4%;
+            width: 42%;
+            aspect-ratio: 1 / 1;
+            z-index: 0;                 /* 在云朵下面，只露出头 */
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(45%) scale(0.55);
+            transform-origin: 50% 100%;
+            transition: opacity 0.3s ease, transform 0.55s cubic-bezier(0.2, 1.5, 0.4, 1);
+        }
+        .cloud-sun.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        .cloud-sun svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 4px 10px rgba(255, 170, 40, 0.35));
+        }
+        .sun-ray-ring {
+            transform-origin: 50px 50px;
+            animation: sun-spin 10s linear infinite;
+        }
+        @keyframes sun-spin {
+            to { transform: rotate(360deg); }
+        }
+
         /* 云朵本体：矢量 SVG，边缘清晰 */
         .cloud-bg {
             position: absolute;
             inset: 0;
             width: 100%;
             height: 100%;
+            z-index: 1;
             fill: rgba(248, 250, 252, 0.82);
             stroke: rgba(255, 255, 255, 0.95);
             stroke-width: 0.35;
@@ -353,7 +387,7 @@
 
         .cloud-controls {
             position: relative;
-            z-index: 1;
+            z-index: 2;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -402,46 +436,6 @@
         @keyframes page-glow {
             0%, 100% { box-shadow: 0 6px 16px rgba(15, 23, 42, 0.26); }
             50% { box-shadow: 0 8px 22px rgba(15, 23, 42, 0.36), 0 0 0 4px rgba(255, 77, 109, 0.16); }
-        }
-
-        /* ===== 右上角太阳（点云朵后冒出）===== */
-        .sun {
-            position: fixed;
-            top: clamp(10px, 3vw, 26px);
-            right: clamp(10px, 3vw, 26px);
-            width: clamp(58px, 15vw, 92px);
-            aspect-ratio: 1 / 1;
-            z-index: 9998;
-            pointer-events: none;
-            opacity: 0;
-            transform: scale(0.2) translateY(-14px);
-            transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
-        }
-        .sun.show {
-            opacity: 1;
-            transform: scale(1) translateY(0);
-        }
-        .sun-rays {
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            background: repeating-conic-gradient(from 0deg,
-                #ffd34d 0deg 9deg, transparent 9deg 30deg);
-            -webkit-mask: radial-gradient(circle, transparent 40%, #000 42%);
-            mask: radial-gradient(circle, transparent 40%, #000 42%);
-            animation: sun-spin 9s linear infinite;
-        }
-        .sun-core {
-            position: absolute;
-            inset: 27%;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #fff8c4, #ffd23c 55%, #ff9f1c);
-            box-shadow:
-                0 0 18px rgba(255, 190, 60, 0.85),
-                0 0 42px rgba(255, 165, 40, 0.45);
-        }
-        @keyframes sun-spin {
-            to { transform: rotate(360deg); }
         }
 
         /* ===== 底部动态信息 ===== */
@@ -545,12 +539,6 @@
     <!-- 渐变蒙化彩虹背景 -->
     <div class="bg-rainbow" aria-hidden="true"></div>
 
-    <!-- 点云朵后右上角冒出来的太阳 -->
-    <div class="sun" id="sun" aria-hidden="true">
-        <div class="sun-rays"></div>
-        <div class="sun-core"></div>
-    </div>
-
     <main class="page">
         <section class="hero">
             <h1 class="title"><a href="./index.html" class="title-link" id="titleLink" aria-label="CHWMQ"><span class="letter">C</span><span class="letter">H</span><span class="letter">W</span><span class="letter">M</span><span class="letter">Q</span></a></h1>
@@ -585,9 +573,23 @@
         <section class="articles" id="articles">
             <div class="articles-list" id="articlesList"></div>
             <div class="pagination" id="pagination" aria-label="分页">
+                <!-- 带笑脸的小太阳：藏在云后面，点击云朵后从云右上角冒出头 -->
+                <div class="cloud-sun" id="cloudSun" aria-hidden="true">
+                    <svg viewBox="0 0 100 100">
+                        <g class="sun-ray-ring">
+                            <circle cx="50" cy="50" r="38" fill="none" stroke="#ffcf3d" stroke-width="7" stroke-linecap="round" stroke-dasharray="6 13.9"/>
+                        </g>
+                        <circle cx="50" cy="50" r="26" fill="#ffd23c" stroke="#ffb01f" stroke-width="2.5"/>
+                        <circle cx="41" cy="45" r="3.2" fill="#7a4a00"/>
+                        <circle cx="59" cy="45" r="3.2" fill="#7a4a00"/>
+                        <circle cx="34" cy="53" r="3.4" fill="#ff9d8a" opacity="0.75"/>
+                        <circle cx="66" cy="53" r="3.4" fill="#ff9d8a" opacity="0.75"/>
+                        <path d="M39 56 Q50 67 61 56" fill="none" stroke="#7a4a00" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                </div>
                 <!-- 云朵背景 -->
                 <svg class="cloud-bg" viewBox="1.5 4.5 21 15" aria-hidden="true">
-                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a3 3 0 1 1 0 9Z"/>
+                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
                 </svg>
                 <!-- 云里的翻页按钮 -->
                 <div class="cloud-controls" id="paginationControls"></div>
@@ -824,17 +826,17 @@ titleLink.addEventListener('click', function (e) {
     }
 });
 
-// ===== 点云朵：右上角冒出一个太阳 =====
+// ===== 点云朵：带笑脸的太阳从云里冒出头（云朵右上角）=====
 const paginationBox = document.querySelector('#pagination');
-const sunEl = document.querySelector('#sun');
+const cloudSun = document.querySelector('#cloudSun');
 let sunTimer = null;
 function popSun() {
-    if (!sunEl) return;
-    sunEl.classList.remove('show');
-    void sunEl.offsetWidth;   // 强制重排，连点也能重新弹出
-    sunEl.classList.add('show');
+    if (!cloudSun) return;
+    cloudSun.classList.remove('show');
+    void cloudSun.offsetWidth;   // 强制重排，连点也能重新冒出
+    cloudSun.classList.add('show');
     clearTimeout(sunTimer);
-    sunTimer = setTimeout(function () { sunEl.classList.remove('show'); }, 4500);
+    sunTimer = setTimeout(function () { cloudSun.classList.remove('show'); }, 4500);
 }
 if (paginationBox) paginationBox.addEventListener('click', popSun);
 
