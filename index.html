@@ -333,23 +333,23 @@
             cursor: pointer;
         }
 
-        /* 彩虹：藏在云后面，点云才从云里冒出来（云朵右上角） */
+        /* 彩虹：藏在云后面，只露出半边；斜着从云里冒出来 */
         .cloud-rainbow {
             position: absolute;
-            top: -32%;
-            right: -6%;
-            width: 68%;
+            top: -10%;                  /* 压低位置，下半截藏在云后面 */
+            right: -10%;
+            width: 72%;
             aspect-ratio: 120 / 74;
             z-index: 0;                 /* 在云朵下面，只露出上半截 */
             pointer-events: none;
             opacity: 0;
-            transform: translateY(55%) scale(0.6);
-            transform-origin: 50% 100%;
+            transform-origin: 60% 100%;
+            transform: translateY(60%) rotate(-20deg) scale(0.55);
             transition: opacity 0.3s ease, transform 0.55s cubic-bezier(0.2, 1.5, 0.4, 1);
         }
         .cloud-rainbow.show {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translateY(0) rotate(-20deg) scale(1);
         }
         .cloud-rainbow svg {
             display: block;
@@ -565,7 +565,7 @@
         <section class="articles" id="articles">
             <div class="articles-list" id="articlesList"></div>
             <div class="pagination" id="pagination" aria-label="分页">
-                <!-- 彩虹：藏在云后面，点击云朵后从云右上角冒出来 -->
+                <!-- 彩虹：藏在云后面，点击云朵后从云右上角斜着冒出来 -->
                 <div class="cloud-rainbow" id="cloudRainbow" aria-hidden="true">
                     <svg viewBox="0 0 120 74">
                         <g fill="none" stroke-linecap="round">
