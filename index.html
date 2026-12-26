@@ -409,11 +409,11 @@
         <!-- ===== 底部动态信息 ===== -->
         <footer class="footer-info">
             <div class="coffee-heart">
-                <a href="coffee.HTML" class="coffee-link">
+                <a href="coffee.html" class="coffee-link">
                     <svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                     </svg>
-                    coffee
+                    COFFEE
                 </a>
             </div>
             <p id="ageLine">CHWMQ年龄：--</p>
@@ -545,10 +545,11 @@ paginationEl.addEventListener('click', function (e) {
 renderArticles();
 renderPagination();
 
-// ===== 底部动态信息：CHWMQ年龄 / 本站年龄（天数格式，保留 5 位小数）=====
+// ===== 底部动态信息：CHWMQ年龄（岁）/ 本站年龄（天）=====
 const BIRTH_TIME = new Date(2011, 8, 29, 12, 0, 0);          // 2011.9.29 12:00
 const SITE_CREATED_TIME = new Date(2025, 5, 14, 15, 30, 0);   // 2025年6月14日15点30分
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const MS_PER_YEAR = 365.2425 * MS_PER_DAY;                    // 平均回归年
 
 const ageLine = document.querySelector('#ageLine');
 const runLine = document.querySelector('#runLine');
@@ -556,9 +557,9 @@ const runLine = document.querySelector('#runLine');
 function updateFooterInfo() {
     const now = Date.now();
 
-    // CHWMQ年龄：自出生以来的实时时长，按天计
-    const ageDays = (now - BIRTH_TIME.getTime()) / MS_PER_DAY;
-    ageLine.textContent = 'CHWMQ年龄：' + ageDays.toFixed(5) + '天';
+    // CHWMQ年龄：自出生以来的实时年龄，按岁计（8 位小数）
+    const ageYears = (now - BIRTH_TIME.getTime()) / MS_PER_YEAR;
+    ageLine.textContent = 'CHWMQ已经' + ageYears.toFixed(8) + '岁了';
 
     // 本站年龄：自创建以来的实时时长，按天计
     let diffMs = now - SITE_CREATED_TIME.getTime();
