@@ -228,13 +228,48 @@
             fill: none;
         }
 
-        /* ===== 歌词：霓虹彩虹渐变 + 伴随音乐逐字跳动 + 进度条 ===== */
+        /* ===== 歌词：霓虹光晕 + 彩虹流动渐变 + 逐字跳动 + 火花粒子 + 进度条 ===== */
         .lyric-wrap {
+            position: relative;
             width: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 7px;
+        }
+        /* 歌词背后缓慢流动的模糊彩虹光晕 */
+        .lyric-wrap::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 40%;
+            width: 88%;
+            height: 46px;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(90deg,
+                rgba(255, 45, 138, 0.30),
+                rgba(255, 138, 61, 0.26),
+                rgba(255, 225, 77, 0.24),
+                rgba(74, 222, 128, 0.24),
+                rgba(56, 189, 248, 0.26),
+                rgba(168, 85, 247, 0.30),
+                rgba(255, 45, 138, 0.30));
+            background-size: 200% 100%;
+            border-radius: 999px;
+            filter: blur(16px);
+            opacity: 0.75;
+            pointer-events: none;
+            z-index: 0;
+            animation: halo-flow 3.5s linear infinite;
+        }
+        @keyframes halo-flow {
+            0%   { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+        .lyric-line,
+        .lyric-bar {
+            position: relative;
+            z-index: 1;
         }
         .lyric-line {
             width: 100%;
@@ -246,21 +281,22 @@
             letter-spacing: 1px;
             text-align: center;
             white-space: pre-wrap;
-            transition: opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease;
+            transition: opacity 0.16s ease, transform 0.16s ease, filter 0.16s ease;
         }
         .lyric-line.intro {
             font-weight: 500;
             color: #ff3d8b;
             letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 45, 138, 0.35);
         }
         .lyric-line.intro .note {
             display: inline-block;
-            animation: note-bounce 1s ease-in-out infinite;
+            animation: note-bounce 0.9s ease-in-out infinite;
         }
         .lyric-line.swap {
             opacity: 0;
-            transform: translateY(6px) scale(0.96);
-            filter: blur(2px);
+            transform: translateY(8px) scale(0.94) rotate(-1deg);
+            filter: blur(3px);
         }
         /* 没唱到的字：淡淡的粉，半透明 */
         .ly-char {
@@ -272,9 +308,9 @@
         /* 唱过了的字：亮粉 + 霓虹辉光 */
         .ly-char.sung {
             color: #ff2d8a;
-            text-shadow: 0 0 8px rgba(255, 45, 138, 0.5), 0 0 18px rgba(255, 45, 138, 0.25);
+            text-shadow: 0 0 8px rgba(255, 45, 138, 0.55), 0 0 18px rgba(255, 45, 138, 0.28);
         }
-        /* 正在唱的字：彩虹流动渐变字 + 向上弹跳 + 辉光 */
+        /* 正在唱的字：流动彩虹渐变字 + 向上弹跳 + 辉光 */
         .ly-char.now {
             color: transparent;
             -webkit-text-fill-color: transparent;
@@ -282,14 +318,14 @@
             background-size: 300% 100%;
             -webkit-background-clip: text;
             background-clip: text;
-            filter: drop-shadow(0 0 5px rgba(255, 45, 138, 0.7)) drop-shadow(0 0 12px rgba(168, 85, 247, 0.35));
+            filter: drop-shadow(0 0 6px rgba(255, 45, 138, 0.8)) drop-shadow(0 0 14px rgba(168, 85, 247, 0.42));
             animation: char-pop 0.34s cubic-bezier(0.2, 1.5, 0.4, 1) both, gradient-flow 1.1s linear infinite;
         }
         @keyframes char-pop {
             0%   { transform: translateY(0) scale(1); }
-            38%  { transform: translateY(-10px) scale(1.45) rotate(-5deg); }
-            70%  { transform: translateY(1px) scale(1.12) rotate(2deg); }
-            100% { transform: translateY(0) scale(1.2) rotate(0deg); }
+            38%  { transform: translateY(-11px) scale(1.5) rotate(-6deg); }
+            70%  { transform: translateY(1px) scale(1.14) rotate(2deg); }
+            100% { transform: translateY(0) scale(1.22) rotate(0deg); }
         }
         @keyframes gradient-flow {
             0%   { background-position: 0% 50%; }
@@ -301,18 +337,44 @@
         }
         .lyric-bar {
             width: min(72%, 260px);
-            height: 3px;
+            height: 4px;
             border-radius: 999px;
             background: rgba(236, 72, 153, 0.14);
-            overflow: hidden;
         }
         .lyric-bar-fill {
+            position: relative;
             display: block;
             width: 0%;
             height: 100%;
             border-radius: inherit;
             background: linear-gradient(90deg, #ff2d8a, #ff8a3d, #ffe14d, #4ade80, #38bdf8, #a855f7);
-            box-shadow: 0 0 8px rgba(255, 45, 138, 0.55);
+            background-size: 200% 100%;
+            box-shadow: 0 0 8px rgba(255, 45, 138, 0.65);
+            animation: gradient-flow 3s linear infinite;
+        }
+        /* 进度条末端的发光小圆点 */
+        .lyric-bar-fill::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: 50%;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            transform: translate(50%, -50%);
+            background: #ffffff;
+            box-shadow: 0 0 8px 2px rgba(255, 45, 138, 0.9), 0 0 14px 4px rgba(168, 85, 247, 0.55);
+        }
+        /* 字跳起来时迸出的火花粒子 */
+        .spark {
+            position: fixed;
+            z-index: 9998;
+            width: 9px;
+            height: 9px;
+            margin: -4.5px 0 0 -4.5px;
+            border-radius: 50%;
+            pointer-events: none;
+            background: radial-gradient(circle, #ffffff 0%, #ff7ab8 38%, rgba(255, 45, 138, 0) 72%);
         }
 
         /* ===== 向下滚动提示：两个扁平的朝下尖角 ===== */
@@ -722,9 +784,9 @@
                 <!-- 显示将要打开的文件名，方便确认拼接结果 -->
                 <div class="file-hint" id="fileHint"></div>
 
-                <!-- 歌词：粉红霓虹渐变逐字跳动，跟随《彩虹》音频进度 + 底部进度条 -->
+                <!-- 歌词：粉红霓虹渐变逐字跳动，跟随《园游会》音频进度 + 底部进度条 -->
                 <div class="lyric-wrap">
-                    <div class="lyric-line intro" id="lyricLine"><span class="note">♪</span> 《彩虹》</div>
+                    <div class="lyric-line intro" id="lyricLine"><span class="note">♪</span> 加载《园游会》中…</div>
                     <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
                 </div>
 
@@ -766,9 +828,6 @@
             <p id="runLine">本站年龄：--</p>
         </footer>
     </main>
-
-    <!-- 《彩虹》音频：优先自动播放，被浏览器拦截时页面首次点击/按键就立刻播放 -->
-    <audio id="bgm" src="./%E5%91%A8%E6%9D%B0%E4%BC%A6%E5%BD%A9%E8%99%B9.mp3" autoplay loop preload="auto"></audio>
 
 <script>
 const input = document.querySelector('#searchInput');
@@ -845,61 +904,163 @@ if (miniSun && searchWrap) {
     });
 }
 
-// ===== 《彩虹》：音频自动播放 + 霓虹渐变逐字跳动歌词（跟着音频时间同步）=====
+// ===== 音频：网页游戏常用的 Web Audio API（AudioContext 解码 + 播放，比 <audio> 更稳）=====
+const AUDIO_URL = './%E5%91%A8%E6%9D%B0%E4%BC%A6%E5%9B%AD%E6%B8%B8%E4%BC%9A.mp3';   // 周杰伦园游会.mp3
+const AudioCtor = window.AudioContext || window.webkitAudioContext;
+let actx = null;          // AudioContext
+let gainNode = null;      // 音量节点
+let audioBuffer = null;   // 解码后的音频
+let sourceNode = null;    // 正在播放的音源
+let startedAt = 0;        // 开始播放时的 AudioContext 时间
+let audioReady = false;
+let audioPlaying = false;
+let loadFailed = false;
+
+function initAudio() {
+    if (!AudioCtor) { loadFailed = true; return; }
+    try {
+        actx = new AudioCtor();
+    } catch (err) { loadFailed = true; return; }
+
+    gainNode = actx.createGain();
+    gainNode.gain.value = 0.9;
+    gainNode.connect(actx.destination);
+
+    // 先尝试直接恢复（浏览器允许自动播放时会立刻生效）
+    actx.resume().then(tryStartAudio).catch(function () {});
+
+    // 拉取音频并解码成 AudioBuffer
+    fetch(AUDIO_URL)
+        .then(function (r) {
+            if (!r.ok) throw new Error('http ' + r.status);
+            return r.arrayBuffer();
+        })
+        .then(function (ab) {
+            return new Promise(function (resolve, reject) {
+                actx.decodeAudioData(ab, resolve, reject);
+            });
+        })
+        .then(function (buf) {
+            audioBuffer = buf;
+            audioReady = true;
+            tryStartAudio();
+        })
+        .catch(function () {
+            loadFailed = true;
+            audioReady = false;
+        });
+}
+
+// 真正开始播放（循环）
+function startSource(offset) {
+    if (!audioBuffer || !actx || actx.state !== 'running') return;
+    if (sourceNode) {
+        try { sourceNode.stop(); } catch (err) {}
+        try { sourceNode.disconnect(); } catch (err) {}
+    }
+    sourceNode = actx.createBufferSource();
+    sourceNode.buffer = audioBuffer;
+    sourceNode.loop = true;
+    sourceNode.connect(gainNode);
+    sourceNode.start(0, (offset || 0) % audioBuffer.duration);
+    startedAt = actx.currentTime - (offset || 0);
+    audioPlaying = true;
+}
+
+function tryStartAudio() {
+    if (!audioReady || audioPlaying || !actx) return;
+    if (actx.state === 'running') {
+        startSource(0);
+    } else {
+        actx.resume().then(function () {
+            if (actx.state === 'running') startSource(0);
+        }).catch(function () {});
+    }
+}
+
+// 用户第一次点击 / 触摸 / 按键 / 点击时恢复 AudioContext 并开播（必须同步写
+// 在事件回调里，浏览器才认为这是用户手势）
+function unlockAudio() {
+    if (!actx || loadFailed) return;
+    if (actx.state !== 'running') {
+        actx.resume().then(tryStartAudio).catch(function () {});
+    } else {
+        tryStartAudio();
+    }
+}
+
+if (AudioCtor) {
+    initAudio();
+    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (evt) {
+        document.addEventListener(evt, unlockAudio, { passive: true });
+    });
+}
+
+// 当前歌曲播放到第几秒（循环播放时自动取余）
+function getSongTime() {
+    if (!actx || !audioBuffer || !audioPlaying) return 0;
+    let t = actx.currentTime - startedAt;
+    if (t < 0) t = 0;
+    return t % audioBuffer.duration;
+}
+
+// ===== 《园游会》：霓虹渐变逐字跳动歌词（跟着 Web Audio 播放时间同步）=====
 const lyricLine = document.querySelector('#lyricLine');
 const lyricBarFill = document.querySelector('#lyricBarFill');
-const bgm = document.querySelector('#bgm');
 
-const RAINBOW_LYRICS = [
-    '哪里有彩虹告诉我',
-    '能不能把我的愿望还给我',
-    '为什么天这么安静',
-    '所有的云都跑到我这里',
-    '有没有口罩一个给我',
-    '释怀说了太多就成真不了',
-    '也许时间是一种解药',
-    '也是我现在正服下的毒药',
-    '看不见你的笑 我怎么睡得着',
-    '你的声音这么近我却抱不到',
-    '没有地球太阳还是会绕',
-    '没有理由我也能自己走',
-    '你要离开 我知道很简单',
-    '你说依赖 是我们的阻碍',
-    '就算放开 但能不能别没收我的爱',
-    '当作我最后才明白',
-    '有没有口罩一个给我',
-    '释怀说了太多就成真不了',
-    '也许时间是一种解药',
-    '也是我现在正服下的毒药',
-    '看不见你的笑 我怎么睡得着',
-    '你的声音这么近我却抱不到',
-    '没有地球太阳还是会绕',
-    '没有理由我也能自己走',
-    '你要离开 我知道很简单',
-    '你说依赖 是我们的阻碍',
-    '就算放开 但能不能别没收我的爱',
-    '当作我最后才明白',
-    '看不见你的笑 要我怎么睡得着',
-    '你的身影这么近我却抱不到',
-    '没有地球太阳还是会绕会绕',
-    '没有理由我也能自己走掉',
-    '释怀说了太多就成真不了',
-    '也许时间是一种解药解药',
-    '也是我现在正服下的毒药',
-    '你要离开 我知道很简单',
-    '你说依赖 是我们的阻碍',
-    '就算放开 但能不能别没收我的爱',
-    '当作我最后才明白'
+const SONG_LYRICS = [
+    '琥珀色黄昏像糖在很美的远方',
+    '你的脸没有化妆我却疯狂爱上',
+    '思念跟影子在傍晚一起被拉长',
+    '我手中那张入场券陪我数羊',
+    '薄荷色草地芬芳像风没有形状',
+    '我却能够牢记你的气质跟脸庞',
+    '冷空气跟琉璃在清晨很有透明感',
+    '像我的喜欢 被你看穿',
+    '摊位上一朵艳阳',
+    '我悄悄出现你身旁',
+    '你慌乱的模样 我微笑安静欣赏',
+    '我顶着大太阳 只想为你撑伞',
+    '你靠在我肩膀 深呼吸怕遗忘',
+    '因为捞鱼的蠢游戏我们开始交谈',
+    '多希望话题不断园游会永不打烊',
+    '气球在我手上 我牵着你瞎逛',
+    '有话想对你讲 你眼睛却装忙',
+    '鸡蛋糕跟你嘴角果酱我都想要尝',
+    '园游会影片在播放 这个世界约好一起逛',
+    '薄荷色草地芬芳像风没有形状',
+    '我却能够牢记你的气质跟脸庞',
+    '冷空气跟琉璃在清晨很有透明感',
+    '像我的喜欢 被你看穿',
+    '摊位上一朵艳阳',
+    '我悄悄出现你身旁',
+    '你慌乱的模样 我微笑安静欣赏',
+    '我顶着大太阳 只想为你撑伞',
+    '你靠在我肩膀 深呼吸怕遗忘',
+    '因为捞鱼的蠢游戏我们开始交谈',
+    '多希望话题不断园游会永不打烊',
+    '气球在我手上 我牵着你瞎逛',
+    '有话想对你讲 你眼睛却装忙',
+    '鸡蛋糕跟你嘴角果酱我都想要尝',
+    '园游会影片在播放 这个世界约好一起逛',
+    '我顶着大太阳 只想为你撑伞',
+    '你靠在我肩膀 深呼吸怕遗忘',
+    '因为捞鱼的蠢游戏我们开始交谈',
+    '多希望话题不断园游会永不打烊',
+    '气球在我手上 我牵着你瞎逛',
+    '有话想对你讲 你眼睛却装忙',
+    '鸡蛋糕跟你嘴角果酱我都想要尝',
+    '园游会影片在播放 这个世界约好一起逛'
 ];
 
-const LYRIC_START = 18;   // 前奏秒数：歌词大约从第 18 秒开始（可按实际听感微调）
-const CHAR_SEC = 0.46;    // 每个字大约唱多久（秒）
-const LINE_GAP = 0.7;     // 每句唱完留的间隔（秒）
+const LYRIC_START = 15;   // 前奏秒数：歌词大约从第 15 秒开始（可按实际听感微调）
+const CHAR_SEC = 0.42;    // 每个字大约唱多久（秒）
+const LINE_GAP = 0.75;    // 每句唱完留的间隔（秒）
 
 // 按字数自动推算每句的起止时间
 const LYRIC_TIMES = [];
 let cursor = LYRIC_START;
-RAINBOW_LYRICS.forEach(function (line) {
+SONG_LYRICS.forEach(function (line) {
     const n = line.replace(/ /g, '').length;
     const dur = n * CHAR_SEC + LINE_GAP;
     LYRIC_TIMES.push({ start: cursor, end: cursor + dur, charSec: CHAR_SEC });
@@ -911,33 +1072,8 @@ const LYRIC_TOTAL = LYRIC_END + 5;   // 尾奏大约留几秒
 let curLine = -2;       // -2 未初始化，-1 前奏/尾奏
 let lineSpans = [];
 let introKind = '';
-
-// 音频状态
-let audioStarted = false;
-let audioFailed = false;
 let fallbackClock = 0;
 let lastFrame = performance.now();
-
-function tryPlayAudio() {
-    if (!bgm || audioFailed) return;
-    if (audioStarted && !bgm.paused) return;
-    try {
-        const p = bgm.play();
-        if (p && p.then) {
-            p.then(function () { audioStarted = true; })
-             .catch(function () { /* 被浏览器自动播放策略拦截，等用户第一次交互再播 */ });
-        }
-    } catch (err) { /* 忽略 */ }
-}
-
-if (bgm) {
-    bgm.addEventListener('error', function () { audioFailed = true; });
-    tryPlayAudio();   // 先尝试自动播放
-    // 自动播放被拦截时：用户第一次点击 / 触摸 / 按键就立刻开始播放
-    ['pointerdown', 'touchstart', 'keydown'].forEach(function (evt) {
-        document.addEventListener(evt, tryPlayAudio, { passive: true });
-    });
-}
 
 // 前奏 / 尾奏 / 等待播放时的提示文字
 function setIntro(kind, text) {
@@ -962,7 +1098,7 @@ function renderLine(i) {
     setTimeout(function () {
         if (curLine !== i) return;
         lyricLine.innerHTML = '';
-        const text = RAINBOW_LYRICS[i];
+        const text = SONG_LYRICS[i];
         Array.from(text).forEach(function (ch) {
             const s = document.createElement('span');
             s.className = 'ly-char';
@@ -975,36 +1111,65 @@ function renderLine(i) {
     }, 110);
 }
 
+// 字跳起来时，在它头顶迸出几颗发光火花
+function spawnSparks(el) {
+    const r = el.getBoundingClientRect();
+    if (!r.width) return;
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const count = 4;
+    for (let k = 0; k < count; k++) {
+        const sp = document.createElement('span');
+        sp.className = 'spark';
+        sp.style.left = cx + 'px';
+        sp.style.top = cy + 'px';
+        document.body.appendChild(sp);
+        const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+        const dist = 16 + Math.random() * 26;
+        const dx = Math.round(Math.cos(ang) * dist);
+        const dy = Math.round(Math.sin(ang) * dist);
+        const sc = 0.6 + Math.random() * 0.9;
+        const anim = sp.animate([
+            { transform: 'translate(0px, 0px) scale(0.5)', opacity: 1 },
+            { transform: 'translate(' + (dx * 0.6) + 'px, ' + (dy * 0.6) + 'px) scale(' + sc + ')', opacity: 0.95, offset: 0.45 },
+            { transform: 'translate(' + dx + 'px, ' + (dy + 14) + 'px) scale(0.2)', opacity: 0 }
+        ], { duration: 460 + Math.random() * 240, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' });
+        anim.onfinish = anim.oncancel = function () { sp.remove(); };
+    }
+}
+
 function frame(now) {
     const dt = Math.min(0.05, (now - lastFrame) / 1000);
     lastFrame = now;
 
     let t, total;
-    if (bgm && !audioFailed) {
-        total = (isFinite(bgm.duration) && bgm.duration > LYRIC_END) ? bgm.duration : LYRIC_TOTAL;
-        t = audioStarted ? bgm.currentTime : 0;
-    } else {
+    if (loadFailed || !AudioCtor) {
         // 音频加载失败时退回内部计时，歌词照样走
         fallbackClock += dt;
         total = LYRIC_TOTAL;
         if (fallbackClock > total) fallbackClock = 0;
         t = fallbackClock;
+    } else {
+        total = (audioBuffer && audioBuffer.duration > LYRIC_END) ? audioBuffer.duration : LYRIC_TOTAL;
+        t = getSongTime();
     }
 
     if (t < LYRIC_START) {
-        if (audioStarted) setIntro('intro', '《彩虹》前奏');
-        else setIntro('prompt', '点一下页面，播放《彩虹》');
+        if (loadFailed || !AudioCtor) setIntro('intro', '《园游会》前奏');
+        else if (!audioReady) setIntro('loading', '加载《园游会》中…');
+        else if (audioPlaying) setIntro('intro', '《园游会》前奏');
+        else setIntro('prompt', '点一下页面，播放《园游会》');
     } else if (t >= LYRIC_END) {
-        setIntro('outro', '《彩虹》');
+        setIntro('outro', '《园游会》');
     } else {
         let i = curLine;
-        if (i < 0 || i >= RAINBOW_LYRICS.length || t < LYRIC_TIMES[i].start || t >= LYRIC_TIMES[i].end) {
+        if (i < 0 || i >= SONG_LYRICS.length || t < LYRIC_TIMES[i].start || t >= LYRIC_TIMES[i].end) {
             i = LYRIC_TIMES.findIndex(function (lt) { return t >= lt.start && t < lt.end; });
-            if (i < 0) i = RAINBOW_LYRICS.length - 1;
+            if (i < 0) i = SONG_LYRICS.length - 1;
             if (i !== curLine) renderLine(i);
         }
 
-        // 逐字点亮：每句内按 0.46 秒一个字推进
+        // 逐字点亮：每句内按 CHAR_SEC 推进，正在唱的字弹跳并迸火花
         const info = LYRIC_TIMES[i];
         for (let k = 0; k < lineSpans.length; k++) {
             const cs = info.start + k * info.charSec;
@@ -1015,6 +1180,7 @@ function frame(now) {
             s._st = st;
             s.classList.toggle('sung', st >= 1);
             s.classList.toggle('now', st === 1);
+            if (st === 1) spawnSparks(s);
         }
     }
 
