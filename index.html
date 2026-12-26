@@ -247,47 +247,63 @@
             overflow: hidden;
         }
 
-        /* ===== 分页：黑色珠子点状 ===== */
+        /* ===== 分页：炫酷胶囊按钮 ===== */
         .pagination {
             width: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
-            padding: 4px 0;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 6px 0;
         }
 
-        .dot {
-            width: 10px;
-            height: 10px;
-            border: none;
-            padding: 0;
-            border-radius: 50%;
+        .page-btn {
+            min-width: 40px;
+            height: 40px;
+            padding: 0 10px;
+            border: 1px solid rgba(17, 17, 17, 0.14);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            color: #333333;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
             cursor: pointer;
-            background: radial-gradient(circle at 32% 28%, #6b6b6b 0%, #171717 68%);
-            box-shadow:
-                0 2px 3px rgba(0, 0, 0, 0.28),
-                inset 0 -1px 1px rgba(0, 0, 0, 0.55),
-                inset 0 1px 1px rgba(255, 255, 255, 0.28);
-            transition: transform 0.18s ease, width 0.18s ease, height 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
-        .dot:hover {
-            transform: scale(1.35);
+        .page-btn:hover:not(:disabled):not(.active) {
+            transform: translateY(-3px);
+            border-color: rgba(17, 17, 17, 0.4);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+            color: #111111;
         }
-        .dot.active {
-            width: 14px;
-            height: 14px;
-            background: radial-gradient(circle at 32% 26%, #8a8a8a 0%, #000000 70%);
-            box-shadow:
-                0 3px 6px rgba(0, 0, 0, 0.4),
-                inset 0 -1px 2px rgba(0, 0, 0, 0.6),
-                inset 0 2px 2px rgba(255, 255, 255, 0.35);
-            animation: dot-bounce 1s ease-in-out infinite;
+        .page-btn.active {
+            background: linear-gradient(135deg, #1a1a1a 0%, #333333 100%);
+            color: #ffffff;
+            border-color: transparent;
+            transform: translateY(-2px) scale(1.06);
+            animation: page-glow 2s ease-in-out infinite;
+        }
+        .page-btn.arrow {
+            font-size: 18px;
+            line-height: 1;
+        }
+        .page-btn:disabled {
+            opacity: 0.32;
+            cursor: not-allowed;
+            box-shadow: none;
         }
 
-        @keyframes dot-bounce {
-            0%, 100% { transform: translateY(0) scale(1); }
-            50% { transform: translateY(-5px) scale(1.05); }
+        @keyframes page-glow {
+            0%, 100% { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
+            50% { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), 0 0 0 4px rgba(255, 77, 109, 0.16); }
         }
 
         /* ===== 底部动态信息 ===== */
@@ -321,6 +337,9 @@
             fill: #ff4d6d;
         }
         .coffee-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             color: #8a8a8a;
             text-decoration: none;
             border-bottom: 1px dashed #c9c9c9;
@@ -384,16 +403,18 @@
         <!-- ===== 文章列表：每页最多 10 条 ===== -->
         <section class="articles">
             <div class="articles-list" id="articlesList"></div>
-            <div class="pagination" id="dots" aria-label="分页"></div>
+            <div class="pagination" id="pagination" aria-label="分页"></div>
         </section>
 
         <!-- ===== 底部动态信息 ===== -->
         <footer class="footer-info">
             <div class="coffee-heart">
-                <svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                </svg>
-                <a href="coffee.HTML" class="coffee-link">coffee</a>
+                <a href="coffee.HTML" class="coffee-link">
+                    <svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    coffee
+                </a>
             </div>
             <p id="ageLine">CHWMQ年龄：--</p>
             <p id="runLine">本站年龄：--</p>
@@ -445,18 +466,22 @@ input.addEventListener('input', refreshHint);
 // ===== 文章列表（每页最多 10 条）=====
 // 在此数组中添加/修改文章：title=标题，intro=简介；可选 url=点击后打开的文章链接
 const ARTICLES = [
-    { title: "欢迎来到 CHWMQ", intro: "这里是个人主页的第一篇文章，简介位置用于一句话概括正文内容。" },
-    { title: "关于本站", intro: "介绍这个网站的设计初衷、使用方式与后续更新计划。" },
-    { title: "文章卡片样式说明", intro: "文章列表以液态玻璃卡片展示标题和简介，点击点状分页可翻页浏览。" },
-    { title: "示例文章：技术笔记", intro: "记录一些前端开发、部署与调试过程中的经验和实用小技巧。" },
-    { title: "示例文章：日常随笔", intro: "随手记录生活里的片段与想法，文字尽量简短直接。" },
-    { title: "示例文章：游戏分享", intro: "分享游戏中的设置、参数与体验，供有需要的朋友参考。" },
-    { title: "示例文章：设备选购", intro: "整理一些数码设备的对比与选购思路，帮助做出合适的选择。" },
-    { title: "示例文章：影音推荐", intro: "推荐一些最近在看的电影、音乐或视频内容。" },
-    { title: "示例文章：学习笔记", intro: "英语简写、基础知识点等学习内容的速查与整理。" },
-    { title: "示例文章：心情记录", intro: "用几行文字记录此刻的心情与想法。" },
-    { title: "示例文章：页面更新日志", intro: "记录本站每次改版与功能更新，方便回溯变化。" },
-    { title: "示例文章：联系方式", intro: "如有问题或建议，可通过匿名留言等方式与我联系。" }
+    // ===== 真实文章示例：title=标题，intro=简介，url=点击卡片后打开的链接 =====
+    { title: "联合国大会决议 A/RES/78/800", intro: "确认林某权同学在 800 米跑最后一圈及 200 米短跑中先后取得领先。", url: "https://chwmq.github.io/vs.html" }
+
+    // ===== 其他示例文章已注释掉，需要时取消注释并改成你的真实内容 =====
+    // { title: "欢迎来到 CHWMQ", intro: "这里是个人主页的第一篇文章，简介位置用于一句话概括正文内容。" },
+    // { title: "关于本站", intro: "介绍这个网站的设计初衷、使用方式与后续更新计划。" },
+    // { title: "文章卡片样式说明", intro: "文章列表以液态玻璃卡片展示标题和简介，点击分页可翻页浏览。" },
+    // { title: "示例文章：技术笔记", intro: "记录一些前端开发、部署与调试过程中的经验和实用小技巧。" },
+    // { title: "示例文章：日常随笔", intro: "随手记录生活里的片段与想法，文字尽量简短直接。" },
+    // { title: "示例文章：游戏分享", intro: "分享游戏中的设置、参数与体验，供有需要的朋友参考。" },
+    // { title: "示例文章：设备选购", intro: "整理一些数码设备的对比与选购思路，帮助做出合适的选择。" },
+    // { title: "示例文章：影音推荐", intro: "推荐一些最近在看的电影、音乐或视频内容。" },
+    // { title: "示例文章：学习笔记", intro: "英语简写、基础知识点等学习内容的速查与整理。" },
+    // { title: "示例文章：心情记录", intro: "用几行文字记录此刻的心情与想法。" },
+    // { title: "示例文章：页面更新日志", intro: "记录本站每次改版与功能更新，方便回溯变化。" },
+    // { title: "示例文章：联系方式", intro: "如有问题或建议，可通过匿名留言等方式与我联系。" }
 ];
 
 const PAGE_SIZE = 10;
@@ -464,7 +489,7 @@ const totalPages = Math.max(1, Math.ceil(ARTICLES.length / PAGE_SIZE));
 let currentPage = 0;
 
 const listEl = document.querySelector('#articlesList');
-const dotsEl = document.querySelector('#dots');
+const paginationEl = document.querySelector('#pagination');
 
 function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, function (c) {
@@ -487,34 +512,42 @@ function renderArticles() {
     }).join('');
 }
 
-// 黑色珠子点状分页：每页一个点，当前页放大并跳动
-function renderDots() {
+// 炫酷胶囊分页：上一页/下一页箭头 + 页码按钮，当前页高亮
+function renderPagination() {
     let html = '';
+
+    // 上一页
+    html += '<button class="page-btn arrow" type="button" data-page="' + (currentPage - 1) + '" aria-label="上一页"' + (currentPage === 0 ? ' disabled' : '') + '>&#8249;</button>';
+
     for (let i = 0; i < totalPages; i++) {
-        html += '<button class="dot' + (i === currentPage ? ' active' : '') + '" type="button" data-index="' + i + '" aria-label="第 ' + (i + 1) + ' 页"></button>';
+        html += '<button class="page-btn' + (i === currentPage ? ' active' : '') + '" type="button" data-page="' + i + '"' + (i === currentPage ? ' aria-current="page"' : '') + '>' + (i + 1) + '</button>';
     }
-    dotsEl.innerHTML = html;
+
+    // 下一页
+    html += '<button class="page-btn arrow" type="button" data-page="' + (currentPage + 1) + '" aria-label="下一页"' + (currentPage === totalPages - 1 ? ' disabled' : '') + '>&#8250;</button>';
+
+    paginationEl.innerHTML = html;
 }
 
 function goToPage(i) {
     if (i < 0 || i >= totalPages || i === currentPage) return;
     currentPage = i;
     renderArticles();
-    renderDots();
+    renderPagination();
 }
 
-dotsEl.addEventListener('click', function (e) {
-    const dot = e.target.closest('.dot');
-    if (!dot) return;
-    goToPage(parseInt(dot.getAttribute('data-index'), 10));
+paginationEl.addEventListener('click', function (e) {
+    const btn = e.target.closest('.page-btn');
+    if (!btn || btn.disabled) return;
+    goToPage(parseInt(btn.getAttribute('data-page'), 10));
 });
 
 renderArticles();
-renderDots();
+renderPagination();
 
 // ===== 底部动态信息：CHWMQ年龄 / 本站年龄（天数格式，保留 5 位小数）=====
 const BIRTH_TIME = new Date(2011, 8, 29, 12, 0, 0);          // 2011.9.29 12:00
-const SITE_CREATED_TIME = new Date(2025, 5, 14, 12, 0, 0);   // 2025年6月14日12点
+const SITE_CREATED_TIME = new Date(2025, 5, 14, 15, 30, 0);   // 2025年6月14日15点30分
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 const ageLine = document.querySelector('#ageLine');
