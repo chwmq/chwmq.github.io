@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 允许用户双指缩放，不再锁死缩放比例 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CHWMQ</title>
+    <style>
+        @font-face {
+            font-family: "PeacekeeperEliteBold";
+            src: url("Tencent Peacekeeper Elite Bold-subset.ttf") format("truetype");
+            font-weight: 900;
+            font-style: normal;
+            font-display: swap;
+            unicode-range: U+0043, U+0048, U+0057, U+004D, U+0051;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                         "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            background-color: #ffffff;
+            color: #111111;
+            overflow-x: hidden;
+
+            min-height: 100vh;
+            min-height: 100svh;   /* 移动端浏览器地址栏收起/展开时高度自适应 */
+
+            padding: 0 clamp(12px, 4vw, 24px) clamp(24px, 5vw, 48px);
+        }
+
+        /* 内容从顶部开始排布；首屏由 .hero 占满一屏 */
+        .page {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(22px, 6vw, 44px);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 首屏：标题 + 输入框占满一屏，文章列表在其下方，需滚动才显示 */
+        .hero {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(22px, 6vw, 44px);
+        }
+
+        .title {
+            font-family: "PeacekeeperEliteBold", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: clamp(36px, 11vw, 88px);
+            font-weight: 900;
+            letter-spacing: clamp(4px, 1.6vw, 14px);
+            /* 抵消最后一个字母后面的字距，让标题视觉居中 */
+            padding-left: clamp(4px, 1.6vw, 14px);
+            color: #111111;
+            line-height: 1;
+            text-align: center;
+            max-width: 100%;
+        }
+
+        /* 标题链接：黑色、无下划线 */
+        .title-link {
+            color: #111111;
+            text-decoration: none;
+        }
+
+        .search-block {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .search-wrap {
+            display: flex;
+            align-items: center;
+            border: 2px solid #000000;
+            border-radius: 4px;
+            background: #ffffff;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 0;          /* 防止长内容把按钮挤出容器 */
+            height: clamp(44px, 11vw, 56px);
+            border: none;
+            outline: none;
+            font-size: clamp(16px, 4vw, 20px);
+            background: transparent;
+            padding: 0 16px;
+            font-family: inherit;
+        }
+
+        /* 输入框内的默认提示文字 */
+        .search-input::placeholder {
+            color: #9a9a9a;
+            opacity: 1;
+        }
+
+        /* 即将打开的文件名提示 */
+        .file-hint {
+            width: 100%;
+            min-height: 18px;
+            font-size: 13px;
+            line-height: 1.4;
+            color: #8a8a8a;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        .arrow-btn {
+            flex: none;            /* 按钮不参与压缩，始终完整可见 */
+            background: #000000;
+            border: none;
+            cursor: pointer;
+            height: clamp(44px, 11vw, 56px);
+            padding: 0 clamp(12px, 4vw, 20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0 2px 2px 0;
+        }
+
+        .arrow-btn svg {
+            width: clamp(20px, 5vw, 28px);
+            height: clamp(20px, 5vw, 28px);
+            stroke: #ffffff;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        /* 匿名提问链接 */
+        .anon-link {
+            display: block;
+            width: 100%;
+            text-align: center;
+            margin-top: 8px;
+            font-size: 14px;
+            color: #000000;
+            text-decoration: underline;
+        }
+        .anon-link:hover {
+            color: #444444;
+        }
+
+        /* ===== 背景装饰：柔和光斑，衬托液态玻璃卡片的模糊效果 ===== */
+        .bg-blob {
+            position: fixed;
+            z-index: 0;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.32;
+            pointer-events: none;
+        }
+        .blob-1 { width: 300px; height: 300px; background: #ffd6e9; top: 6%; left: -110px; }
+        .blob-2 { width: 260px; height: 260px; background: #cfe8ff; bottom: 8%; right: -90px; }
+        .blob-3 { width: 220px; height: 220px; background: #d8f6e2; bottom: 34%; left: -80px; opacity: 0.28; }
+
+        /* ===== 文章列表 ===== */
+        .articles {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .articles-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* 液态玻璃卡片：半透明 + 背景模糊 + 高光边框 */
+        .article-card {
+            position: relative;
+            display: block;
+            border-radius: 16px;
+            padding: 16px 18px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.34));
+            backdrop-filter: blur(16px) saturate(150%);
+            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow:
+                0 10px 30px rgba(60, 80, 120, 0.10),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            color: inherit;
+            text-decoration: none;
+        }
+        /* 顶部高光细线 */
+        .article-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 12%;
+            right: 12%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 1), transparent);
+        }
+        .article-card:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 14px 36px rgba(60, 80, 120, 0.14),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        .article-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #111111;
+            line-height: 1.35;
+            margin-bottom: 6px;
+        }
+
+        .article-intro {
+            font-size: 14px;
+            line-height: 1.55;
+            color: #555555;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* ===== 分页：黑色珠子点状 ===== */
+        .pagination {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 4px 0;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border: none;
+            padding: 0;
+            border-radius: 50%;
+            cursor: pointer;
+            background: radial-gradient(circle at 32% 28%, #6b6b6b 0%, #171717 68%);
+            box-shadow:
+                0 2px 3px rgba(0, 0, 0, 0.28),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.55),
+                inset 0 1px 1px rgba(255, 255, 255, 0.28);
+            transition: transform 0.18s ease, width 0.18s ease, height 0.18s ease;
+        }
+        .dot:hover {
+            transform: scale(1.35);
+        }
+        .dot.active {
+            width: 14px;
+            height: 14px;
+            background: radial-gradient(circle at 32% 26%, #8a8a8a 0%, #000000 70%);
+            box-shadow:
+                0 3px 6px rgba(0, 0, 0, 0.4),
+                inset 0 -1px 2px rgba(0, 0, 0, 0.6),
+                inset 0 2px 2px rgba(255, 255, 255, 0.35);
+            animation: dot-bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes dot-bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-5px) scale(1.05); }
+        }
+
+        /* ===== 底部动态信息 ===== */
+        .footer-info {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: center;
+            padding-top: 18px;
+            margin-top: 8px;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+            color: #8a8a8a;
+            font-size: 13px;
+            line-height: 1.5;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 第一行：咖啡 + 爱心，同一行 */
+        .coffee-heart {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .heart-svg {
+            width: 15px;
+            height: 15px;
+            flex: none;
+            fill: #ff4d6d;
+        }
+        .coffee-link {
+            color: #8a8a8a;
+            text-decoration: none;
+            border-bottom: 1px dashed #c9c9c9;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+        .coffee-link:hover {
+            color: #111111;
+            border-bottom-color: #111111;
+        }
+
+        /* 横屏手机 / 矮屏幕：整体再收一档，保证一屏放下 */
+        @media (max-height: 520px) {
+            .page,
+            .hero {
+                gap: 16px;
+            }
+            .title {
+                font-size: clamp(28px, 8vw, 44px);
+                letter-spacing: clamp(3px, 1vw, 8px);
+                padding-left: clamp(3px, 1vw, 8px);
+            }
+            .search-input {
+                height: 42px;
+                font-size: 15px;
+            }
+            .arrow-btn {
+                height: 42px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <main class="page">
+        <section class="hero">
+            <h1 class="title"><a href="./index.html" class="title-link">CHWMQ</a></h1>
+
+            <div class="search-block">
+                <div class="search-wrap">
+                    <!-- 用 placeholder 做默认提示文字，不作为真实输入值 -->
+                    <input class="search-input" id="searchInput" type="text" placeholder=":("
+                           autocomplete="off" spellcheck="false">
+                    <button class="arrow-btn" id="searchBtn" type="button" title="" aria-label="">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M5 12h14M14 7l5 5-5 5"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- 显示将要打开的文件名，方便确认拼接结果 -->
+                <div class="file-hint" id="fileHint"></div>
+
+                <!-- 新增：匿名提问链接 -->
+                <!--<a class="anon-link" href="chat.html" target="_blank" rel="noopener">匿名私信/投稿</a>-->
+            </div>
+        </section>
+
+        <!-- ===== 文章列表：每页最多 10 条 ===== -->
+        <section class="articles">
+            <div class="articles-list" id="articlesList"></div>
+            <div class="pagination" id="dots" aria-label="分页"></div>
+        </section>
+
+        <!-- ===== 底部动态信息 ===== -->
+        <footer class="footer-info">
+            <div class="coffee-heart">
+                <svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <a href="coffee.HTML" class="coffee-link">coffee</a>
+            </div>
+            <p id="ageLine">CHWMQ年龄：--</p>
+            <p id="runLine">本站年龄：--</p>
+        </footer>
+    </main>
+
+<script>
+const input = document.querySelector('#searchInput');
+const btn = document.querySelector('#searchBtn');
+const hint = document.querySelector('#fileHint');
+
+// 把输入的文本拼成目标文件名：文本 + .html
+function buildFileName(raw) {
+    let name = (raw || '').trim().replace(/\\/g, '/');
+    name = name.replace(/^\.\//, '').replace(/^\/+/, '').replace(/\/+$/, '');
+    if (!name) return '';
+    // 已经带了 .html/.HTML 就不再重复追加
+    if (!/\.html?$/i.test(name)) name += '.html';
+    return name;
+}
+
+// 打开同目录下的该文件
+function openTarget() {
+    const fileName = buildFileName(input.value);
+    if (!fileName) {
+        input.focus();
+        return;
+    }
+    // 相对路径：相对于当前页面所在目录
+    window.open('./' + fileName, '_blank', 'noopener');
+}
+
+function refreshHint() {
+    const fileName = buildFileName(input.value);
+    hint.textContent = fileName ? '@' + fileName : '';
+}
+
+btn.addEventListener('click', openTarget);
+
+input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        openTarget();
+    }
+});
+
+input.addEventListener('input', refreshHint);
+
+// ===== 文章列表（每页最多 10 条）=====
+// 在此数组中添加/修改文章：title=标题，intro=简介；可选 url=点击后打开的文章链接
+const ARTICLES = [
+    { title: "欢迎来到 CHWMQ", intro: "这里是个人主页的第一篇文章，简介位置用于一句话概括正文内容。" },
+    { title: "关于本站", intro: "介绍这个网站的设计初衷、使用方式与后续更新计划。" },
+    { title: "文章卡片样式说明", intro: "文章列表以液态玻璃卡片展示标题和简介，点击点状分页可翻页浏览。" },
+    { title: "示例文章：技术笔记", intro: "记录一些前端开发、部署与调试过程中的经验和实用小技巧。" },
+    { title: "示例文章：日常随笔", intro: "随手记录生活里的片段与想法，文字尽量简短直接。" },
+    { title: "示例文章：游戏分享", intro: "分享游戏中的设置、参数与体验，供有需要的朋友参考。" },
+    { title: "示例文章：设备选购", intro: "整理一些数码设备的对比与选购思路，帮助做出合适的选择。" },
+    { title: "示例文章：影音推荐", intro: "推荐一些最近在看的电影、音乐或视频内容。" },
+    { title: "示例文章：学习笔记", intro: "英语简写、基础知识点等学习内容的速查与整理。" },
+    { title: "示例文章：心情记录", intro: "用几行文字记录此刻的心情与想法。" },
+    { title: "示例文章：页面更新日志", intro: "记录本站每次改版与功能更新，方便回溯变化。" },
+    { title: "示例文章：联系方式", intro: "如有问题或建议，可通过匿名留言等方式与我联系。" }
+];
+
+const PAGE_SIZE = 10;
+const totalPages = Math.max(1, Math.ceil(ARTICLES.length / PAGE_SIZE));
+let currentPage = 0;
+
+const listEl = document.querySelector('#articlesList');
+const dotsEl = document.querySelector('#dots');
+
+function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+
+function renderArticles() {
+    const start = currentPage * PAGE_SIZE;
+    const items = ARTICLES.slice(start, start + PAGE_SIZE);
+
+    listEl.innerHTML = items.map(function (a) {
+        const inner =
+            '<h3 class="article-title">' + escapeHtml(a.title) + '</h3>' +
+            '<p class="article-intro">' + escapeHtml(a.intro) + '</p>';
+        if (a.url) {
+            return '<a class="article-card" href="' + escapeHtml(a.url) + '" target="_blank" rel="noopener">' + inner + '</a>';
+        }
+        return '<div class="article-card">' + inner + '</div>';
+    }).join('');
+}
+
+// 黑色珠子点状分页：每页一个点，当前页放大并跳动
+function renderDots() {
+    let html = '';
+    for (let i = 0; i < totalPages; i++) {
+        html += '<button class="dot' + (i === currentPage ? ' active' : '') + '" type="button" data-index="' + i + '" aria-label="第 ' + (i + 1) + ' 页"></button>';
+    }
+    dotsEl.innerHTML = html;
+}
+
+function goToPage(i) {
+    if (i < 0 || i >= totalPages || i === currentPage) return;
+    currentPage = i;
+    renderArticles();
+    renderDots();
+}
+
+dotsEl.addEventListener('click', function (e) {
+    const dot = e.target.closest('.dot');
+    if (!dot) return;
+    goToPage(parseInt(dot.getAttribute('data-index'), 10));
+});
+
+renderArticles();
+renderDots();
+
+// ===== 底部动态信息：CHWMQ年龄 / 本站年龄（天数格式，保留 5 位小数）=====
+const BIRTH_TIME = new Date(2011, 8, 29, 12, 0, 0);          // 2011.9.29 12:00
+const SITE_CREATED_TIME = new Date(2025, 5, 14, 12, 0, 0);   // 2025年6月14日12点
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+const ageLine = document.querySelector('#ageLine');
+const runLine = document.querySelector('#runLine');
+
+function updateFooterInfo() {
+    const now = Date.now();
+
+    // CHWMQ年龄：自出生以来的实时时长，按天计
+    const ageDays = (now - BIRTH_TIME.getTime()) / MS_PER_DAY;
+    ageLine.textContent = 'CHWMQ年龄：' + ageDays.toFixed(5) + '天';
+
+    // 本站年龄：自创建以来的实时时长，按天计
+    let diffMs = now - SITE_CREATED_TIME.getTime();
+    if (diffMs < 0) diffMs = 0;
+    const runDays = diffMs / MS_PER_DAY;
+    runLine.textContent = '本站年龄：' + runDays.toFixed(5) + '天';
+}
+
+updateFooterInfo();
+setInterval(updateFooterInfo, 100);
+</script>
+</body>
+</html>
