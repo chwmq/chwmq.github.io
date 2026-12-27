@@ -210,7 +210,7 @@
             align-items: center;
             border: 2px solid #1E293B;   /* slate-800 描边，替代纯黑 */
             border-radius: 4px;
-            background: rgba(248, 250, 252, 0.88);   /* slate-50 半透，让彩虹隐约透出 */
+            background: rgba(248, 250, 252, 0.88);   /* slate-50 半透，让云海隐约透出 */
             width: 100%;
             max-width: 100%;
         }
@@ -504,25 +504,60 @@
             color: #334155;
         }
 
-        /* ===== 背景：渐变彩虹（颜色均匀分布，适度雾化）===== */
-        .bg-rainbow {
+        /* ===== 背景：云海（淡蓝天空 + 远近两层飘动云朵）===== */
+        .bg-cloudsea {
             position: fixed;
-            inset: -2%;                 /* 略大于视口，模糊后边缘不露白 */
+            inset: 0;
             z-index: 0;
             pointer-events: none;
-            /* 七色严格等距：每个颜色占 1/7 */
-            background: linear-gradient(135deg,
-                #ffb8c2 0%,
-                #ffd49a 16.67%,
-                #fff2a8 33.33%,
-                #b4efc4 50%,
-                #a4d2ff 66.67%,
-                #c7b3ff 83.33%,
-                #ffb3e2 100%);
-            background-size: 100% 100%;
-            filter: blur(6px) saturate(140%);
-            opacity: 0.8;
-            transform: translateZ(0);
+            overflow: hidden;
+            background: linear-gradient(180deg,
+                #cfe4fb 0%,
+                #e4f1fe 28%,
+                #f3f9ff 50%,
+                #e3f0fd 72%,
+                #c9def4 100%);
+        }
+        .bg-cloudsea::before,
+        .bg-cloudsea::after {
+            content: "";
+            position: absolute;
+            left: -20%;
+            width: 140%;
+            background-repeat: no-repeat;
+            will-change: transform;
+        }
+        /* 远处薄云：慢慢左右晃 */
+        .bg-cloudsea::before {
+            top: 6%;
+            height: 50%;
+            opacity: 0.72;
+            background:
+                radial-gradient(22% 36% at 18% 55%, #ffffff 0%, rgba(255, 255, 255, 0.85) 35%, rgba(255, 255, 255, 0) 70%),
+                radial-gradient(24% 40% at 48% 40%, #ffffff 0%, rgba(255, 255, 255, 0.8) 38%, rgba(255, 255, 255, 0) 72%),
+                radial-gradient(20% 34% at 78% 58%, #ffffff 0%, rgba(255, 255, 255, 0.85) 35%, rgba(255, 255, 255, 0) 70%);
+            animation: cloud-drift-far 34s ease-in-out infinite alternate;
+        }
+        /* 近处云海：底部厚厚的云层，缓慢起伏 */
+        .bg-cloudsea::after {
+            bottom: -10%;
+            height: 68%;
+            opacity: 0.95;
+            background:
+                radial-gradient(26% 42% at 10% 42%, #ffffff 0%, rgba(255, 255, 255, 0.95) 45%, rgba(255, 255, 255, 0) 74%),
+                radial-gradient(30% 48% at 34% 34%, #ffffff 0%, rgba(255, 255, 255, 0.95) 42%, rgba(255, 255, 255, 0.4) 68%, rgba(255, 255, 255, 0) 80%),
+                radial-gradient(28% 46% at 62% 48%, #ffffff 0%, rgba(255, 255, 255, 0.95) 45%, rgba(255, 255, 255, 0) 76%),
+                radial-gradient(24% 40% at 88% 36%, #ffffff 0%, rgba(255, 255, 255, 0.9) 40%, rgba(255, 255, 255, 0) 74%);
+            filter: blur(2px);
+            animation: cloud-drift-near 24s ease-in-out infinite alternate;
+        }
+        @keyframes cloud-drift-far {
+            0% { transform: translateX(-3%); }
+            100% { transform: translateX(3%); }
+        }
+        @keyframes cloud-drift-near {
+            0% { transform: translateX(-2.5%) translateY(0); }
+            100% { transform: translateX(2.5%) translateY(-2%); }
         }
 
         /* ===== 文章列表 ===== */
@@ -740,12 +775,13 @@
             }
         }
 
-        /* 移动端 / 触屏：背景彩虹适度雾化（比桌面柔一点，但颜色仍看得清） */
+        /* 移动端 / 触屏：云海淡一点，文字更清楚 */
         @media (max-width: 768px), (hover: none) and (pointer: coarse) {
-            .bg-rainbow {
-                inset: -4%;
-                filter: blur(12px) saturate(125%);
-                opacity: 0.70;
+            .bg-cloudsea::before {
+                opacity: 0.55;
+            }
+            .bg-cloudsea::after {
+                opacity: 0.8;
             }
         }
 
@@ -780,8 +816,8 @@
     </style>
 </head>
 <body>
-    <!-- 渐变蒙化彩虹背景 -->
-    <div class="bg-rainbow" aria-hidden="true"></div>
+    <!-- 云海背景 -->
+    <div class="bg-cloudsea" aria-hidden="true"></div>
 
     <main class="page">
         <section class="hero">
@@ -1052,10 +1088,9 @@ let audioReady = false;
 let audioPlaying = false;
 let loadFailed = false;
 
-// 第一次接触就开播：像网页游戏那样，不管手指点、划、滚，还是鼠标移动/点击/滚轮，碰到就尝试开播
+// 第一次接触就开播：手指点/划/滚、鼠标移动/点击/滚轮、按键都尝试
 let celebrated = false;
 let lastContact = { x: (window.innerWidth || 360) / 2, y: (window.innerHeight || 640) / 2 };
-let playStarting = false;
 let lastAttempt = 0;
 
 function rememberContact(e) {
@@ -1070,37 +1105,28 @@ function rememberContact(e) {
 
 function tryStartAudio(e) {
     if (e && e.type !== 'keydown' && e.type !== 'scroll' && e.type !== 'focus') rememberContact(e);
-    if (loadFailed || !bgm.paused || playStarting) return;
+    if (loadFailed || audioPlaying) return;
     const now = performance.now();
-    if (now - lastAttempt < 160) return;   // 轻微节流，避免鼠标划动时狂刷 play()
+    if (now - lastAttempt < 120) return;   // 轻微节流，避免鼠标划动时狂刷 play()
     lastAttempt = now;
     try {
-        playStarting = true;
+        // 不再用 playStarting / paused 做拦截：之前 play() 挂起或被拦时会卡住，导致后面怎么滑都不再重试
         const p = bgm.play();
         if (p && p.then) {
-            p.then(function () {
-                playStarting = false;
-            }).catch(function () {
-                playStarting = false;   // 被浏览器策略拦住：等下一次“碰到屏幕”立刻再试
-            });
-        } else {
-            playStarting = false;
+            p.catch(function () { /* 被自动播放策略拦住：下一次接触继续重试 */ });
         }
-    } catch (err) {
-        playStarting = false;
-    }
+    } catch (err) { /* 忽略 */ }
 }
 
 bgm.addEventListener('loadedmetadata', function () { audioReady = true; tryStartAudio(); });
 bgm.addEventListener('canplay', function () { audioReady = true; tryStartAudio(); });
 bgm.addEventListener('playing', function () {
     audioPlaying = true;
-    playStarting = false;
     // 真正开播的瞬间飘彩色音符（不管是从点击、滑动、滚轮还是按键触发的）
     if (!celebrated) celebrateMusicStart(lastContact.x, lastContact.y);
 });
-bgm.addEventListener('pause', function () { audioPlaying = false; playStarting = false; });
-bgm.addEventListener('error', function () { loadFailed = true; audioPlaying = false; playStarting = false; });
+bgm.addEventListener('pause', function () { audioPlaying = false; });
+bgm.addEventListener('error', function () { loadFailed = true; audioPlaying = false; });
 
 tryStartAudio();   // 先尝试自动播放
 
