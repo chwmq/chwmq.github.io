@@ -22,10 +22,11 @@
         #board.wrong { animation: shake .4s; }
         #content { display: none; }
         #content.show { display: block; }
-        #content .desc { margin: 0 0 12px; color: #111; }
-        #content hr { border: none; border-top: 1px solid #111; margin: 0 0 14px; }
-        ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
-        li { padding: 4px 0; white-space: nowrap; }
+        #content hr { border: none; border-top: 1px solid #111; margin: 0 0 4px; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li { display: flex; align-items: baseline; gap: 18px; padding: 8px 0; border-bottom: 1px solid #111; }
+        li .code { flex: 0 0 110px; font-weight: 700; }
+        li .intro { color: #444; }
     </style>
 </head>
 <body>
@@ -42,19 +43,18 @@
     </div>
 
     <div id="content">
-        <p class="desc">以下是首页输入框可直接输入的暗号，输入后会自动打开对应页面：</p>
         <hr>
         <ul>
-            <li>coffee</li>
-            <li>log</li>
-            <li>support</li>
-            <li>vs</li>
-            <li>周杰伦</li>
-            <li>chat</li>
-            <li>ls</li>
-            <li>lzc</li>
-            <li>love</li>
-            <li>45</li>
+            <li><span class="code">coffee</span><span class="intro">咖啡杯赞赏页</span></li>
+            <li><span class="code">log</span><span class="intro">网站更新日志</span></li>
+            <li><span class="code">support</span><span class="intro">感谢支持页</span></li>
+            <li><span class="code">vs</span><span class="intro">联合国大会决议通知</span></li>
+            <li><span class="code">周杰伦</span><span class="intro">周杰伦歌曲在线试听</span></li>
+            <li><span class="code">chat</span><span class="intro">匿名留言板</span></li>
+            <li><span class="code">ls</span><span class="intro">表白页</span></li>
+            <li><span class="code">lzc</span><span class="intro">视频页</span></li>
+            <li><span class="code">love</span><span class="intro">欢迎页</span></li>
+            <li><span class="code">45</span><span class="intro">哦哦</span></li>
         </ul>
     </div>
 
