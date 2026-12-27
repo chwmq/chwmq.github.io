@@ -804,6 +804,22 @@
             color: #0F172A;
             border-bottom-color: #0F172A;
         }
+        /* 页面最底部：更新日志入口 */
+        .changelog-link {
+            align-self: center;
+            margin-top: 4px;
+            color: #64748B;
+            font-size: 12px;
+            letter-spacing: 1.6px;
+            text-decoration: none;
+            border-bottom: 1px dashed #CBD5E1;
+            padding-bottom: 2px;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+        .changelog-link:hover {
+            color: #0F172A;
+            border-bottom-color: #0F172A;
+        }
 
         /* ===== 移动端优化：标题更大、输入框不要过长 ===== */
         @media (max-width: 640px) {
@@ -984,6 +1000,7 @@
             </div>
             <p id="ageLine">CHWMQ年龄：--</p>
             <p id="runLine">本站年龄：--</p>
+            <a href="changelog.html" class="changelog-link" aria-label="查看更新日志">CHANGELOG</a>
         </footer>
     </main>
 
