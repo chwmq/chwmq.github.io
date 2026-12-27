@@ -279,7 +279,7 @@
             <span class="sec-meta" id="healthMeta">检测中…</span>
         </div>
         <ul class="health-list">
-            <li class="health-row"><span class="health-key">主题时段</span><span class="health-val ok" id="themeVal">--</span></li>
+            <li class="health-row"><span class="health-key">当前主题</span><span class="health-val ok" id="themeVal">--</span></li>
             <li class="health-row"><span class="health-key">音频 1.mp3（直链）</span><span class="health-val checking" id="audioVal">检测中</span></li>
             <li class="health-row"><span class="health-key">视频 1.mp4（直链）</span><span class="health-val checking" id="videoVal">检测中</span></li>
             <li class="health-row"><span class="health-key">暗号页面可达</span><span class="health-val checking" id="pagesVal">检测中</span></li>
@@ -515,9 +515,9 @@
 
     /* ---- 站点状态 ---- */
     function themeInfo() {
-        var h = new Date().getHours();
-        if (h >= 17 || h < 6) return "深色云海";
-        return "白天云海";
+        var o = null;
+        try { o = localStorage.getItem("chwmq_theme_override"); } catch (e) {}
+        return o === "night" ? "深色云海（手动）" : "白天云海（默认）";
     }
     function updateThemeClock() {
         var el = document.getElementById("themeVal");
