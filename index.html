@@ -113,12 +113,13 @@
             max-width: 100%;
         }
 
-        /* 标题链接：石板黑、无下划线 */
+        /* 标题：石板黑、无下划线、非链接（悬停不显示链接提示） */
         .title-link {
             color: #0F172A;
             text-decoration: none;
             display: inline-block;
             white-space: nowrap;
+            cursor: default;
         }
 
         /* 标题的每个字母：可单独抖动、掉落 */
@@ -891,7 +892,7 @@
 
     <main class="page">
         <section class="hero">
-            <h1 class="title"><a href="./index.html" class="title-link" id="titleLink" aria-label="CHWMQ"><span class="letter">C</span><span class="letter">H</span><span class="letter">W</span><span class="letter">M</span><span class="letter">Q</span></a></h1>
+            <h1 class="title"><span class="title-link" id="titleLink" aria-label="CHWMQ"><span class="letter">C</span><span class="letter">H</span><span class="letter">W</span><span class="letter">M</span><span class="letter">Q</span></span></h1>
 
             <div class="search-block">
                 <div class="search-wrap">
