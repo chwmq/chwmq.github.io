@@ -1133,15 +1133,61 @@ const AUDIO_URL = './%E5%91%A8%E6%9D%B0%E4%BC%A6%E5%9B%AD%E6%B8%B8%E4%BC%9A.mp3'
 const bgm = new Audio();
 bgm.preload = 'auto';
 bgm.setAttribute('playsinline', '');
-bgm.loop = true;   // 恢复前奏：整首从头播放并循环
+bgm.loop = false;   // 自己处理循环：每遍都跳过前奏，只留一小段淡入
 bgm.src = AUDIO_URL;
 let audioReady = false;
 let audioPlaying = false;
 let loadFailed = false;
 
-// 第一次接触就开播：手指点/划/滚、鼠标移动/点击/滚轮、按键都尝试
+// 跳过前奏：第一句歌词约 32.54 秒开始；只保留前 4 秒前奏用于淡入
+const INTRO_SKIP_SEC = 32.54;
+const LRC_REF = 255.5;
+const INTRO_KEEP_SEC = 4.0;
+let introSkipTime = 0;
+let introSeeked = false;
+let fadePending = false;
+let fadeRaf = 0;
+
+function computeIntroSkipTime() {
+    const d = bgm.duration;
+    if (!isFinite(d) || d <= 0) return;
+    const firstLyric = d * INTRO_SKIP_SEC / LRC_REF;
+    introSkipTime = Math.max(0, firstLyric - INTRO_KEEP_SEC);
+}
+
+function seekToKeptIntro() {
+    if (introSeeked) return;
+    computeIntroSkipTime();
+    if (!isFinite(bgm.duration) || bgm.duration <= 0) return;
+    introSeeked = true;
+    fadePending = true;
+    try { bgm.currentTime = introSkipTime; } catch (err) { /* 忽略 */ }
+}
+
+// 音量淡入：保留的一小段前奏从 0 慢慢升到正常音量
+function fadeInAudio() {
+    if (fadeRaf) cancelAnimationFrame(fadeRaf);
+    bgm.volume = 0;
+    const begin = performance.now();
+    const dur = 1600;
+    function tick(now) {
+        const p = Math.min(1, (now - begin) / dur);
+        // 平滑曲线：开头快一点、结尾柔和
+        bgm.volume = Math.min(1, Math.pow(p, 0.7));
+        if (p < 1) {
+            fadeRaf = requestAnimationFrame(tick);
+        } else {
+            bgm.volume = 1;
+            fadeRaf = 0;
+        }
+    }
+    fadeRaf = requestAnimationFrame(tick);
+}
+
+// 第一次接触就开播：像网页游戏那样，不管手指点、划、滚，还是鼠标移动/点击/滚轮，碰到就尝试开播
 let celebrated = false;
 let lastContact = { x: (window.innerWidth || 360) / 2, y: (window.innerHeight || 640) / 2 };
+let playStarting = false;
 let lastAttempt = 0;
 
 function rememberContact(e) {
@@ -1156,42 +1202,62 @@ function rememberContact(e) {
 
 function tryStartAudio(e) {
     if (e && e.type !== 'keydown' && e.type !== 'keyup' && e.type !== 'keypress' && e.type !== 'scroll' && e.type !== 'focus' && e.type !== 'resize') rememberContact(e);
-    if (loadFailed || audioPlaying) return;
+    if (loadFailed || !bgm.paused || playStarting) return;
     const now = performance.now();
-    if (now - lastAttempt < 120) return;   // 轻微节流，避免鼠标划动时狂刷 play()
+    if (now - lastAttempt < 160) return;   // 轻微节流，避免鼠标划动时狂刷 play()
     lastAttempt = now;
+    if (bgm.duration > 0) seekToKeptIntro();
     try {
-        // 不再用 playStarting / paused 做拦截：之前 play() 挂起或被拦时会卡住，导致后面怎么滑都不再重试
+        playStarting = true;
         const p = bgm.play();
         if (p && p.then) {
-            p.catch(function () { /* 被自动播放策略拦住：下一次接触继续重试 */ });
+            p.then(function () {
+                playStarting = false;
+            }).catch(function () {
+                playStarting = false;   // 被浏览器策略拦住：等下一次“碰到屏幕”立刻再试
+            });
+        } else {
+            playStarting = false;
         }
-    } catch (err) { /* 忽略 */ }
+    } catch (err) {
+        playStarting = false;
+    }
 }
 
-bgm.addEventListener('loadedmetadata', function () { audioReady = true; tryStartAudio(); });
-bgm.addEventListener('canplay', function () { audioReady = true; tryStartAudio(); });
+bgm.addEventListener('loadedmetadata', function () { audioReady = true; computeIntroSkipTime(); seekToKeptIntro(); tryStartAudio(); });
+bgm.addEventListener('canplay', function () { audioReady = true; seekToKeptIntro(); tryStartAudio(); });
 bgm.addEventListener('playing', function () {
     audioPlaying = true;
+    playStarting = false;
+    // 保留的那段前奏淡入（首次播放、循环重播都会淡入）
+    if (fadePending) {
+        fadePending = false;
+        fadeInAudio();
+    }
     // 真正开播的瞬间飘彩色音符（不管是从点击、滑动、滚轮还是按键触发的）
     if (!celebrated) celebrateMusicStart(lastContact.x, lastContact.y);
 });
-bgm.addEventListener('pause', function () { audioPlaying = false; });
-bgm.addEventListener('error', function () { loadFailed = true; audioPlaying = false; });
+bgm.addEventListener('pause', function () { audioPlaying = false; playStarting = false; });
+bgm.addEventListener('error', function () { loadFailed = true; audioPlaying = false; playStarting = false; });
+// 播完一遍：跳回保留的前奏部分，重新淡入并播放
+bgm.addEventListener('ended', function () {
+    audioPlaying = false;
+    playStarting = false;
+    introSeeked = false;
+    bgm.currentTime = 0;
+    computeIntroSkipTime();
+    seekToKeptIntro();
+    tryStartAudio();
+});
 
 tryStartAudio();   // 先尝试自动播放
 
-// 任何操作都触发播放：触摸/滑动/滚轮/鼠标/键盘/焦点/拖拽……都挂上
+// 触摸/滑动/滚轮/鼠标移动/点击/按键……任何接触都立刻尝试开播（浏览器只认真实手势）
 const CONTACT_EVENTS = [
     'pointerdown', 'pointermove', 'pointerup', 'pointercancel',
-    'pointerover', 'pointerout', 'pointerenter', 'pointerleave',
-    'mousedown', 'mousemove', 'mouseup', 'mouseover', 'mouseout',
-    'mouseenter', 'mouseleave', 'dblclick', 'contextmenu',
-    'touchstart', 'touchmove', 'touchend', 'touchcancel', 'touchforcechange',
-    'wheel', 'scroll', 'resize', 'orientationchange',
-    'keydown', 'keyup', 'keypress', 'input', 'change',
-    'focus', 'focusin', 'blur', 'click', 'auxclick',
-    'selectstart', 'dragstart', 'drop'
+    'mousedown', 'mousemove', 'mouseup', 'mouseover',
+    'touchstart', 'touchmove', 'touchend', 'touchcancel',
+    'wheel', 'scroll', 'keydown', 'click', 'focus'
 ];
 CONTACT_EVENTS.forEach(function (evt) {
     window.addEventListener(evt, tryStartAudio, { capture: true, passive: true });
@@ -1201,34 +1267,16 @@ document.addEventListener('visibilitychange', function () {
     if (!document.hidden) tryStartAudio();
 });
 // 垂直滑动/拖动时浏览器可能只派发滚动事件，这里额外盯一下滚动容器，确保滑动也会开播
-window.addEventListener('scroll', tryStartAudio, { capture: true, passive: true });
+window.addEventListener('scroll', tryStartAudio, { passive: true });
 
-// 滚动/触摸滑动期间暂停云海漂移动画，停下后恢复，避免背景刷新生硬
-let scrollPauseTimer = 0;
-function markScrolling() {
-    document.documentElement.classList.add('is-scrolling');
-    clearTimeout(scrollPauseTimer);
-    scrollPauseTimer = setTimeout(function () {
-        document.documentElement.classList.remove('is-scrolling');
-    }, 160);
-}
-window.addEventListener('scroll', markScrolling, { passive: true });
-window.addEventListener('wheel', markScrolling, { passive: true });
-window.addEventListener('touchmove', markScrolling, { passive: true });
-
-// 任何操作都触发了但没捕获到？每秒兜底再试一次，直到成功开播
-setInterval(function () {
-    if (!audioPlaying && !loadFailed) tryStartAudio();
-}, 1000);
-
-// ===== 点击页面开始播放《园游会》时：只飘起彩色音符（不再显示光圈） =====
+// 点击页面开始播放《园游会》时：只飘起彩色音符（不再显示光圈） =====
 function celebrateMusicStart(x, y) {
     if (celebrated) return;
     celebrated = true;
 
-    // 彩色音符从触发位置向上飘起（蓝青配色，贴合云海）
+    // 彩色音符从触发位置向上飘起
     const notes = ['♪', '♫', '♬', '♪', '♫', '♩', '♪', '♫', '♬', '♪'];
-    const noteColors = ['#1d4ed8', '#0ea5e9', '#14b8a6', '#6366f1', '#38bdf8', '#2563eb'];
+    const noteColors = ['#ff2d8a', '#ff8a3d', '#ffd43b', '#2fd39b', '#38bdf8', '#a855f7'];
     for (let j = 0; j < 10; j++) {
         const n = document.createElement('span');
         n.className = 'music-note';
@@ -1480,7 +1528,7 @@ function frame(now) {
 
     if (t < firstStart) {
         if (audioPlaying || loadFailed) {
-            // 完整前奏播放中：隐藏歌词，等真正开唱再显示
+            // 保留的一小段前奏播放中：隐藏歌词，等开唱再显示
             hideLyric();
         } else {
             // 等待用户第一次接触页面
