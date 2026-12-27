@@ -294,9 +294,9 @@
         }
         .lyric-line.intro {
             font-weight: 500;
-            color: #ff3d8b;
+            color: #1d4ed8;
             letter-spacing: 2px;
-            text-shadow: 0 0 10px rgba(255, 45, 138, 0.35);
+            text-shadow: 0 0 10px rgba(37, 99, 235, 0.3);
         }
         .lyric-line.intro .note {
             display: inline-block;
@@ -311,27 +311,27 @@
             transform: translateY(8px) scale(0.94) rotate(-1deg);
             filter: blur(3px);
         }
-        /* 没唱到的字：淡淡的粉，半透明 */
+        /* 没唱到的字：淡淡的蓝，半透明 */
         .ly-char {
             display: inline-block;
-            color: rgba(236, 72, 153, 0.24);
+            color: rgba(30, 64, 175, 0.24);
             will-change: transform;
             transition: color 0.16s ease, text-shadow 0.16s ease;
         }
-        /* 唱过了的字：亮粉 + 霓虹辉光 */
+        /* 唱过了的字：深蓝 + 柔和辉光 */
         .ly-char.sung {
-            color: #ff2d8a;
-            text-shadow: 0 0 8px rgba(255, 45, 138, 0.55), 0 0 18px rgba(255, 45, 138, 0.28);
+            color: #1d4ed8;
+            text-shadow: 0 0 8px rgba(37, 99, 235, 0.45), 0 0 18px rgba(14, 165, 233, 0.25);
         }
-        /* 正在唱的字：流动彩虹渐变字 + 高高弹起 + 双层辉光 */
+        /* 正在唱的字：流动蓝青渐变字 + 高高弹起 + 双层辉光 */
         .ly-char.now {
             color: transparent;
             -webkit-text-fill-color: transparent;
-            background-image: linear-gradient(90deg, #ff2d8a, #ff8a3d, #ffe14d, #4ade80, #38bdf8, #a855f7, #ff2d8a);
+            background-image: linear-gradient(90deg, #1d4ed8, #0ea5e9, #14b8a6, #6366f1, #1d4ed8);
             background-size: 300% 100%;
             -webkit-background-clip: text;
             background-clip: text;
-            filter: drop-shadow(0 0 6px rgba(255, 45, 138, 0.85)) drop-shadow(0 0 16px rgba(168, 85, 247, 0.5));
+            filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.6)) drop-shadow(0 0 14px rgba(14, 165, 233, 0.45));
             animation: char-pop 0.36s cubic-bezier(0.2, 1.6, 0.4, 1) both, gradient-flow 1.1s linear infinite;
         }
         @keyframes char-pop {
@@ -354,7 +354,7 @@
             width: min(78%, 280px);
             height: 4px;
             border-radius: 999px;
-            background: rgba(236, 72, 153, 0.14);
+            background: rgba(29, 78, 216, 0.12);
         }
         .lyric-bar-fill {
             position: relative;
@@ -362,9 +362,9 @@
             width: 0%;
             height: 100%;
             border-radius: inherit;
-            background: linear-gradient(90deg, #ff2d8a, #ff8a3d, #ffe14d, #4ade80, #38bdf8, #a855f7);
+            background: linear-gradient(90deg, #1d4ed8, #0ea5e9, #14b8a6, #6366f1, #2563eb);
             background-size: 200% 100%;
-            box-shadow: 0 0 8px rgba(255, 45, 138, 0.65);
+            box-shadow: 0 0 8px rgba(37, 99, 235, 0.6);
             animation: gradient-flow 3s linear infinite;
         }
         /* 进度条末端的发光小圆点 */
@@ -378,7 +378,7 @@
             border-radius: 50%;
             transform: translate(50%, -50%);
             background: #ffffff;
-            box-shadow: 0 0 8px 2px rgba(255, 45, 138, 0.9), 0 0 14px 4px rgba(168, 85, 247, 0.55);
+            box-shadow: 0 0 8px 2px rgba(37, 99, 235, 0.85), 0 0 14px 4px rgba(14, 165, 233, 0.5);
         }
         /* 字跳起来时迸出的火花粒子 */
         .spark {
@@ -389,9 +389,9 @@
             margin: -4.5px 0 0 -4.5px;
             border-radius: 50%;
             pointer-events: none;
-            background: radial-gradient(circle, #ffffff 0%, #ff7ab8 38%, rgba(255, 45, 138, 0) 72%);
+            background: radial-gradient(circle, #ffffff 0%, #7dd3fc 38%, rgba(37, 99, 235, 0) 72%);
         }
-        /* 字跳起来时的彩虹冲击波圆环 */
+        /* 字跳起来时的冲击波圆环 */
         .ring {
             position: fixed;
             z-index: 9997;
@@ -400,8 +400,8 @@
             margin: -13px 0 0 -13px;
             border-radius: 50%;
             pointer-events: none;
-            border: 2px solid rgba(255, 45, 138, 0.85);
-            box-shadow: 0 0 10px rgba(168, 85, 247, 0.65), inset 0 0 6px rgba(56, 189, 248, 0.5);
+            border: 2px solid rgba(37, 99, 235, 0.85);
+            box-shadow: 0 0 10px rgba(14, 165, 233, 0.6), inset 0 0 6px rgba(56, 189, 248, 0.5);
         }
         /* 点击开启音乐时飘起的彩色音符 */
         .music-note {
@@ -560,6 +560,18 @@
             100% { transform: translateX(2.5%) translateY(-2%); }
         }
 
+        /* ===== 云海上方的模糊彩虹弧 ===== */
+        .rainbow-arc {
+            position: fixed;
+            left: 50%;
+            bottom: 6vh;
+            width: min(140vw, 1100px);
+            height: auto;
+            transform: translateX(-50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
         /* ===== 文章列表 ===== */
         .articles {
             width: 100%;
@@ -640,6 +652,23 @@
             cursor: pointer;
         }
 
+        /* 云下面的投影：只在底部压出一团阴影，让白云从云海背景里分离出来 */
+        .pagination::before {
+            content: "";
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            bottom: 1%;
+            height: 22%;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center,
+                rgba(30, 64, 120, 0.55) 0%,
+                rgba(30, 64, 120, 0.34) 45%,
+                rgba(30, 64, 120, 0) 75%);
+            filter: blur(5px);
+            z-index: 0;
+            pointer-events: none;
+        }
         .cloud-bg {
             position: absolute;
             inset: 0;
@@ -647,7 +676,7 @@
             height: 100%;
             overflow: visible;
             z-index: 1;
-            filter: drop-shadow(0 10px 18px rgba(59, 100, 160, 0.18));
+            filter: drop-shadow(0 8px 10px rgba(59, 100, 160, 0.12));
             animation: cloud-float 4.5s ease-in-out infinite;
         }
         @keyframes cloud-float {
@@ -783,6 +812,10 @@
             .bg-cloudsea::after {
                 opacity: 0.8;
             }
+            .rainbow-arc {
+                width: 160vw;
+                bottom: 8vh;
+            }
         }
 
         /* 横屏手机 / 矮屏幕：整体再收一档，保证一屏放下 */
@@ -818,6 +851,24 @@
 <body>
     <!-- 云海背景 -->
     <div class="bg-cloudsea" aria-hidden="true"></div>
+
+    <!-- 云海上方一道模糊的彩虹 -->
+    <svg class="rainbow-arc" viewBox="0 0 800 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <defs>
+            <filter id="rainbowBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="12"/>
+            </filter>
+        </defs>
+        <g fill="none" stroke-width="26" filter="url(#rainbowBlur)" opacity="0.4" stroke-linecap="round">
+            <path d="M60 400 A340 340 0 0 1 740 400" stroke="#ff9fb2"/>
+            <path d="M86 400 A314 314 0 0 1 714 400" stroke="#ffc48a"/>
+            <path d="M112 400 A288 288 0 0 1 688 400" stroke="#ffe98a"/>
+            <path d="M138 400 A262 262 0 0 1 662 400" stroke="#9be8b0"/>
+            <path d="M164 400 A236 236 0 0 1 636 400" stroke="#8fc7ff"/>
+            <path d="M190 400 A210 210 0 0 1 610 400" stroke="#b9a4ff"/>
+            <path d="M216 400 A184 184 0 0 1 584 400" stroke="#ff9fe0"/>
+        </g>
+    </svg>
 
     <main class="page">
         <section class="hero">
@@ -1104,7 +1155,7 @@ function rememberContact(e) {
 }
 
 function tryStartAudio(e) {
-    if (e && e.type !== 'keydown' && e.type !== 'scroll' && e.type !== 'focus') rememberContact(e);
+    if (e && e.type !== 'keydown' && e.type !== 'keyup' && e.type !== 'keypress' && e.type !== 'scroll' && e.type !== 'focus' && e.type !== 'resize') rememberContact(e);
     if (loadFailed || audioPlaying) return;
     const now = performance.now();
     if (now - lastAttempt < 120) return;   // 轻微节流，避免鼠标划动时狂刷 play()
@@ -1130,12 +1181,17 @@ bgm.addEventListener('error', function () { loadFailed = true; audioPlaying = fa
 
 tryStartAudio();   // 先尝试自动播放
 
-// 触摸/滑动/滚轮/鼠标移动/点击/按键……任何接触都立刻尝试开播（浏览器只认真实手势）
+// 任何操作都触发播放：触摸/滑动/滚轮/鼠标/键盘/焦点/拖拽……都挂上
 const CONTACT_EVENTS = [
     'pointerdown', 'pointermove', 'pointerup', 'pointercancel',
-    'mousedown', 'mousemove', 'mouseup', 'mouseover',
-    'touchstart', 'touchmove', 'touchend', 'touchcancel',
-    'wheel', 'scroll', 'keydown', 'click', 'focus'
+    'pointerover', 'pointerout', 'pointerenter', 'pointerleave',
+    'mousedown', 'mousemove', 'mouseup', 'mouseover', 'mouseout',
+    'mouseenter', 'mouseleave', 'dblclick', 'contextmenu',
+    'touchstart', 'touchmove', 'touchend', 'touchcancel', 'touchforcechange',
+    'wheel', 'scroll', 'resize', 'orientationchange',
+    'keydown', 'keyup', 'keypress', 'input', 'change',
+    'focus', 'focusin', 'blur', 'click', 'auxclick',
+    'selectstart', 'dragstart', 'drop'
 ];
 CONTACT_EVENTS.forEach(function (evt) {
     window.addEventListener(evt, tryStartAudio, { capture: true, passive: true });
@@ -1145,16 +1201,20 @@ document.addEventListener('visibilitychange', function () {
     if (!document.hidden) tryStartAudio();
 });
 // 垂直滑动/拖动时浏览器可能只派发滚动事件，这里额外盯一下滚动容器，确保滑动也会开播
-window.addEventListener('scroll', tryStartAudio, { passive: true });
+window.addEventListener('scroll', tryStartAudio, { capture: true, passive: true });
+// 任何操作都触发了但没捕获到？每秒兜底再试一次，直到成功开播
+setInterval(function () {
+    if (!audioPlaying && !loadFailed) tryStartAudio();
+}, 1000);
 
 // ===== 点击页面开始播放《园游会》时：只飘起彩色音符（不再显示光圈） =====
 function celebrateMusicStart(x, y) {
     if (celebrated) return;
     celebrated = true;
 
-    // 彩色音符从触发位置向上飘起
+    // 彩色音符从触发位置向上飘起（蓝青配色，贴合云海）
     const notes = ['♪', '♫', '♬', '♪', '♫', '♩', '♪', '♫', '♬', '♪'];
-    const noteColors = ['#ff2d8a', '#ff8a3d', '#ffd43b', '#2fd39b', '#38bdf8', '#a855f7'];
+    const noteColors = ['#1d4ed8', '#0ea5e9', '#14b8a6', '#6366f1', '#38bdf8', '#2563eb'];
     for (let j = 0; j < 10; j++) {
         const n = document.createElement('span');
         n.className = 'music-note';
@@ -1290,7 +1350,7 @@ function hideLyric() {
     lyricLine.innerHTML = '';
 }
 
-// 切换当前句：逐字生成 span（未唱的是淡粉，唱到哪个哪个亮）
+// 切换当前句：逐字生成 span（未唱的是淡蓝，唱到哪个哪个亮）
 function renderLine(i) {
     curLine = i;
     lyricHidden = false;
@@ -1314,7 +1374,7 @@ function renderLine(i) {
     }, 110);
 }
 
-// 字跳起来时：扩一个彩虹冲击波圆环 + 迸几颗发光火花
+// 字跳起来时：扩一个冲击波圆环 + 迸几颗发光火花
 function spawnSparks(el) {
     const r = el.getBoundingClientRect();
     if (!r.width) return;
