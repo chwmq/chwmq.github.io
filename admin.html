@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ADMIN</title>
+<style>
+    :root {
+        --ink: #0f172a;
+        --sub: #64748b;
+        --line: #e2e8f0;
+        --soft: #f8fafc;
+        --ok: #15803d;
+        --bad: #b91c1c;
+        --warn: #64748b;
+        --mono: ui-monospace, "SFMono-Regular", Consolas, "Courier New", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+    body {
+        min-height: 100vh; min-height: 100svh;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+        background: #f1f5f9;
+        background-image: radial-gradient(rgba(15,23,42,.055) 1px, transparent 1px);
+        background-size: 22px 22px;
+        color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+        overflow-x: hidden;
+    }
+    button { font-family: inherit; }
+
+    /* ---------- pattern lock ---------- */
+    #lock {
+        min-height: 100vh; min-height: 100svh;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; padding: 20px 0 28px;
+    }
+    #lock .msg { min-height: 20px; margin-top: 16px; font-size: 13px; color: #c0392b; font-family: var(--mono); }
+    #board {
+        position: relative; width: 240px; height: 240px; margin: 0 auto;
+        display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); place-items: center;
+        touch-action: none; -webkit-user-select: none; user-select: none;
+    }
+    #board .dot {
+        width: 64px; height: 64px; border-radius: 50%;
+        border: 2px solid #111; background: #fff;
+        display: flex; align-items: center; justify-content: center;
+        transition: border-color .12s ease, background .12s ease, transform .12s ease;
+    }
+    #board .dot i { width: 16px; height: 16px; border-radius: 50%; background: #111; display: block; transition: background .12s ease, transform .12s ease; }
+    #board .dot.on { border-color: #111; background: #f1f5f9; }
+    #board .dot.on i { background: #111; transform: scale(1.3); }
+    #board svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #board.wrong .dot { border-color: #c0392b; }
+    #board.wrong .dot i { background: #c0392b; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+    #board.wrong { animation: shake .4s; }
+
+    /* ---------- dashboard ---------- */
+    #panel { display: none; width: 100%; max-width: 720px; margin: 0 auto; padding: 14px 14px calc(30px + env(safe-area-inset-bottom)); }
+    #panel.show { display: block; animation: panel-in .34s cubic-bezier(.22,.61,.36,1) both; }
+    @keyframes panel-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .back {
+        font-family: var(--mono); font-size: 12px; color: var(--ink); text-decoration: none;
+        padding: 7px 11px; border: 1px solid var(--ink); border-radius: 4px; background: #fff; white-space: nowrap;
+        transition: background .15s ease, color .15s ease;
+    }
+    .back:hover { background: var(--ink); color: #fff; }
+    .badge {
+        font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+        color: var(--ink); padding: 6px 9px; border-radius: 4px; background: #fff; border: 1px solid var(--line);
+        white-space: nowrap;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+        font-family: var(--mono); font-size: 12px; font-weight: 700; line-height: 1;
+        padding: 8px 12px; border-radius: 4px; border: 1px solid var(--ink);
+        background: #fff; color: var(--ink); cursor: pointer; white-space: nowrap;
+        transition: background .15s ease, color .15s ease, transform .1s ease;
+    }
+    .btn:hover { background: var(--ink); color: #fff; }
+    .btn:active { transform: scale(.96); }
+    .btn.solid { background: var(--ink); color: #fff; }
+    .btn.solid:hover { background: #1e293b; }
+    .btn.danger { border-color: #b91c1c; color: #b91c1c; }
+    .btn.danger:hover, .btn.danger.armed { background: #b91c1c; color: #fff; }
+    .btn:disabled { opacity: .45; cursor: default; transform: none; }
+
+    .card {
+        background: #fff; border: 1px solid var(--line); border-radius: 8px;
+        box-shadow: 0 1px 0 rgba(15,23,42,.03), 0 10px 24px rgba(15,23,42,.045);
+        margin-bottom: 14px;
+    }
+    .pv-card { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 18px 16px; flex-wrap: wrap; }
+    .pv-left { min-width: 0; }
+    .pv-label { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--ink); }
+    .pv-sub { margin-top: 7px; font-size: 12px; line-height: 1.5; color: var(--sub); }
+    .pv-num {
+        margin-left: auto; font-family: var(--mono); font-weight: 800;
+        font-size: clamp(34px, 11vw, 52px); line-height: 1; letter-spacing: -1px;
+        color: var(--ink); font-variant-numeric: tabular-nums;
+    }
+    .pv-num.waiting { color: #cbd5e1; }
+    .pv-num.fail { color: #b91c1c; font-size: clamp(22px, 6vw, 30px); letter-spacing: 0; }
+
+    .sec { padding: 14px 16px 6px; }
+    .sec-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding-bottom: 10px; border-bottom: 1px solid var(--ink);
+    }
+    .sec-title { font-family: var(--mono); font-size: 12px; font-weight: 800; letter-spacing: 2px; }
+    .sec-meta { font-family: var(--mono); font-size: 11px; color: var(--sub); white-space: nowrap; }
+    .sec-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0 8px; flex-wrap: wrap; }
+    .search {
+        flex: 1 1 150px; min-width: 0; height: 34px; padding: 0 10px;
+        font-family: var(--mono); font-size: 12px; color: var(--ink);
+        border: 1px solid var(--line); border-radius: 4px; background: var(--soft); outline: none;
+        transition: border-color .15s ease, background .15s ease;
+    }
+    .search::placeholder { color: #94a3b8; }
+    .search:focus { border-color: var(--ink); background: #fff; }
+
+    /* ---------- code list ---------- */
+    #codeList { list-style: none; }
+    .code-row {
+        display: flex; align-items: center; gap: 8px;
+        padding: 9px 0; border-bottom: 1px solid var(--line);
+        white-space: nowrap; min-height: 42px;
+    }
+    .code-row:last-child { border-bottom: none; }
+    .code-row.hide { display: none; }
+    .code-main {
+        flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 12px;
+        color: inherit; text-decoration: none;
+    }
+    .code-name {
+        flex: 0 0 clamp(76px, 22vw, 104px); overflow: hidden; text-overflow: ellipsis;
+        font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--ink);
+    }
+    .code-intro { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: #475569; }
+    .code-main:hover .code-name { text-decoration: underline; text-underline-offset: 3px; }
+    .code-main:hover .code-intro { color: var(--ink); }
+    .row-status {
+        flex: none; display: inline-flex; align-items: center; gap: 4px;
+        font-family: var(--mono); font-size: 11px; color: var(--warn); white-space: nowrap;
+    }
+    .row-status::before {
+        content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: block;
+    }
+    .row-status.ok { color: var(--ok); }
+    .row-status.missing { color: var(--bad); }
+    .row-status.unknown { color: var(--warn); }
+    .row-status.checking { color: #94a3b8; }
+    .row-status.checking::before { animation: blink .9s ease-in-out infinite; }
+    @keyframes blink { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+    .icon-btn {
+        flex: none; display: inline-flex; align-items: center; justify-content: center;
+        height: 28px; padding: 0 8px; border-radius: 4px;
+        border: 1px solid var(--line); background: #fff; color: #475569;
+        font-family: var(--mono); font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: none;
+        transition: border-color .15s ease, color .15s ease, background .15s ease;
+    }
+    .icon-btn:hover { border-color: var(--ink); color: var(--ink); background: var(--soft); }
+    .icon-btn.copied { border-color: var(--ok); color: var(--ok); }
+    .empty-row { padding: 16px 0; text-align: center; font-size: 13px; color: var(--sub); display: none; }
+    .empty-row.show { display: block; }
+
+    /* ---------- status / tools ---------- */
+    .health-list { list-style: none; }
+    .health-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px;
+    }
+    .health-row:last-child { border-bottom: none; }
+    .health-key { color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .health-val {
+        flex: none; display: inline-flex; align-items: center; gap: 5px;
+        font-family: var(--mono); font-size: 11px; color: var(--warn); white-space: nowrap;
+    }
+    .health-val::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .health-val.ok { color: var(--ok); }
+    .health-val.bad { color: var(--bad); }
+    .health-val.unknown { color: var(--warn); }
+    .health-val.checking { color: #94a3b8; }
+    .health-val.checking::before { animation: blink .9s ease-in-out infinite; }
+
+    .tools { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tools .btn { flex: 1 1 auto; text-align: center; }
+    .foot-note { padding: 2px 4px 0; text-align: center; font-family: var(--mono); font-size: 10px; letter-spacing: 1px; color: #94a3b8; }
+
+    #toast {
+        position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom));
+        transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+        padding: 9px 16px; border-radius: 999px; background: var(--ink); color: #fff;
+        font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .5px;
+        box-shadow: 0 8px 24px rgba(15,23,42,.25); transition: opacity .2s ease, transform .2s ease;
+        z-index: 99; max-width: calc(100vw - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 360px) {
+        .open-btn { display: none; }
+        .code-name { flex-basis: 62px; font-size: 12px; }
+        .code-intro { font-size: 12px; }
+        .row-status { font-size: 10px; }
+        .icon-btn { padding: 0 6px; }
+    }
+    @media (max-width: 400px) {
+        .sec { padding: 12px 12px 4px; }
+        .pv-card { padding: 15px 14px 13px; }
+        .tools { padding: 10px 12px; }
+        .code-row { gap: 6px; }
+        .code-main { gap: 8px; }
+        .code-intro { font-size: 12px; }
+        .badge { display: none; }
+    }
+</style>
+</head>
+<body>
+
+<div id="lock">
+    <div id="board" aria-label="九宫格图案密码">
+        <svg viewBox="0 0 240 240" aria-hidden="true"><polyline id="line" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points=""/></svg>
+        <span class="dot" data-n="1"><i></i></span><span class="dot" data-n="2"><i></i></span><span class="dot" data-n="3"><i></i></span>
+        <span class="dot" data-n="4"><i></i></span><span class="dot" data-n="5"><i></i></span><span class="dot" data-n="6"><i></i></span>
+        <span class="dot" data-n="7"><i></i></span><span class="dot" data-n="8"><i></i></span><span class="dot" data-n="9"><i></i></span>
+    </div>
+    <div class="msg" id="msg"></div>
+</div>
+
+<div id="panel">
+    <header class="topbar">
+        <div class="topbar-left">
+            <a class="back" href="index.html">← 返回主页</a>
+            <span class="badge">ADMIN</span>
+        </div>
+        <div class="top-actions">
+            <button class="btn" id="refreshBtn" type="button">刷新</button>
+            <button class="btn solid" id="lockBtn" type="button">锁定</button>
+        </div>
+    </header>
+
+    <section class="card pv-card" aria-label="访问量">
+        <div class="pv-left">
+            <div class="pv-label">访问量</div>
+            <div class="pv-sub" id="pvNote">正在读取…</div>
+        </div>
+        <div class="pv-num waiting" id="pvNum">--</div>
+    </section>
+
+    <section class="card sec" aria-label="全部暗号">
+        <div class="sec-head">
+            <span class="sec-title">全部暗号</span>
+            <span class="sec-meta" id="codeMeta">10 个</span>
+        </div>
+        <div class="sec-tools">
+            <input class="search" id="filterInput" type="search" placeholder="搜索暗号 / 简介" autocomplete="off" spellcheck="false" aria-label="搜索暗号">
+            <button class="btn" id="copyAllBtn" type="button">复制清单</button>
+        </div>
+        <ul id="codeList"></ul>
+        <div class="empty-row" id="emptyRow">没有匹配的暗号</div>
+    </section>
+
+    <section class="card sec" aria-label="站点状态">
+        <div class="sec-head">
+            <span class="sec-title">站点状态</span>
+            <span class="sec-meta" id="healthMeta">检测中…</span>
+        </div>
+        <ul class="health-list">
+            <li class="health-row"><span class="health-key">主题时段</span><span class="health-val ok" id="themeVal">--</span></li>
+            <li class="health-row"><span class="health-key">音频 1.mp3（直链）</span><span class="health-val checking" id="audioVal">检测中</span></li>
+            <li class="health-row"><span class="health-key">视频 1.mp4（直链）</span><span class="health-val checking" id="videoVal">检测中</span></li>
+            <li class="health-row"><span class="health-key">暗号页面可达</span><span class="health-val checking" id="pagesVal">检测中</span></li>
+        </ul>
+    </section>
+
+    <section class="card tools" aria-label="管理工具">
+        <button class="btn" id="clearBtn" type="button">清除本地数据</button>
+        <button class="btn" id="copyAllBtn2" type="button">复制全部暗号</button>
+    </section>
+    <div class="foot-note">ADMIN CONSOLE · CHWMQ</div>
+</div>
+
+<!-- 不蒜子计数挂载点（隐藏，仅借用其 site_pv 数值） -->
+<div id="busuanzi_container_site_pv" style="display:none;position:absolute;left:-9999px;top:-9999px;visibility:hidden" aria-hidden="true"><span id="busuanzi_value_site_pv">--</span></div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+    "use strict";
+
+    /* ================= 数据 ================= */
+    var PASSWORD = "123654789";
+    var SESSION_KEY = "adminUnlocked";
+    var CODES = [
+        { code: "coffee", intro: "咖啡杯赞赏页" },
+        { code: "log", intro: "网站更新日志" },
+        { code: "support", intro: "感谢支持页" },
+        { code: "vs", intro: "联合国大会决议通知" },
+        { code: "周杰伦", intro: "周杰伦歌曲在线试听" },
+        { code: "chat", intro: "匿名留言板" },
+        { code: "ls", intro: "表白页" },
+        { code: "lzc", intro: "视频页" },
+        { code: "love", intro: "欢迎页" },
+        { code: "45", intro: "哦哦" }
+    ];
+    var ASSET_AUDIO = "https://gcore.jsdelivr.net/gh/chwmq/chwmq.github.io@main/1.mp3";
+    var ASSET_VIDEO = "https://gcore.jsdelivr.net/gh/chwmq/chwmq.github.io@main/1.mp4";
+    var BUSUANZI_SRC = "https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js";
+
+    /* ================= 九宫格锁 ================= */
+    var board = document.getElementById("board");
+    var line = document.getElementById("line");
+    var msg = document.getElementById("msg");
+    var lockEl = document.getElementById("lock");
+    var panel = document.getElementById("panel");
+    var dots = Array.prototype.slice.call(board.querySelectorAll(".dot"));
+    var seq = [], dragging = false, gestureMoved = false, boardPid = null;
+    var unlocked = false;
+
+    function center(dot) {
+        var b = board.getBoundingClientRect(), r = dot.getBoundingClientRect();
+        return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 };
+    }
+    function nearest(x, y) {
+        var b = board.getBoundingClientRect(), best = null, bestD = 1e9;
+        dots.forEach(function (d) {
+            var c = center(d), dx = c.x - (x - b.left), dy = c.y - (y - b.top), dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 46 && dist < bestD) { best = d; bestD = dist; }
+        });
+        return best;
+    }
+    function draw(extraX, extraY) {
+        var b = board.getBoundingClientRect();
+        var pts = seq.map(function (d) {
+            var c = center(d);
+            return (c.x / b.width * 240).toFixed(1) + "," + (c.y / b.height * 240).toFixed(1);
+        });
+        if (extraX != null && seq.length) {
+            pts.push(((extraX - b.left) / b.width * 240).toFixed(1) + "," + ((extraY - b.top) / b.height * 240).toFixed(1));
+        }
+        line.setAttribute("points", pts.join(" "));
+    }
+    function clearBoard() {
+        seq = []; dragging = false; gestureMoved = false; boardPid = null;
+        dots.forEach(function (d) { d.classList.remove("on"); });
+        board.classList.remove("wrong");
+        line.setAttribute("points", "");
+    }
+    function addDot(dot) {
+        if (!dot || seq.indexOf(dot) !== -1) return;
+        seq.push(dot); dot.classList.add("on"); draw();
+    }
+    function checkPattern() {
+        var got = seq.map(function (d) { return d.getAttribute("data-n"); }).join("");
+        if (got === PASSWORD) {
+            unlocked = true;
+            try { sessionStorage.setItem(SESSION_KEY, "1"); } catch (e) {}
+            clearBoard();
+            openPanel();
+        } else {
+            board.classList.add("wrong");
+            msg.textContent = "图案不正确，请重试";
+            setTimeout(function () { clearBoard(); msg.textContent = ""; }, 650);
+        }
+    }
+    board.addEventListener("pointerdown", function (e) {
+        if (board.classList.contains("wrong") || unlocked) return;
+        var d = nearest(e.clientX, e.clientY);
+        if (!d) return;
+        e.preventDefault();
+        dragging = true; gestureMoved = false;
+        addDot(d);
+        if (seq.length === 9) { dragging = false; checkPattern(); return; }
+        try { board.setPointerCapture(e.pointerId); } catch (x) {}
+        boardPid = e.pointerId;
+    });
+    board.addEventListener("pointermove", function (e) {
+        if (!dragging || e.pointerId !== boardPid) return;
+        var d = nearest(e.clientX, e.clientY);
+        if (d && seq.indexOf(d) === -1) { addDot(d); gestureMoved = true; }
+        if (gestureMoved) draw(e.clientX, e.clientY);
+        if (seq.length === 9) { dragging = false; checkPattern(); }
+    });
+    function finish(e) {
+        if (!dragging || (e && e.pointerId !== boardPid)) return;
+        dragging = false;
+        if (gestureMoved) checkPattern();
+    }
+    board.addEventListener("pointerup", finish);
+    board.addEventListener("pointercancel", finish);
+
+    /* ================= 解锁后的后台 ================= */
+    function openPanel() {
+        lockEl.style.display = "none";
+        panel.classList.add("show");
+        initPanel();
+    }
+
+    var panelReady = false;
+    var pvTimer = null, pvStarted = false, pvLoaded = false;
+    var clockTimer = null, checkToken = 0;
+
+    function pad2(n) { return (n < 10 ? "0" : "") + n; }
+    function timeNow() { var d = new Date(); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()); }
+    function stampNow() { var d = new Date(); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+
+    /* ---- 暗号列表 ---- */
+    function pageHref(code) { return encodeURIComponent(code) + ".html"; }
+
+    function renderList() {
+        var ul = document.getElementById("codeList");
+        var html = "";
+        CODES.forEach(function (item) {
+            var href = pageHref(item.code);
+            html += '<li class="code-row" data-code="' + escapeAttr(item.code) + '" data-intro="' + escapeAttr(item.intro) + '">' +
+                '<a class="code-main" href="' + href + '">' +
+                    '<span class="code-name">' + escapeHtml(item.code) + '</span>' +
+                    '<span class="code-intro">' + escapeHtml(item.intro) + '</span>' +
+                '</a>' +
+                '<span class="row-status checking">检测中</span>' +
+                '<button class="icon-btn copy-btn" type="button" data-copy="' + escapeAttr(item.code) + '" aria-label="复制暗号 ' + escapeAttr(item.code) + '">复制</button>' +
+                '<a class="icon-btn open-btn" href="' + href + '" aria-label="打开 ' + escapeAttr(item.code) + '">↗</a>' +
+            '</li>';
+        });
+        ul.innerHTML = html;
+        document.getElementById("codeMeta").textContent = CODES.length + " 个";
+    }
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+
+    /* ---- 访问量（不蒜子 site_pv） ---- */
+    function loadBusuanzi() {
+        if (pvStarted) return;
+        pvStarted = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = BUSUANZI_SRC + "?t=" + Date.now();
+        s.onerror = function () { showPvFail(); };
+        document.head.appendChild(s);
+    }
+    function readPv() {
+        var el = document.getElementById("busuanzi_value_site_pv");
+        if (!el) return null;
+        var t = (el.textContent || "").trim();
+        return /^\d+$/.test(t) ? parseInt(t, 10) : null;
+    }
+    function showPvOk(n) {
+        pvLoaded = true;
+        if (pvTimer) { clearInterval(pvTimer); pvTimer = null; }
+        var num = document.getElementById("pvNum");
+        num.classList.remove("waiting", "fail");
+        num.textContent = n.toLocaleString("en-US");
+        document.getElementById("pvNote").textContent = "站点总访问量 · 不蒜子 site_pv · 更新于 " + timeNow();
+    }
+    function showPvFail() {
+        if (pvLoaded) return;
+        if (pvTimer) { clearInterval(pvTimer); pvTimer = null; }
+        var num = document.getElementById("pvNum");
+        num.classList.remove("waiting");
+        num.classList.add("fail");
+        num.textContent = "读取失败";
+        document.getElementById("pvNote").textContent = "访问量服务暂未响应，点「刷新」重试";
+    }
+    function startPvPolling() {
+        if (pvTimer) clearInterval(pvTimer);
+        var tries = 0;
+        pvTimer = setInterval(function () {
+            tries++;
+            var n = readPv();
+            if (n !== null) { showPvOk(n); return; }
+            if (tries >= 26) showPvFail(); /* ~9s */
+        }, 350);
+    }
+    function initPv() {
+        if (pvLoaded) return;
+        var n = readPv();
+        if (n !== null) { showPvOk(n); return; }
+        document.getElementById("pvNote").textContent = "正在读取…";
+        var num = document.getElementById("pvNum");
+        num.classList.add("waiting"); num.classList.remove("fail");
+        num.textContent = "--";
+        startPvPolling();
+    }
+    function refreshPv() {
+        if (pvLoaded) {
+            var n = readPv();
+            if (n !== null) {
+                document.getElementById("pvNum").textContent = n.toLocaleString("en-US");
+                document.getElementById("pvNote").textContent = "站点总访问量 · 不蒜子 site_pv · 更新于 " + timeNow();
+                return;
+            }
+            pvLoaded = false;
+        }
+        /* 之前没加载成功：重新请求一次 */
+        pvStarted = false;
+        loadBusuanzi();
+        initPv();
+    }
+
+    /* ---- 站点状态 ---- */
+    function themeInfo() {
+        var h = new Date().getHours();
+        if (h >= 23 || h < 5) return "深夜星空";
+        if (h < 8) return "清晨";
+        if (h < 17) return "白天云海";
+        return "傍晚晚霞";
+    }
+    function updateThemeClock() {
+        var el = document.getElementById("themeVal");
+        if (el) el.textContent = themeInfo() + " · " + timeNow();
+    }
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    async function headRequest(url, timeout) {
+        var ctl = new AbortController();
+        var t = setTimeout(function () { ctl.abort(); }, timeout || 9000);
+        try {
+            var r = await fetch(url, { method: "HEAD", cache: "no-store", signal: ctl.signal });
+            clearTimeout(t);
+            return r;
+        } catch (e) {
+            clearTimeout(t);
+            return null;
+        }
+    }
+    function setVal(id, text, cls) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        el.className = "health-val " + (cls || "");
+    }
+    function setRowStatus(row, state) {
+        var el = row.querySelector(".row-status");
+        if (!el) return;
+        var map = { ok: "在线", missing: "缺失", unknown: "未知", checking: "检测中" };
+        el.className = "row-status " + state;
+        el.textContent = map[state] || state;
+    }
+    async function checkResource(url, id) {
+        var r = await headRequest(url + "?_=" + Date.now(), 12000);
+        if (r && r.ok) setVal(id, "在线", "ok");
+        else if (!r) { await sleep(800); var r2 = await headRequest(url + "?_=" + Date.now(), 12000); if (r2 && r2.ok) setVal(id, "在线", "ok"); else setVal(id, "不可达", "bad"); }
+        else setVal(id, "异常 " + r.status, "bad");
+    }
+    async function checkAllPages(token) {
+        var rows = Array.prototype.slice.call(document.querySelectorAll(".code-row"));
+        rows.forEach(function (row) { setRowStatus(row, "checking"); });
+        setVal("pagesVal", "检测中", "checking");
+        var ok = 0, missing = 0, unknown = 0, done = 0;
+        for (var i = 0; i < rows.length; i++) {
+            if (token !== checkToken) return;
+            var row = rows[i];
+            var code = row.getAttribute("data-code");
+            var url = pageHref(code) + "?_=" + Date.now();
+            var r = await headRequest(url, 9000);
+            if (token !== checkToken) return;
+            if (!r || r.status === 502 || r.status === 503) {
+                await sleep(900);
+                if (token !== checkToken) return;
+                r = await headRequest(pageHref(code) + "?_=" + Date.now(), 9000);
+                if (token !== checkToken) return;
+            }
+            var state;
+            if (r && r.ok) { state = "ok"; ok++; }
+            else if (r && (r.status === 404 || r.status === 410)) { state = "missing"; missing++; }
+            else { state = "unknown"; unknown++; }
+            setRowStatus(row, state);
+            done++;
+            await sleep(120);
+        }
+        if (token !== checkToken) return;
+        var parts = [];
+        if (ok) parts.push(ok + " 在线");
+        if (missing) parts.push(missing + " 缺失");
+        if (unknown) parts.push(unknown + " 未知");
+        var cls = missing ? "bad" : unknown ? "unknown" : "ok";
+        setVal("pagesVal", parts.join(" · ") || "无", cls);
+        document.getElementById("healthMeta").textContent = "更新于 " + timeNow();
+    }
+    function runChecks() {
+        var token = ++checkToken;
+        updateThemeClock();
+        setVal("audioVal", "检测中", "checking");
+        setVal("videoVal", "检测中", "checking");
+        document.getElementById("healthMeta").textContent = "检测中…";
+        checkResource(ASSET_AUDIO, "audioVal");
+        checkResource(ASSET_VIDEO, "videoVal");
+        checkAllPages(token);
+    }
+
+    /* ---- 搜索过滤 ---- */
+    function applyFilter() {
+        var q = (document.getElementById("filterInput").value || "").trim().toLowerCase();
+        var rows = Array.prototype.slice.call(document.querySelectorAll(".code-row"));
+        var visible = 0;
+        rows.forEach(function (row) {
+            var hay = (row.getAttribute("data-code") + " " + row.getAttribute("data-intro")).toLowerCase();
+            var show = !q || hay.indexOf(q) !== -1;
+            row.classList.toggle("hide", !show);
+            if (show) visible++;
+        });
+        document.getElementById("emptyRow").classList.toggle("show", visible === 0);
+        document.getElementById("codeMeta").textContent = q ? ("显示 " + visible + " / " + CODES.length) : (CODES.length + " 个");
+    }
+
+    /* ---- 复制 ---- */
+    var toastTimer = null;
+    function toast(text) {
+        var el = document.getElementById("toast");
+        el.textContent = text;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 1600);
+    }
+    function fallbackCopy(text) {
+        try {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.top = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            return ok;
+        } catch (e) { return false; }
+    }
+    function copyText(text) {
+        return new Promise(function (resolve) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { resolve(fallbackCopy(text)); });
+            } else {
+                resolve(fallbackCopy(text));
+            }
+        });
+    }
+    function copyAllCodes() {
+        var text = CODES.map(function (c) { return c.code + "  " + c.intro; }).join("\n");
+        copyText(text).then(function (ok) { toast(ok ? "已复制全部 " + CODES.length + " 个暗号" : "复制失败，请长按选择"); });
+    }
+
+    /* ---- 面板交互 ---- */
+    function initPanel() {
+        if (panelReady) return;
+        panelReady = true;
+
+        renderList();
+        applyFilter();
+        loadBusuanzi();
+        initPv();
+
+        updateThemeClock();
+        if (clockTimer) clearInterval(clockTimer);
+        clockTimer = setInterval(updateThemeClock, 1000);
+        runChecks();
+
+        document.getElementById("filterInput").addEventListener("input", applyFilter);
+
+        document.getElementById("refreshBtn").addEventListener("click", function () {
+            refreshPv();
+            runChecks();
+            toast("已刷新");
+        });
+        document.getElementById("lockBtn").addEventListener("click", function () {
+            try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+            window.location.reload();
+        });
+        document.getElementById("copyAllBtn").addEventListener("click", copyAllCodes);
+        document.getElementById("copyAllBtn2").addEventListener("click", copyAllCodes);
+        document.getElementById("codeList").addEventListener("click", function (ev) {
+            var btn = ev.target.closest ? ev.target.closest(".copy-btn") : null;
+            if (!btn) return;
+            var text = btn.getAttribute("data-copy");
+            copyText(text).then(function (ok) {
+                if (!ok) { toast("复制失败，请长按选择"); return; }
+                var old = btn.textContent;
+                btn.textContent = "已复制"; btn.classList.add("copied");
+                toast("已复制暗号：" + text);
+                setTimeout(function () { btn.textContent = old; btn.classList.remove("copied"); }, 1300);
+            });
+        });
+
+        /* 清除本地数据：点两次确认 */
+        var clearBtn = document.getElementById("clearBtn");
+        var armTimer = null;
+        clearBtn.addEventListener("click", function () {
+            if (!clearBtn.classList.contains("armed")) {
+                clearBtn.classList.add("armed");
+                clearBtn.textContent = "再点一次确认清除";
+                if (armTimer) clearTimeout(armTimer);
+                armTimer = setTimeout(function () {
+                    clearBtn.classList.remove("armed");
+                    clearBtn.textContent = "清除本地数据";
+                }, 3200);
+                return;
+            }
+            if (armTimer) clearTimeout(armTimer);
+            try { localStorage.clear(); } catch (e) {}
+            try { sessionStorage.clear(); } catch (e) {}
+            toast("已清除本地数据，正在锁定…");
+            setTimeout(function () { window.location.reload(); }, 650);
+        });
+    }
+
+    /* ================= 启动 ================= */
+    try {
+        if (sessionStorage.getItem(SESSION_KEY) === "1") {
+            unlocked = true;
+            openPanel();
+        }
+    } catch (e) {}
+})();
+</script>
+</body>
+</html>
