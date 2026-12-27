@@ -252,6 +252,14 @@
         <div class="pv-num waiting" id="pvNum">--</div>
     </section>
 
+    <section class="card sec" aria-label="点击统计">
+        <div class="sec-head">
+            <span class="sec-title">点击统计</span>
+            <span class="sec-meta" id="clickMeta">读取中…</span>
+        </div>
+        <ul class="health-list" id="clickList"></ul>
+    </section>
+
     <section class="card sec" aria-label="全部暗号">
         <div class="sec-head">
             <span class="sec-title">全部暗号</span>
@@ -508,10 +516,8 @@
     /* ---- 站点状态 ---- */
     function themeInfo() {
         var h = new Date().getHours();
-        if (h >= 23 || h < 5) return "深夜星空";
-        if (h < 8) return "清晨";
-        if (h < 17) return "白天云海";
-        return "傍晚晚霞";
+        if (h >= 17 || h < 6) return "深色云海";
+        return "白天云海";
     }
     function updateThemeClock() {
         var el = document.getElementById("themeVal");
@@ -595,6 +601,93 @@
         checkAllPages(token);
     }
 
+    /* ---- 点击统计（Abacus 全站计数 + 本机 localStorage 计数） ---- */
+    var CLICK_NS = "chwmq-site";
+    var CLICK_API = "https://abacus.jasoncameron.dev";
+    var CLICK_ITEMS = [
+        { key: "search-submit", label: "搜索提交（按钮 / 回车）" },
+        { key: "search-404", label: "搜索 404 未找到" },
+        { key: "open-coffee", label: "暗号打开 coffee" },
+        { key: "open-support", label: "暗号打开 support" },
+        { key: "open-lzc", label: "暗号打开 lzc" },
+        { key: "link-coffee", label: "首页 COFFEE 链接" },
+        { key: "btn-play", label: "播放按钮" },
+        { key: "btn-lyric-pause", label: "歌词区点击暂停 / 继续" },
+        { key: "bar-seek", label: "进度条点击 / 拖动跳转" },
+        { key: "letter-drop", label: "点击 CHWMQ 字母" },
+        { key: "letter-wow", label: "顺序点亮 CHWMQ 彩蛋" },
+        { key: "poop-click", label: "点击 💩 角色" },
+        { key: "cloud-balloon", label: "点云朵出气球" },
+        { key: "balloon-pop", label: "戳爆气球" },
+        { key: "article-click", label: "点击文章卡片" },
+        { key: "page-flip", label: "分页翻页" }
+    ];
+    function readLocalClicks() {
+        try { return JSON.parse(localStorage.getItem("chwmq_click_stats") || "{}") || {}; } catch (e) { return {}; }
+    }
+    function renderClickRows() {
+        var ul = document.getElementById("clickList");
+        var local = readLocalClicks();
+        var html = "";
+        CLICK_ITEMS.forEach(function (it) {
+            var lv = Number(local[it.key] || 0);
+            html += '<li class="health-row" data-key="' + it.key + '">' +
+                '<span class="health-key">' + escapeHtml(it.label) + '</span>' +
+                '<span class="health-val checking" data-role="val">… · 本机 ' + lv + '</span>' +
+            '</li>';
+        });
+        ul.innerHTML = html;
+    }
+    async function fetchOneClick(key) {
+        var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timer = ctl ? setTimeout(function () { ctl.abort(); }, 9000) : null;
+        try {
+            var r = await fetch(CLICK_API + "/get/" + CLICK_NS + "/" + encodeURIComponent(key), { cache: "no-store", signal: ctl ? ctl.signal : undefined });
+            if (timer) clearTimeout(timer);
+            if (r.status === 404) return { ok: true, value: 0 };
+            if (!r.ok) return { ok: false, value: null };
+            var j = await r.json();
+            var v = typeof j.value === "number" ? j.value : (typeof j.count === "number" ? j.count : null);
+            return v === null ? { ok: false, value: null } : { ok: true, value: v };
+        } catch (e) {
+            if (timer) clearTimeout(timer);
+            return { ok: false, value: null };
+        }
+    }
+    var clickLoading = false;
+    async function loadClickStats() {
+        if (clickLoading) return;
+        clickLoading = true;
+        renderClickRows();
+        var local = readLocalClicks();
+        var localSum = 0;
+        CLICK_ITEMS.forEach(function (it) { localSum += Number(local[it.key] || 0); });
+        var results = await Promise.all(CLICK_ITEMS.map(function (it) { return fetchOneClick(it.key); }));
+        var okCount = 0, total = 0;
+        CLICK_ITEMS.forEach(function (it, idx) {
+            var li = document.querySelector('#clickList li[data-key="' + it.key + '"]');
+            if (!li) return;
+            var el = li.querySelector('[data-role="val"]');
+            var lv = Number(local[it.key] || 0);
+            var res = results[idx];
+            if (res && res.ok) {
+                okCount++; total += res.value;
+                el.className = "health-val ok";
+                el.textContent = "全站 " + res.value + " · 本机 " + lv;
+                el.title = "全站累计 " + res.value + " 次，本机 " + lv + " 次";
+            } else {
+                el.className = "health-val bad";
+                el.textContent = "全站 -- · 本机 " + lv;
+                el.title = "全站计数读取失败，仅显示本机次数";
+            }
+        });
+        var meta = document.getElementById("clickMeta");
+        if (okCount === 0) meta.textContent = "全站读取失败 · 本机合计 " + localSum;
+        else if (okCount < CLICK_ITEMS.length) meta.textContent = "全站合计 " + total + " · 部分失败 · " + timeNow();
+        else meta.textContent = "全站合计 " + total + " · 更新于 " + timeNow();
+        clickLoading = false;
+    }
+
     /* ---- 搜索过滤 ---- */
     function applyFilter() {
         var q = (document.getElementById("filterInput").value || "").trim().toLowerCase();
@@ -660,12 +753,14 @@
         if (clockTimer) clearInterval(clockTimer);
         clockTimer = setInterval(updateThemeClock, 1000);
         runChecks();
+        loadClickStats();
 
         document.getElementById("filterInput").addEventListener("input", applyFilter);
 
         document.getElementById("refreshBtn").addEventListener("click", function () {
             refreshPv();
             runChecks();
+            loadClickStats();
             toast("已刷新");
         });
         document.getElementById("lockBtn").addEventListener("click", function () {
