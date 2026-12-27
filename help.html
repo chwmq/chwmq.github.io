@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HELP</title>
+    <style>
+        body { font-family: Consolas, "Courier New", "Microsoft YaHei", monospace; background: #fff; color: #111; max-width: 920px; margin: 0 auto; padding: 24px 16px; font-size: 14px; line-height: 1.6; }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        .nav { font-size: 13px; color: #555; margin-bottom: 12px; }
+        a { color: #0645ad; }
+        #lock { text-align: center; padding: 20px 0 28px; }
+        #lock .tip { color: #555; margin-bottom: 16px; font-size: 13px; }
+        #lock .msg { min-height: 20px; margin-top: 14px; font-size: 13px; color: #c0392b; }
+        #board { position: relative; width: 240px; height: 240px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); place-items: center; touch-action: none; -webkit-user-select: none; user-select: none; }
+        #board .dot { width: 64px; height: 64px; border-radius: 50%; border: 2px solid #bbb; background: #fff; display: flex; align-items: center; justify-content: center; }
+        #board .dot i { width: 16px; height: 16px; border-radius: 50%; background: #ccc; display: block; }
+        #board .dot.on { border-color: #0645ad; }
+        #board .dot.on i { background: #0645ad; transform: scale(1.25); }
+        #board svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        #board.wrong .dot { border-color: #c0392b; }
+        #board.wrong .dot i { background: #c0392b; }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+        #board.wrong { animation: shake .4s; }
+        #content { display: none; }
+        #content.show { display: block; }
+        h2 { font-size: 16px; margin: 18px 0 8px; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li { padding: 8px 0; border-bottom: 1px solid #eee; word-break: break-word; }
+        li b { display: inline-block; min-width: 72px; }
+        .note { display: block; font-size: 13px; color: #555; margin-top: 2px; }
+    </style>
+</head>
+<body>
+    <div class="nav"><a href="index.html">← 返回主页</a></div>
+    <h1>HELP</h1>
+
+    <div id="lock">
+        <div class="tip">绘制九宫格图案以查看暗号</div>
+        <div id="board" aria-label="九宫格图案密码">
+            <svg viewBox="0 0 240 240" aria-hidden="true"><polyline id="line" fill="none" stroke="#0645ad" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points=""/></svg>
+            <span class="dot" data-n="1"><i></i></span><span class="dot" data-n="2"><i></i></span><span class="dot" data-n="3"><i></i></span>
+            <span class="dot" data-n="4"><i></i></span><span class="dot" data-n="5"><i></i></span><span class="dot" data-n="6"><i></i></span>
+            <span class="dot" data-n="7"><i></i></span><span class="dot" data-n="8"><i></i></span><span class="dot" data-n="9"><i></i></span>
+        </div>
+        <div class="msg" id="msg"></div>
+    </div>
+
+    <div id="content">
+        <div style="color:#555;font-size:13px;">以下暗号可直接在首页输入框输入（无需写 .html）：</div>
+        <ul>
+            <li><b>coffee</b><span class="note">咖啡赞赏页</span></li>
+            <li><b>log</b><span class="note">更新日志（全部历史记录）</span></li>
+            <li><b>support</b><span class="note">感谢支持</span></li>
+            <li><b>vs</b><span class="note">文章：联合国大会决议 A/RES/78/800</span></li>
+            <li><b>周杰伦</b><span class="note">跳转到周杰伦歌曲页</span></li>
+            <li><b>chat</b><span class="note">匿名留言</span></li>
+            <li><b>ls</b><span class="note">图片页：林森我爱你</span></li>
+            <li><b>lzc</b><span class="note">本地视频播放页（视频 01）</span></li>
+            <li><b>love</b><span class="note">网页：GLW（Gay &amp; Lesbian Wedding Venues and Suppliers）</span></li>
+            <li><b>45</b><span class="note">测试页：哦哦</span></li>
+        </ul>
+    </div>
+
+    <script>
+    (function () {
+        var PASSWORD = "123654789";
+        var board = document.getElementById("board");
+        var line = document.getElementById("line");
+        var msg = document.getElementById("msg");
+        var lock = document.getElementById("lock");
+        var content = document.getElementById("content");
+        var dots = Array.prototype.slice.call(board.querySelectorAll(".dot"));
+        var seq = [], dragging = false, gestureMoved = false, current = null;
+
+        function center(dot) {
+            var b = board.getBoundingClientRect(), r = dot.getBoundingClientRect();
+            return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 };
+        }
+        function nearest(x, y) {
+            var b = board.getBoundingClientRect(), best = null, bestD = 1e9;
+            dots.forEach(function (d) {
+                var c = center(d), dx = c.x - (x - b.left), dy = c.y - (y - b.top), dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 46 && dist < bestD) { best = d; bestD = dist; }
+            });
+            return best;
+        }
+        function draw(extraX, extraY) {
+            var b = board.getBoundingClientRect();
+            var pts = seq.map(function (d) { var c = center(d); return (c.x / b.width * 240).toFixed(1) + "," + (c.y / b.height * 240).toFixed(1); });
+            if (extraX != null && seq.length) pts.push(((extraX - b.left) / b.width * 240).toFixed(1) + "," + ((extraY - b.top) / b.height * 240).toFixed(1));
+            line.setAttribute("points", pts.join(" "));
+        }
+        function clear() {
+            seq = []; current = null; dragging = false; gestureMoved = false;
+            dots.forEach(function (d) { d.classList.remove("on"); });
+            board.classList.remove("wrong");
+            line.setAttribute("points", "");
+        }
+        function add(dot) {
+            if (!dot || seq.indexOf(dot) !== -1) return;
+            seq.push(dot); dot.classList.add("on"); draw();
+        }
+        function unlock() {
+            lock.style.display = "none";
+            content.classList.add("show");
+            try { sessionStorage.setItem("helpUnlocked", "1"); } catch (e) {}
+        }
+        function check() {
+            if (seq.map(function (d) { return d.getAttribute("data-n"); }).join("") === PASSWORD) {
+                unlock();
+            } else {
+                board.classList.add("wrong");
+                msg.textContent = "图案不正确，请重试";
+                setTimeout(function () { clear(); msg.textContent = ""; }, 650);
+            }
+        }
+        board.addEventListener("pointerdown", function (e) {
+            if (board.classList.contains("wrong")) return;
+            var d = nearest(e.clientX, e.clientY);
+            if (!d) return;
+            e.preventDefault();
+            dragging = true; gestureMoved = false;
+            add(d);
+            if (seq.length === 9) { dragging = false; check(); return; }
+            try { board.setPointerCapture(e.pointerId); } catch (x) {}
+            board._pid = e.pointerId;
+        });
+        board.addEventListener("pointermove", function (e) {
+            if (!dragging || e.pointerId !== board._pid) return;
+            var d = nearest(e.clientX, e.clientY);
+            if (d && seq.indexOf(d) === -1) { add(d); gestureMoved = true; }
+            if (gestureMoved) draw(e.clientX, e.clientY);
+            if (seq.length === 9) { dragging = false; check(); }
+        });
+        function finish(e) {
+            if (!dragging || (e && e.pointerId !== board._pid)) return;
+            dragging = false;
+            if (gestureMoved) { check(); }
+        }
+        board.addEventListener("pointerup", finish);
+        board.addEventListener("pointercancel", finish);
+        try { if (sessionStorage.getItem("helpUnlocked") === "1") unlock(); } catch (e) {}
+    })();
+    </script>
+</body>
+</html>
