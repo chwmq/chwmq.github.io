@@ -978,27 +978,50 @@ if (miniPoop && searchWrap) {
 const AUDIO_URL = './%E5%91%A8%E6%9D%B0%E4%BC%A6%E5%9B%AD%E6%B8%B8%E4%BC%9A.mp3';   // 周杰伦园游会.mp3
 const bgm = new Audio();
 bgm.preload = 'auto';
-bgm.loop = true;
 bgm.setAttribute('playsinline', '');
 bgm.src = AUDIO_URL;
 let audioReady = false;
 let audioPlaying = false;
 let loadFailed = false;
 
+// 跳过前奏：第一句歌词开始时间占整首时长的比例（32.54 / 255.5）
+const INTRO_SKIP_SEC = 32.54;
+const LRC_REF = 255.5;
+let introSkipped = false;
+
+function seekToFirstLyric() {
+    const d = bgm.duration;
+    if (!isFinite(d) || d <= 0) return;
+    introSkipped = true;
+    try { bgm.currentTime = d * INTRO_SKIP_SEC / LRC_REF; } catch (err) { /* 忽略 */ }
+}
+
+function skipIntroIfNeeded() {
+    if (introSkipped) return;
+    if (!isFinite(bgm.duration) || bgm.duration <= 0) return;
+    seekToFirstLyric();
+}
+
 function tryStartAudio() {
     if (loadFailed) return;
     if (!bgm.paused) return;
+    skipIntroIfNeeded();
     try {
         const p = bgm.play();
         if (p && p.then) p.catch(function () { /* 被浏览器自动播放策略拦住，等用户真实点击/触摸/按键后再播 */ });
     } catch (err) { /* 忽略 */ }
 }
 
-bgm.addEventListener('loadedmetadata', function () { audioReady = true; tryStartAudio(); });
-bgm.addEventListener('canplay', function () { audioReady = true; tryStartAudio(); });
+bgm.addEventListener('loadedmetadata', function () { audioReady = true; skipIntroIfNeeded(); tryStartAudio(); });
+bgm.addEventListener('canplay', function () { audioReady = true; skipIntroIfNeeded(); tryStartAudio(); });
 bgm.addEventListener('playing', function () { audioPlaying = true; });
 bgm.addEventListener('pause', function () { audioPlaying = false; });
 bgm.addEventListener('error', function () { loadFailed = true; audioPlaying = false; });
+// 单曲循环：每次播完也跳过前奏，从第一句歌词重新开始
+bgm.addEventListener('ended', function () {
+    seekToFirstLyric();
+    tryStartAudio();
+});
 
 tryStartAudio();   // 先尝试自动播放
 // 自动播放被拦截时：页面任何地方第一次真实点击 / 触摸 / 按键都立刻开播（脚本模拟的 click 不算数，浏览器只认真实手势）
@@ -1241,10 +1264,10 @@ function frame(now) {
 
     let t;
     if (loadFailed) {
-        // 音频加载失败时退回内部计时，歌词照样走
+        // 音频加载失败时退回内部计时，歌词照样走（同样从第一句歌词开始）
         fallbackClock += dt;
-        if (fallbackClock > D) fallbackClock = 0;
-        t = fallbackClock;
+        t = lyricLines[0].start + fallbackClock;
+        if (t >= D) { fallbackClock = 0; t = lyricLines[0].start; }
     } else {
         t = audioPlaying ? bgm.currentTime : 0;
     }
@@ -1253,7 +1276,7 @@ function frame(now) {
     const lastEnd = lyricLines[lyricLines.length - 1].end;
 
     if (t < firstStart) {
-        // 前奏期间（约 0–32.5 秒）不显示歌词，轮播趣味提示
+        // 还没开始播放（或被拦截等待点击）时的提示
         if (loadFailed || audioPlaying) {
             const idx = Math.floor(now / 2600) % INTRO_LINES.length;
             setIntro('intro', INTRO_LINES[idx]);
