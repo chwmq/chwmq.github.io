@@ -560,16 +560,16 @@
             100% { transform: translateX(2.5%) translateY(-2%); }
         }
 
-        /* ===== 云海上方的模糊彩虹弧 ===== */
+        /* ===== 右上角的一道小彩虹 ===== */
         .rainbow-arc {
             position: fixed;
-            left: 50%;
-            bottom: 6vh;
-            width: min(140vw, 1100px);
+            top: clamp(10px, 2.5vh, 22px);
+            right: clamp(12px, 3vw, 24px);
+            width: clamp(74px, 12vw, 100px);
             height: auto;
-            transform: translateX(-50%);
-            z-index: 0;
+            z-index: 2;
             pointer-events: none;
+            opacity: 0.95;
         }
 
         /* ===== 文章列表 ===== */
@@ -813,8 +813,9 @@
                 opacity: 0.8;
             }
             .rainbow-arc {
-                width: 160vw;
-                bottom: 8vh;
+                width: clamp(64px, 16vw, 86px);
+                top: 10px;
+                right: 12px;
             }
         }
 
@@ -852,14 +853,14 @@
     <!-- 云海背景 -->
     <div class="bg-cloudsea" aria-hidden="true"></div>
 
-    <!-- 云海上方一道模糊的彩虹 -->
+    <!-- 右上角的一小道模糊彩虹 -->
     <svg class="rainbow-arc" viewBox="0 0 800 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
         <defs>
             <filter id="rainbowBlur" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="12"/>
+                <feGaussianBlur stdDeviation="5"/>
             </filter>
         </defs>
-        <g fill="none" stroke-width="26" filter="url(#rainbowBlur)" opacity="0.4" stroke-linecap="round">
+        <g fill="none" stroke-width="28" filter="url(#rainbowBlur)" opacity="0.82" stroke-linecap="round">
             <path d="M60 400 A340 340 0 0 1 740 400" stroke="#ff9fb2"/>
             <path d="M86 400 A314 314 0 0 1 714 400" stroke="#ffc48a"/>
             <path d="M112 400 A288 288 0 0 1 688 400" stroke="#ffe98a"/>
@@ -1133,11 +1134,56 @@ const AUDIO_URL = './%E5%91%A8%E6%9D%B0%E4%BC%A6%E5%9B%AD%E6%B8%B8%E4%BC%9A.mp3'
 const bgm = new Audio();
 bgm.preload = 'auto';
 bgm.setAttribute('playsinline', '');
-bgm.loop = true;   // 恢复前奏：整首从头播放并循环
+bgm.loop = false;   // 自己处理循环：每遍都跳过前奏，只留一小段淡入
 bgm.src = AUDIO_URL;
 let audioReady = false;
 let audioPlaying = false;
 let loadFailed = false;
+
+// 跳过前奏：第一句歌词约 32.54 秒开始；只保留前 4 秒前奏用于淡入
+const INTRO_SKIP_SEC = 32.54;
+const LRC_REF = 255.5;
+const INTRO_KEEP_SEC = 4.0;
+let introSkipTime = 0;
+let introSeeked = false;
+let fadePending = false;
+let fadeRaf = 0;
+
+function computeIntroSkipTime() {
+    const d = bgm.duration;
+    if (!isFinite(d) || d <= 0) return;
+    const firstLyric = d * INTRO_SKIP_SEC / LRC_REF;
+    introSkipTime = Math.max(0, firstLyric - INTRO_KEEP_SEC);
+}
+
+function seekToKeptIntro() {
+    if (introSeeked) return;
+    computeIntroSkipTime();
+    if (!isFinite(bgm.duration) || bgm.duration <= 0) return;
+    introSeeked = true;
+    fadePending = true;
+    try { bgm.currentTime = introSkipTime; } catch (err) { /* 忽略 */ }
+}
+
+// 音量淡入：保留的一小段前奏从 0 慢慢升到正常音量
+function fadeInAudio() {
+    if (fadeRaf) cancelAnimationFrame(fadeRaf);
+    bgm.volume = 0;
+    const begin = performance.now();
+    const dur = 1600;
+    function tick(now) {
+        const p = Math.min(1, (now - begin) / dur);
+        // 平滑曲线：开头快一点、结尾柔和
+        bgm.volume = Math.min(1, Math.pow(p, 0.7));
+        if (p < 1) {
+            fadeRaf = requestAnimationFrame(tick);
+        } else {
+            bgm.volume = 1;
+            fadeRaf = 0;
+        }
+    }
+    fadeRaf = requestAnimationFrame(tick);
+}
 
 // 第一次接触就开播：手指点/划/滚、鼠标移动/点击/滚轮、按键都尝试
 let celebrated = false;
@@ -1160,6 +1206,7 @@ function tryStartAudio(e) {
     const now = performance.now();
     if (now - lastAttempt < 120) return;   // 轻微节流，避免鼠标划动时狂刷 play()
     lastAttempt = now;
+    if (bgm.duration > 0) seekToKeptIntro();
     try {
         // 不再用 playStarting / paused 做拦截：之前 play() 挂起或被拦时会卡住，导致后面怎么滑都不再重试
         const p = bgm.play();
@@ -1169,15 +1216,28 @@ function tryStartAudio(e) {
     } catch (err) { /* 忽略 */ }
 }
 
-bgm.addEventListener('loadedmetadata', function () { audioReady = true; tryStartAudio(); });
-bgm.addEventListener('canplay', function () { audioReady = true; tryStartAudio(); });
+bgm.addEventListener('loadedmetadata', function () { audioReady = true; computeIntroSkipTime(); seekToKeptIntro(); tryStartAudio(); });
+bgm.addEventListener('canplay', function () { audioReady = true; seekToKeptIntro(); tryStartAudio(); });
 bgm.addEventListener('playing', function () {
     audioPlaying = true;
+    // 保留的那段前奏淡入（首次播放、循环重播都会淡入）
+    if (fadePending) {
+        fadePending = false;
+        fadeInAudio();
+    }
     // 真正开播的瞬间飘彩色音符（不管是从点击、滑动、滚轮还是按键触发的）
     if (!celebrated) celebrateMusicStart(lastContact.x, lastContact.y);
 });
 bgm.addEventListener('pause', function () { audioPlaying = false; });
 bgm.addEventListener('error', function () { loadFailed = true; audioPlaying = false; });
+// 播完一遍：跳回保留的前奏部分，重新淡入并播放
+bgm.addEventListener('ended', function () {
+    introSeeked = false;
+    bgm.currentTime = 0;
+    computeIntroSkipTime();
+    seekToKeptIntro();
+    tryStartAudio();
+});
 
 tryStartAudio();   // 先尝试自动播放
 
@@ -1338,7 +1398,7 @@ function setIntro(kind, text) {
     }, 110);
 }
 
-// 播放前奏时：把上一句歌词隐藏起来，等真正开唱再显示
+// 前奏播放时：把上一句歌词隐藏起来，等真正开唱再显示
 function hideLyric() {
     if (lyricHidden) return;
     lyricHidden = true;
@@ -1438,7 +1498,7 @@ function frame(now) {
 
     if (t < firstStart) {
         if (audioPlaying || loadFailed) {
-            // 前奏播放中：隐藏歌词，等开唱再显示
+            // 保留的一小段前奏播放中：隐藏歌词，等开唱再显示
             hideLyric();
         } else {
             // 等待用户第一次接触页面
