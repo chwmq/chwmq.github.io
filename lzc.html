@@ -299,8 +299,9 @@ svg{display:block;fill:currentColor}
     ring.classList.remove("wave");
     setProgress(100);
     loader.classList.add("done");
-    frame.classList.remove("loading","buffering");
-    autoplay();
+    frame.classList.remove("loading","buffering","playing");
+    $("#icPlay").style.display="block"; $("#icPause").style.display="none";
+    syncMute();
   }
   function fail(){
     loader.classList.add("done");
@@ -324,7 +325,7 @@ svg{display:block;fill:currentColor}
   }
   function syncMute(){
     var u=$("#unmute");
-    if(u) u.hidden=!video.muted;             /* 控制条已移除，仅保留静音提示 */
+    if(u) u.hidden=!(video.muted&&!video.paused); /* 仅播放中且静音时提示 */
   }
   $("#unmute").addEventListener("click",function(){
     video.muted=false;
@@ -427,10 +428,12 @@ svg{display:block;fill:currentColor}
   video.addEventListener("pause",function(){
     frame.classList.remove("playing","buffering");
     $("#icPlay").style.display="block"; $("#icPause").style.display="none";
+    syncMute();
   });
   video.addEventListener("ended",function(){
     frame.classList.remove("playing","buffering");
     $("#icPlay").style.display="block"; $("#icPause").style.display="none";
+    syncMute();
   });
 
   function toggleFullscreen(){
