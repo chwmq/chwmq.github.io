@@ -371,7 +371,7 @@
         .lyric-bar-fill {
             position: relative;
             display: block;
-            width: 0%;
+            width: 100%;
             height: 100%;
             border-radius: inherit;
             background-image: linear-gradient(90deg,
@@ -1161,10 +1161,10 @@ let audioReady = false;
 let audioPlaying = false;
 let loadFailed = false;
 
-// 跳过前奏：第一句歌词约 32.54 秒开始；只保留前 4 秒前奏用于淡入
+// 跳过前奏：第一句歌词约 32.54 秒开始；保留前 6 秒前奏用于淡入
 const INTRO_SKIP_SEC = 32.54;
 const LRC_REF = 255.5;
-const INTRO_KEEP_SEC = 4.0;
+const INTRO_KEEP_SEC = 6.0;
 let introSkipTime = 0;
 let introSeeked = false;
 let fadePending = false;
@@ -1191,7 +1191,7 @@ function fadeInAudio() {
     if (fadeRaf) cancelAnimationFrame(fadeRaf);
     bgm.volume = 0;
     const begin = performance.now();
-    const dur = 1600;
+    const dur = 2200;
     function tick(now) {
         const p = Math.min(1, (now - begin) / dur);
         // 平滑曲线：开头快一点、结尾柔和
@@ -1587,13 +1587,15 @@ function frame(now) {
         }
     }
 
-    // 进度条随歌曲播放进度从左到右增长，已播放部分露出彩虹渐变
+    // 进度条：未播放（显示“点击播放”）时保持满格；播放后按整首歌的真实时长显示进度（前奏部分也算在内）
     if (lyricBarFill) {
-        const barStart = (introSkipTime > 0) ? introSkipTime : (firstStart - INTRO_KEEP_SEC);
-        const barSpan = Math.max(0.01, D - barStart);
-        const barT = loadFailed ? t : bgm.currentTime;
-        const barP = Math.max(0, Math.min(1, (barT - barStart) / barSpan));
-        lyricBarFill.style.width = (barP * 100).toFixed(2) + '%';
+        if (!audioPlaying && !celebrated && !loadFailed) {
+            lyricBarFill.style.width = '100%';
+        } else {
+            const barT = loadFailed ? t : bgm.currentTime;
+            const barP = Math.max(0, Math.min(1, barT / D));
+            lyricBarFill.style.width = (barP * 100).toFixed(2) + '%';
+        }
     }
     requestAnimationFrame(frame);
 }
