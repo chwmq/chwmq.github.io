@@ -358,12 +358,13 @@
             0%, 100% { transform: translateY(0); }
             50%      { transform: translateY(-4px); }
         }
-        /* 进度条 */
+        /* 进度条：一道完整彩虹，进度往前推进时从左到右依次露出颜色 */
         .lyric-bar {
             width: min(78%, 280px);
-            height: 4px;
+            height: 5px;
             border-radius: 999px;
-            background: rgba(29, 78, 216, 0.12);
+            background: rgba(255, 255, 255, 0.55);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 1px 3px rgba(30, 64, 120, 0.1);
         }
         .lyric-bar-fill {
             position: relative;
@@ -371,9 +372,17 @@
             width: 0%;
             height: 100%;
             border-radius: inherit;
-            background: linear-gradient(90deg, #1d4ed8, #0ea5e9, #14b8a6, #6366f1, #2563eb);
-            background-size: 200% 100%;
-            box-shadow: 0 0 8px rgba(37, 99, 235, 0.6);
+            background-image: linear-gradient(90deg,
+                #ff4d6d 0%,
+                #ff8a3d 17%,
+                #ffd93d 34%,
+                #4ade80 50%,
+                #38bdf8 67%,
+                #6366f1 84%,
+                #c084fc 100%);
+            background-size: var(--bar-w, 280px) 100%;
+            background-position: left center;
+            background-repeat: no-repeat;
         }
         /* 进度条末端的发光小圆点 */
         .lyric-bar-fill::after {
@@ -386,7 +395,7 @@
             border-radius: 50%;
             transform: translate(50%, -50%);
             background: #ffffff;
-            box-shadow: 0 0 8px 2px rgba(37, 99, 235, 0.85), 0 0 14px 4px rgba(14, 165, 233, 0.5);
+            box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.95), 0 0 14px 4px rgba(168, 85, 247, 0.55);
         }
         /* 字跳起来时迸出的火花粒子 */
         .spark {
@@ -519,6 +528,11 @@
             z-index: 0;
             pointer-events: none;
             overflow: hidden;
+            /* 独立合成层：滚动时不再整层重绘，避免背景刷新生硬 */
+            transform: translate3d(0, 0, 0);
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            contain: layout paint style;
             background: linear-gradient(180deg,
                 #cfe4fb 0%,
                 #e4f1fe 28%,
@@ -534,6 +548,14 @@
             width: 140%;
             background-repeat: no-repeat;
             will-change: transform;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        /* 手指/滚轮正在滑动页面时，暂停云层漂移动画，把性能留给滚动 */
+        html.is-scrolling .bg-cloudsea::before,
+        html.is-scrolling .bg-cloudsea::after,
+        html.is-scrolling .cloud-bg {
+            animation-play-state: paused;
         }
         /* 远处薄云：慢慢左右晃 */
         .bg-cloudsea::before {
@@ -556,7 +578,6 @@
                 radial-gradient(30% 48% at 34% 34%, #ffffff 0%, rgba(255, 255, 255, 0.95) 42%, rgba(255, 255, 255, 0.4) 68%, rgba(255, 255, 255, 0) 80%),
                 radial-gradient(28% 46% at 62% 48%, #ffffff 0%, rgba(255, 255, 255, 0.95) 45%, rgba(255, 255, 255, 0) 76%),
                 radial-gradient(24% 40% at 88% 36%, #ffffff 0%, rgba(255, 255, 255, 0.9) 40%, rgba(255, 255, 255, 0) 74%);
-            filter: blur(2px);
             animation: cloud-drift-near 24s ease-in-out infinite alternate;
         }
         @keyframes cloud-drift-far {
@@ -590,9 +611,9 @@
             display: block;
             border-radius: 16px;
             padding: 16px 18px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.70), rgba(255, 255, 255, 0.38));
-            backdrop-filter: blur(16px) saturate(150%);
-            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.46));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.85);
             box-shadow:
                 0 10px 30px rgba(15, 23, 42, 0.06),
@@ -800,13 +821,18 @@
             }
         }
 
-        /* 移动端 / 触屏：云海淡一点，文字更清楚 */
+        /* 移动端 / 触屏：云海淡一点，文字更清楚；卡片不用实时背景模糊，滚动更顺 */
         @media (max-width: 768px), (hover: none) and (pointer: coarse) {
             .bg-cloudsea::before {
                 opacity: 0.55;
             }
             .bg-cloudsea::after {
                 opacity: 0.8;
+            }
+            .article-card {
+                background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.72));
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
             }
         }
 
@@ -892,7 +918,7 @@
                 <!-- 显示将要打开的文件名，方便确认拼接结果 -->
                 <div class="file-hint" id="fileHint"></div>
 
-                <!-- 歌词：按 LRC 真实时间轴逐字跳动，跟随《园游会》音频进度 + 底部进度条 -->
+                <!-- 歌词：按 LRC 真实时间轴逐字跳动，跟随《园游会》音频进度 + 底部彩虹进度条 -->
                 <div class="lyric-wrap">
                     <div class="lyric-line intro" id="lyricLine">点击页面&nbsp;&nbsp;播放《园游会》</div>
                     <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
@@ -1235,6 +1261,20 @@ document.addEventListener('visibilitychange', function () {
 });
 // 垂直滑动/拖动时浏览器可能只派发滚动事件，这里额外盯一下滚动容器，确保滑动也会开播
 window.addEventListener('scroll', tryStartAudio, { capture: true, passive: true });
+
+// 滚动/触摸滑动期间暂停云海漂移动画，停下后恢复，避免背景刷新生硬
+let scrollPauseTimer = 0;
+function markScrolling() {
+    document.documentElement.classList.add('is-scrolling');
+    clearTimeout(scrollPauseTimer);
+    scrollPauseTimer = setTimeout(function () {
+        document.documentElement.classList.remove('is-scrolling');
+    }, 160);
+}
+window.addEventListener('scroll', markScrolling, { passive: true });
+window.addEventListener('wheel', markScrolling, { passive: true });
+window.addEventListener('touchmove', markScrolling, { passive: true });
+
 // 任何操作都触发了但没捕获到？每秒兜底再试一次，直到成功开播
 setInterval(function () {
     if (!audioPlaying && !loadFailed) tryStartAudio();
@@ -1271,7 +1311,15 @@ function celebrateMusicStart(x, y) {
 
 // ===== 《园游会》歌词：真实 LRC 时间轴，并按音频实际时长等比校准 =====
 const lyricLine = document.querySelector('#lyricLine');
+const lyricBar = document.querySelector('.lyric-bar');
 const lyricBarFill = document.querySelector('#lyricBarFill');
+
+// 彩虹进度条的渐变总宽度固定为整条轨道，进度变长只是“露出”更多颜色
+function layoutBarWidth() {
+    if (lyricBar && lyricBarFill) lyricBarFill.style.setProperty('--bar-w', lyricBar.clientWidth + 'px');
+}
+layoutBarWidth();
+window.addEventListener('resize', layoutBarWidth);
 
 // [开始秒数, 歌词]，来自《园游会》LRC（前奏到 32.54 秒才开口）
 const LRC = [
