@@ -296,7 +296,7 @@
             font-weight: 600;
             color: transparent;
             -webkit-text-fill-color: transparent;
-            background-image: linear-gradient(90deg, #1e3a8a 0%, #2563eb 22%, #0ea5e9 45%, #0d9488 66%, #4f46e5 88%, #1e3a8a 100%);
+            background-image: linear-gradient(90deg, #e11d48 0%, #ea580c 15%, #d97706 30%, #16a34a 45%, #0891b2 60%, #2563eb 75%, #7c3aed 88%, #db2777 100%);
             -webkit-background-clip: text;
             background-clip: text;
             letter-spacing: 2px;
@@ -322,29 +322,29 @@
             will-change: transform;
             transition: color 0.16s ease;
         }
-        /* 唱过了的字：整句从左到右的静态渐变（深海蓝 → 湖蓝 → 青绿 → 靛紫），不闪不流动 */
+        /* 唱过了的字：整句从左到右的静态彩虹渐变，不闪不流动 */
         .ly-char.sung {
             color: transparent;
             -webkit-text-fill-color: transparent;
-            background-image: linear-gradient(90deg, #1e3a8a 0%, #2563eb 22%, #0ea5e9 45%, #0d9488 66%, #4f46e5 88%, #1e3a8a 100%);
+            background-image: linear-gradient(90deg, #e11d48 0%, #ea580c 15%, #d97706 30%, #16a34a 45%, #0891b2 60%, #2563eb 75%, #7c3aed 88%, #db2777 100%);
             background-size: var(--bg-w, 100%) 100%;
             background-position: var(--bg-x, 0px) 0;
             background-repeat: no-repeat;
             -webkit-background-clip: text;
             background-clip: text;
-            filter: drop-shadow(0 0 5px rgba(37, 99, 235, 0.35));
+            filter: drop-shadow(0 0 5px rgba(37, 99, 235, 0.3));
         }
-        /* 正在唱的字：同一道渐变的更亮版本 + 辉光 + 弹起（只弹一下，不闪） */
+        /* 正在唱的字：同一道彩虹渐变的更亮版本 + 辉光 + 弹起（只弹一下，不闪） */
         .ly-char.now {
             color: transparent;
             -webkit-text-fill-color: transparent;
-            background-image: linear-gradient(90deg, #1d4ed8 0%, #0ea5e9 25%, #14b8a6 50%, #6366f1 75%, #2563eb 100%);
+            background-image: linear-gradient(90deg, #f43f5e 0%, #f97316 15%, #eab308 30%, #22c55e 45%, #06b6d4 60%, #3b82f6 75%, #8b5cf6 88%, #ec4899 100%);
             background-size: var(--bg-w, 100%) 100%;
             background-position: var(--bg-x, 0px) 0;
             background-repeat: no-repeat;
             -webkit-background-clip: text;
             background-clip: text;
-            filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.65)) drop-shadow(0 0 14px rgba(14, 165, 233, 0.5));
+            filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.55)) drop-shadow(0 0 14px rgba(14, 165, 233, 0.4));
             animation: char-pop 0.36s cubic-bezier(0.2, 1.6, 0.4, 1) both;
         }
         @keyframes char-pop {
@@ -358,13 +358,12 @@
             0%, 100% { transform: translateY(0); }
             50%      { transform: translateY(-4px); }
         }
-        /* 进度条：一道完整彩虹，进度往前推进时从左到右依次露出颜色 */
+        /* 进度条：恢复原来的蓝青渐变样式 */
         .lyric-bar {
             width: min(78%, 280px);
-            height: 5px;
+            height: 4px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.55);
-            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 1px 3px rgba(30, 64, 120, 0.1);
+            background: rgba(29, 78, 216, 0.12);
         }
         .lyric-bar-fill {
             position: relative;
@@ -372,17 +371,9 @@
             width: 0%;
             height: 100%;
             border-radius: inherit;
-            background-image: linear-gradient(90deg,
-                #ff4d6d 0%,
-                #ff8a3d 17%,
-                #ffd93d 34%,
-                #4ade80 50%,
-                #38bdf8 67%,
-                #6366f1 84%,
-                #c084fc 100%);
-            background-size: var(--bar-w, 280px) 100%;
-            background-position: left center;
-            background-repeat: no-repeat;
+            background: linear-gradient(90deg, #1d4ed8, #0ea5e9, #14b8a6, #6366f1, #2563eb);
+            background-size: 100% 100%;
+            box-shadow: 0 0 8px rgba(37, 99, 235, 0.6);
         }
         /* 进度条末端的发光小圆点 */
         .lyric-bar-fill::after {
@@ -395,7 +386,7 @@
             border-radius: 50%;
             transform: translate(50%, -50%);
             background: #ffffff;
-            box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.95), 0 0 14px 4px rgba(168, 85, 247, 0.55);
+            box-shadow: 0 0 8px 2px rgba(37, 99, 235, 0.85), 0 0 14px 4px rgba(14, 165, 233, 0.5);
         }
         /* 字跳起来时迸出的火花粒子 */
         .spark {
@@ -918,7 +909,7 @@
                 <!-- 显示将要打开的文件名，方便确认拼接结果 -->
                 <div class="file-hint" id="fileHint"></div>
 
-                <!-- 歌词：按 LRC 真实时间轴逐字跳动，跟随《园游会》音频进度 + 底部彩虹进度条 -->
+                <!-- 歌词：按 LRC 真实时间轴逐字跳动，跟随《园游会》音频进度 + 底部进度条 -->
                 <div class="lyric-wrap">
                     <div class="lyric-line intro" id="lyricLine">点击页面&nbsp;&nbsp;播放《园游会》</div>
                     <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
@@ -1311,15 +1302,7 @@ function celebrateMusicStart(x, y) {
 
 // ===== 《园游会》歌词：真实 LRC 时间轴，并按音频实际时长等比校准 =====
 const lyricLine = document.querySelector('#lyricLine');
-const lyricBar = document.querySelector('.lyric-bar');
 const lyricBarFill = document.querySelector('#lyricBarFill');
-
-// 彩虹进度条的渐变总宽度固定为整条轨道，进度变长只是“露出”更多颜色
-function layoutBarWidth() {
-    if (lyricBar && lyricBarFill) lyricBarFill.style.setProperty('--bar-w', lyricBar.clientWidth + 'px');
-}
-layoutBarWidth();
-window.addEventListener('resize', layoutBarWidth);
 
 // [开始秒数, 歌词]，来自《园游会》LRC（前奏到 32.54 秒才开口）
 const LRC = [
