@@ -1,0 +1,18 @@
+name: rename-audio
+on:
+  push:
+    paths:
+      - '.github/workflows/rename-audio.yml'
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name CHWMQ
+          git config user.email chwmqwork@outlook.com
+          git mv '周杰伦园游会.mp3' '1.mp3'
+          git commit -m 'rename audio to 1.mp3'
+          git push
