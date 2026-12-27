@@ -302,6 +302,10 @@
             display: inline-block;
             animation: note-bounce 0.9s ease-in-out infinite;
         }
+        .lyric-line.hidden {
+            visibility: hidden;
+            opacity: 0;
+        }
         .lyric-line.swap {
             opacity: 0;
             transform: translateY(8px) scale(0.94) rotate(-1deg);
@@ -829,7 +833,7 @@
 
                 <!-- 歌词：按 LRC 真实时间轴逐字跳动，跟随《园游会》音频进度 + 底部进度条 -->
                 <div class="lyric-wrap">
-                    <div class="lyric-line intro" id="lyricLine"><span class="note">♪</span> 《园游会》</div>
+                    <div class="lyric-line intro" id="lyricLine">点击页面&nbsp;&nbsp;播放《园游会》</div>
                     <div class="lyric-bar" aria-hidden="true"><span class="lyric-bar-fill" id="lyricBarFill"></span></div>
                 </div>
 
@@ -1042,28 +1046,11 @@ const AUDIO_URL = './%E5%91%A8%E6%9D%B0%E4%BC%A6%E5%9B%AD%E6%B8%B8%E4%BC%9A.mp3'
 const bgm = new Audio();
 bgm.preload = 'auto';
 bgm.setAttribute('playsinline', '');
+bgm.loop = true;   // 恢复前奏：整首从头播放并循环
 bgm.src = AUDIO_URL;
 let audioReady = false;
 let audioPlaying = false;
 let loadFailed = false;
-
-// 跳过前奏：第一句歌词开始时间占整首时长的比例（32.54 / 255.5）
-const INTRO_SKIP_SEC = 32.54;
-const LRC_REF = 255.5;
-let introSkipped = false;
-
-function seekToFirstLyric() {
-    const d = bgm.duration;
-    if (!isFinite(d) || d <= 0) return;
-    introSkipped = true;
-    try { bgm.currentTime = d * INTRO_SKIP_SEC / LRC_REF; } catch (err) { /* 忽略 */ }
-}
-
-function skipIntroIfNeeded() {
-    if (introSkipped) return;
-    if (!isFinite(bgm.duration) || bgm.duration <= 0) return;
-    seekToFirstLyric();
-}
 
 // 第一次接触就开播：像网页游戏那样，不管手指点、划、滚，还是鼠标移动/点击/滚轮，碰到就尝试开播
 let celebrated = false;
@@ -1087,7 +1074,6 @@ function tryStartAudio(e) {
     const now = performance.now();
     if (now - lastAttempt < 160) return;   // 轻微节流，避免鼠标划动时狂刷 play()
     lastAttempt = now;
-    skipIntroIfNeeded();
     try {
         playStarting = true;
         const p = bgm.play();
@@ -1105,8 +1091,8 @@ function tryStartAudio(e) {
     }
 }
 
-bgm.addEventListener('loadedmetadata', function () { audioReady = true; skipIntroIfNeeded(); tryStartAudio(); });
-bgm.addEventListener('canplay', function () { audioReady = true; skipIntroIfNeeded(); tryStartAudio(); });
+bgm.addEventListener('loadedmetadata', function () { audioReady = true; tryStartAudio(); });
+bgm.addEventListener('canplay', function () { audioReady = true; tryStartAudio(); });
 bgm.addEventListener('playing', function () {
     audioPlaying = true;
     playStarting = false;
@@ -1115,11 +1101,6 @@ bgm.addEventListener('playing', function () {
 });
 bgm.addEventListener('pause', function () { audioPlaying = false; playStarting = false; });
 bgm.addEventListener('error', function () { loadFailed = true; audioPlaying = false; playStarting = false; });
-// 单曲循环：每次播完也跳过前奏，从第一句歌词重新开始
-bgm.addEventListener('ended', function () {
-    seekToFirstLyric();
-    tryStartAudio();
-});
 
 tryStartAudio();   // 先尝试自动播放
 
@@ -1252,19 +1233,13 @@ let introText = '';
 let fallbackClock = 0;
 let lastFrame = performance.now();
 
-// 前奏阶段轮播的趣味提示（每 2.6 秒换一句）
-const INTRO_LINES = [
-    '前奏进行中，先跟着节奏晃一晃',
-    '周杰伦 ·《园游会》',
-    '前奏的旋律正在赶来，马上开唱',
-    '嘘——把耳朵借给这段前奏',
-    '前奏慢慢铺开，下一句就等你来唱',
-    '数着拍子，等第一句歌词出现'
-];
+// 等待点击 / 前奏 / 尾奏的提示与隐藏逻辑
+let lyricHidden = false;
 
-// 前奏 / 尾奏 / 等待播放时的提示文字
+// 设置提示文字（等待点击、尾奏用）
 function setIntro(kind, text) {
     if (introKind === kind && introText === text) return;
+    lyricHidden = false;
     introKind = kind;
     introText = text;
     curLine = -1;
@@ -1272,14 +1247,27 @@ function setIntro(kind, text) {
     lyricLine.className = 'lyric-line intro swap';
     setTimeout(function () {
         if (introKind !== kind || introText !== text) return;
-        lyricLine.innerHTML = '<span class="note">♪</span> ' + text;
+        lyricLine.innerHTML = text;
         lyricLine.classList.remove('swap');
     }, 110);
+}
+
+// 播放前奏时：把上一句歌词隐藏起来，等真正开唱再显示
+function hideLyric() {
+    if (lyricHidden) return;
+    lyricHidden = true;
+    introKind = '';
+    introText = '';
+    curLine = -1;
+    lineSpans = [];
+    lyricLine.className = 'lyric-line hidden';
+    lyricLine.innerHTML = '';
 }
 
 // 切换当前句：逐字生成 span（未唱的是淡粉，唱到哪个哪个亮）
 function renderLine(i) {
     curLine = i;
+    lyricHidden = false;
     introKind = '';
     introText = '';
     lineSpans = [];
@@ -1363,14 +1351,12 @@ function frame(now) {
     const lastEnd = lyricLines[lyricLines.length - 1].end;
 
     if (t < firstStart) {
-        // 还没开始播放（或被拦截等待点击）时的提示
-        if (loadFailed || audioPlaying) {
-            const idx = Math.floor(now / 2600) % INTRO_LINES.length;
-            setIntro('intro', INTRO_LINES[idx]);
-        } else if (audioReady) {
-            setIntro('prompt', '点一下页面，开启《园游会》');
+        if (audioPlaying || loadFailed) {
+            // 前奏播放中：隐藏歌词，等开唱再显示
+            hideLyric();
         } else {
-            setIntro('idle', '周杰伦 ·《园游会》');
+            // 等待用户第一次接触页面
+            setIntro('prompt', '点击页面\u00a0\u00a0播放《园游会》');
         }
     } else if (t >= lastEnd) {
         setIntro('outro', '循环播放中 ·《园游会》');
