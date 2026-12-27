@@ -296,7 +296,7 @@
             font-weight: 600;
             color: transparent;
             -webkit-text-fill-color: transparent;
-            background-image: linear-gradient(90deg, #e11d48 0%, #f97316 16%, #f59e0b 32%, #eab308 46%, #ec4899 60%, #ef4444 72%, #fb923c 84%, #a855f7 94%, #3b82f6 100%);
+            background-image: linear-gradient(90deg, #e11d48 0%, #f97316 16.67%, #eab308 33.33%, #22c55e 50%, #0ea5e9 66.67%, #6366f1 83.33%, #a855f7 100%);
             -webkit-background-clip: text;
             background-clip: text;
             letter-spacing: 2px;
@@ -322,11 +322,11 @@
             will-change: transform;
             transition: color 0.16s ease;
         }
-        /* 唱过了的字：整句从左到右的静态彩虹渐变（暖色为主），不闪不流动 */
+        /* 唱过了的字：整句从左到右的静态彩虹渐变，七种颜色平均分布 */
         .ly-char.sung {
             color: transparent;
             -webkit-text-fill-color: transparent;
-            background-image: linear-gradient(90deg, #e11d48 0%, #f97316 16%, #f59e0b 32%, #eab308 46%, #ec4899 60%, #ef4444 72%, #fb923c 84%, #a855f7 94%, #3b82f6 100%);
+            background-image: linear-gradient(90deg, #e11d48 0%, #f97316 16.67%, #eab308 33.33%, #22c55e 50%, #0ea5e9 66.67%, #6366f1 83.33%, #a855f7 100%);
             background-size: var(--bg-w, 100%) 100%;
             background-position: var(--bg-x, 0px) 0;
             background-repeat: no-repeat;
@@ -334,11 +334,11 @@
             background-clip: text;
             filter: drop-shadow(0 0 5px rgba(37, 99, 235, 0.3));
         }
-        /* 正在唱的字：暖色彩虹渐变的更亮版本 + 辉光 + 弹起（只弹一下，不闪） */
+        /* 正在唱的字：平均彩虹渐变的更亮版本 + 辉光 + 弹起（只弹一下，不闪） */
         .ly-char.now {
             color: transparent;
             -webkit-text-fill-color: transparent;
-            background-image: linear-gradient(90deg, #fb7185 0%, #fb923c 16%, #fbbf24 32%, #fde047 46%, #f472b6 60%, #f87171 72%, #fdba74 84%, #c084fc 94%, #60a5fa 100%);
+            background-image: linear-gradient(90deg, #fb7185 0%, #fb923c 16.67%, #fde047 33.33%, #4ade80 50%, #38bdf8 66.67%, #818cf8 83.33%, #c084fc 100%);
             background-size: var(--bg-w, 100%) 100%;
             background-position: var(--bg-x, 0px) 0;
             background-repeat: no-repeat;
@@ -358,31 +358,38 @@
             0%, 100% { transform: translateY(0); }
             50%      { transform: translateY(-4px); }
         }
-        /* 进度条：动态彩虹进度条，进度推进时从左到右依次露出彩虹颜色 */
+        /* 进度条：一整条满的彩虹，颜色从左到右循环流动 */
+        @keyframes rainbow-bar-flow {
+            0%   { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
         .lyric-bar {
             width: min(78%, 280px);
             height: 5px;
             border-radius: 999px;
+            overflow: hidden;
             background: rgba(255, 255, 255, 0.55);
             box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 1px 3px rgba(30, 64, 120, 0.1);
         }
         .lyric-bar-fill {
             position: relative;
             display: block;
-            width: 0%;
+            width: 100%;
             height: 100%;
             border-radius: inherit;
             background-image: linear-gradient(90deg,
                 #ff4d6d 0%,
-                #ff8a3d 17%,
-                #ffd93d 34%,
-                #4ade80 50%,
-                #38bdf8 67%,
-                #6366f1 84%,
-                #c084fc 100%);
-            background-size: var(--bar-w, 280px) 100%;
-            background-position: left center;
-            background-repeat: no-repeat;
+                #ff8a3d 14.285%,
+                #ffd93d 28.57%,
+                #4ade80 42.855%,
+                #38bdf8 57.14%,
+                #6366f1 71.425%,
+                #c084fc 85.71%,
+                #ff4d6d 100%);
+            background-size: 200% 100%;
+            background-position: 0% 50%;
+            animation: rainbow-bar-flow 3s linear infinite;
+            will-change: background-position;
         }
         /* 进度条末端的发光小圆点 */
         .lyric-bar-fill::after {
@@ -1565,7 +1572,7 @@ function frame(now) {
         }
     }
 
-    lyricBarFill.style.width = Math.max(0, Math.min(100, t / D * 100)).toFixed(2) + '%';
+    // 进度条固定为整条满彩虹，由 CSS 动画从左到右循环流动
     requestAnimationFrame(frame);
 }
 
