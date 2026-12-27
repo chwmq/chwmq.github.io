@@ -25,6 +25,37 @@
             -webkit-text-size-adjust: 100%;
             text-size-adjust: 100%;
             scroll-behavior: smooth;   /* 点击底部提示时平滑滚动 */
+            scrollbar-width: thin;     /* Firefox：细滚动条 */
+            scrollbar-color: #c7b3ff rgba(255, 255, 255, 0.25);
+        }
+
+        /* 右侧滚动条：彩虹渐变滑块 + 圆润造型，和页面配色配套（Chrome/Edge/Safari） */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.28);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            background: linear-gradient(180deg,
+                #ffb8c2 0%,
+                #ffd49a 16.67%,
+                #fff2a8 33.33%,
+                #b4efc4 50%,
+                #a4d2ff 66.67%,
+                #c7b3ff 83.33%,
+                #ffb3e2 100%);
+            background-size: 100% 200%;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            border-color: rgba(255, 255, 255, 0.95);
+        }
+        ::-webkit-scrollbar-corner {
+            background: transparent;
         }
 
         /* ===== 配色：冷雾灰 + 石板黑（不是纯白 #FFF / 纯黑 #000）===== */
@@ -379,6 +410,38 @@
             text-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
             -webkit-user-select: none;
             user-select: none;
+        }
+
+        /* ===== 点击涟漪：液态玻璃水滴扩散（圆润高光 + 虹彩光环） ===== */
+        .liquid-drop {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            background: radial-gradient(circle at 32% 28%,
+                rgba(255, 255, 255, 0.65) 0%,
+                rgba(255, 255, 255, 0.18) 38%,
+                rgba(191, 226, 255, 0.24) 68%,
+                rgba(255, 255, 255, 0.38) 100%);
+            box-shadow: 0 0 14px rgba(255, 255, 255, 0.6), inset 0 0 12px rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(2px) saturate(130%);
+            -webkit-backdrop-filter: blur(2px) saturate(130%);
+            will-change: transform, opacity;
+        }
+        .liquid-ring {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            background: conic-gradient(from 0deg,
+                #ff2d8a, #ff8a3d, #ffe14d, #4ade80, #38bdf8, #a855f7, #ff2d8a);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+            will-change: transform, opacity;
+            opacity: 0.85;
         }
 
         /* ===== 向下滚动提示：两个扁平的朝下尖角 ===== */
@@ -1320,155 +1383,44 @@ function frame(now) {
 
 requestAnimationFrame(frame);
 
-// ===== 点击整页玻璃碎裂：以点击处为撞击点，全屏切成许多不规则玻璃块（Voronoi 裂纹），
-// 撞击点附近碎块细密、边缘块大，像真玻璃一样一块块倾倒坠落，落完自动恢复原页面 =====
-function shatterPage(x, y) {
-    if (document.querySelector('.shatter-layer')) return;   // 正在碎时不重复叠加
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const NS = 'http://www.w3.org/2000/svg';
+// ===== 点击涟漪：点击处荡开液态玻璃水滴 + 一圈彩虹光晕（轻巧干净，不遮挡页面） =====
+function rippleTap(x, y) {
+    // 中心水滴：带高光和毛玻璃质感，缓缓扩散融化
+    const drop = document.createElement('span');
+    drop.className = 'liquid-drop';
+    const d = 26;
+    drop.style.left = x + 'px';
+    drop.style.top = y + 'px';
+    drop.style.width = d + 'px';
+    drop.style.height = d + 'px';
+    document.body.appendChild(drop);
+    const a1 = drop.animate([
+        { transform: 'translate(-50%, -50%) scale(0.25)', opacity: 0.95 },
+        { transform: 'translate(-50%, -50%) scale(2.4)', opacity: 0.75, offset: 0.35 },
+        { transform: 'translate(-50%, -50%) scale(3.6)', opacity: 0 }
+    ], { duration: 560, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' });
+    a1.onfinish = a1.oncancel = function () { drop.remove(); };
 
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('class', 'shatter-layer');
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    svg.setAttribute('width', W);
-    svg.setAttribute('height', H);
-    svg.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;overflow:hidden;';
-
-    // 真实玻璃质感：斜向高光渐变 + 边缘白色折射描边 + 撞击闪光
-    const defs = document.createElementNS(NS, 'defs');
-    defs.innerHTML =
-        '<linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">' +
-            '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>' +
-            '<stop offset="22%" stop-color="#d9f0ff" stop-opacity="0.30"/>' +
-            '<stop offset="46%" stop-color="#ffffff" stop-opacity="0.10"/>' +
-            '<stop offset="70%" stop-color="#bfe2ff" stop-opacity="0.36"/>' +
-            '<stop offset="100%" stop-color="#ffffff" stop-opacity="0.52"/>' +
-        '</linearGradient>' +
-        '<linearGradient id="glassEdge" x1="0%" y1="0%" x2="100%" y2="100%">' +
-            '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>' +
-            '<stop offset="50%" stop-color="#a9d8ff" stop-opacity="0.75"/>' +
-            '<stop offset="100%" stop-color="#ffffff" stop-opacity="0.9"/>' +
-        '</linearGradient>' +
-        '<radialGradient id="impactFlash">' +
-            '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>' +
-            '<stop offset="60%" stop-color="#cfeaff" stop-opacity="0.45"/>' +
-            '<stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>' +
-        '</radialGradient>';
-    svg.appendChild(defs);
-
-    // 撒种子点：网格随机抖动铺满全屏 + 撞击点周围加密（碎得更细）
-    const seeds = [];
-    const cols = Math.max(4, Math.round(W / 170));
-    const rows = Math.max(4, Math.round(H / 170));
-    for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-            seeds.push({
-                x: (c + 0.5 + (Math.random() - 0.5) * 0.85) * W / cols,
-                y: (r + 0.5 + (Math.random() - 0.5) * 0.85) * H / rows
-            });
-        }
-    }
-    for (let i = 0; i < 9; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const rr = 12 + Math.random() * 72;
-        seeds.push({ x: x + Math.cos(a) * rr, y: y + Math.sin(a) * rr });
-    }
-    seeds.push({ x: x + (Math.random() - 0.5) * 10, y: y + (Math.random() - 0.5) * 10 });
-
-    // 半平面裁剪：保留更靠近 seed 的一侧
-    function clipHalfPlane(poly, mx, my, nx, ny) {
-        const out = [];
-        for (let i = 0; i < poly.length; i++) {
-            const A = poly[i];
-            const B = poly[(i + 1) % poly.length];
-            const da = (A.x - mx) * nx + (A.y - my) * ny;
-            const db = (B.x - mx) * nx + (B.y - my) * ny;
-            if (da <= 0) out.push(A);
-            if ((da < 0 && db > 0) || (da > 0 && db < 0)) {
-                const t = da / (da - db);
-                out.push({ x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t });
-            }
-        }
-        return out;
-    }
-
-    const rect = [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }];
-    let maxEnd = 0;
-
-    for (let i = 0; i < seeds.length; i++) {
-        const si = seeds[i];
-        let poly = rect;
-        for (let j = 0; j < seeds.length; j++) {
-            if (i === j) continue;
-            const sj = seeds[j];
-            poly = clipHalfPlane(poly, (si.x + sj.x) / 2, (si.y + sj.y) / 2, sj.x - si.x, sj.y - si.y);
-            if (poly.length < 3) break;
-        }
-        if (poly.length < 3) continue;
-
-        // 算质心，用于判断碎片飞散方向与下落距离
-        let cx = 0, cy = 0;
-        for (let k = 0; k < poly.length; k++) { cx += poly[k].x; cy += poly[k].y; }
-        cx /= poly.length;
-        cy /= poly.length;
-
-        const pts = poly.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
-        const polyEl = document.createElementNS(NS, 'polygon');
-        polyEl.setAttribute('points', pts);
-        polyEl.setAttribute('fill', 'url(#glassGrad)');
-        polyEl.setAttribute('fill-opacity', (0.55 + Math.random() * 0.45).toFixed(2));
-        polyEl.setAttribute('stroke', 'url(#glassEdge)');
-        polyEl.setAttribute('stroke-width', '1.1');
-        polyEl.setAttribute('stroke-linejoin', 'round');
-        polyEl.style.transformBox = 'fill-box';
-        polyEl.style.transformOrigin = '50% 50%';
-        polyEl.style.willChange = 'transform';
-        svg.appendChild(polyEl);
-
-        // 从撞击点向外崩开一点，再像受重力一样倾倒坠落
-        const dist = Math.hypot(cx - x, cy - y);
-        const ang = Math.atan2(cy - y, cx - x);
-        const popDx = Math.cos(ang) * (5 + Math.random() * 11);
-        const popDy = Math.sin(ang) * (5 + Math.random() * 11) + 3;
-        const fallDx = popDx * 2.2 + (Math.random() - 0.5) * 46;
-        const fallDy = (H - cy) + 220 + Math.random() * 140;
-        const rot = (Math.random() < 0.5 ? -1 : 1) * (35 + Math.random() * 165);
-        const dur = 780 + Math.random() * 360;
-        const delay = Math.min(520, dist * 0.42 + Math.random() * 40);
-        maxEnd = Math.max(maxEnd, delay + dur);
-
-        const anim = polyEl.animate([
-            { transform: 'translate(0px, 0px) rotate(0deg)', opacity: 1 },
-            { transform: 'translate(' + popDx.toFixed(1) + 'px, ' + popDy.toFixed(1) + 'px) rotate(' + (rot * 0.07).toFixed(1) + 'deg)', opacity: 1, offset: 0.12, easing: 'cubic-bezier(0.15, 0.75, 0.3, 1)' },
-            { transform: 'translate(' + fallDx.toFixed(1) + 'px, ' + fallDy.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg)', opacity: 0.9 }
-        ], { duration: dur, delay: delay, fill: 'both', easing: 'cubic-bezier(0.45, 0.05, 0.8, 0.62)' });
-        anim.onfinish = anim.oncancel = function () { polyEl.remove(); };
-    }
-
-    // 撞击点的白色闪光
-    const flash = document.createElementNS(NS, 'circle');
-    flash.setAttribute('cx', x);
-    flash.setAttribute('cy', y);
-    flash.setAttribute('r', 30);
-    flash.setAttribute('fill', 'url(#impactFlash)');
-    flash.style.transformBox = 'fill-box';
-    flash.style.transformOrigin = '50% 50%';
-    svg.appendChild(flash);
-    const fa = flash.animate([
-        { transform: 'scale(0.2)', opacity: 1 },
-        { transform: 'scale(2.6)', opacity: 0 }
-    ], { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'both' });
-    fa.onfinish = fa.oncancel = function () { flash.remove(); };
-
-    document.body.appendChild(svg);
-    setTimeout(function () { svg.remove(); }, maxEnd + 120);
+    // 外圈彩虹细环：稍晚一点扩散，像水面波纹
+    const ring = document.createElement('span');
+    ring.className = 'liquid-ring';
+    const rd = 30;
+    ring.style.left = x + 'px';
+    ring.style.top = y + 'px';
+    ring.style.width = rd + 'px';
+    ring.style.height = rd + 'px';
+    document.body.appendChild(ring);
+    const a2 = ring.animate([
+        { transform: 'translate(-50%, -50%) scale(0.3) rotate(0deg)', opacity: 0.85 },
+        { transform: 'translate(-50%, -50%) scale(3.8) rotate(70deg)', opacity: 0 }
+    ], { duration: 620, delay: 40, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'both' });
+    a2.onfinish = a2.oncancel = function () { ring.remove(); };
 }
 
 // 鼠标左键 / 触屏点击都响应
 document.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    shatterPage(e.clientX, e.clientY);
+    rippleTap(e.clientX, e.clientY);
 }, { passive: true });
 
 // ===== 标题字母：鼠标碰到会抖动；点击自然下落并反复反弹，停在页面最底部；再点它才飞回原位 =====
