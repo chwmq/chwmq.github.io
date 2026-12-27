@@ -6,11 +6,9 @@
     <title>HELP</title>
     <style>
         body { font-family: Consolas, "Courier New", "Microsoft YaHei", monospace; background: #fff; color: #111; max-width: 920px; margin: 0 auto; padding: 24px 16px; font-size: 14px; line-height: 1.6; }
-        h1 { font-size: 20px; margin-bottom: 6px; }
         .nav { font-size: 13px; color: #555; margin-bottom: 12px; }
         a { color: #0645ad; }
         #lock { text-align: center; padding: 20px 0 28px; }
-        #lock .tip { color: #555; margin-bottom: 16px; font-size: 13px; }
         #lock .msg { min-height: 20px; margin-top: 14px; font-size: 13px; color: #c0392b; }
         #board { position: relative; width: 240px; height: 240px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); place-items: center; touch-action: none; -webkit-user-select: none; user-select: none; }
         #board .dot { width: 64px; height: 64px; border-radius: 50%; border: 2px solid #bbb; background: #fff; display: flex; align-items: center; justify-content: center; }
@@ -24,19 +22,14 @@
         #board.wrong { animation: shake .4s; }
         #content { display: none; }
         #content.show { display: block; }
-        h2 { font-size: 16px; margin: 18px 0 8px; }
         ul { list-style: none; padding: 0; margin: 0; }
-        li { padding: 8px 0; border-bottom: 1px solid #eee; word-break: break-word; }
-        li b { display: inline-block; min-width: 72px; }
-        .note { display: block; font-size: 13px; color: #555; margin-top: 2px; }
+        li { padding: 6px 0; word-break: break-word; }
     </style>
 </head>
 <body>
     <div class="nav"><a href="index.html">← 返回主页</a></div>
-    <h1>HELP</h1>
 
     <div id="lock">
-        <div class="tip">绘制九宫格图案以查看暗号</div>
         <div id="board" aria-label="九宫格图案密码">
             <svg viewBox="0 0 240 240" aria-hidden="true"><polyline id="line" fill="none" stroke="#0645ad" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points=""/></svg>
             <span class="dot" data-n="1"><i></i></span><span class="dot" data-n="2"><i></i></span><span class="dot" data-n="3"><i></i></span>
@@ -47,18 +40,17 @@
     </div>
 
     <div id="content">
-        <div style="color:#555;font-size:13px;">以下暗号可直接在首页输入框输入（无需写 .html）：</div>
         <ul>
-            <li><b>coffee</b><span class="note">咖啡赞赏页</span></li>
-            <li><b>log</b><span class="note">更新日志（全部历史记录）</span></li>
-            <li><b>support</b><span class="note">感谢支持</span></li>
-            <li><b>vs</b><span class="note">文章：联合国大会决议 A/RES/78/800</span></li>
-            <li><b>周杰伦</b><span class="note">跳转到周杰伦歌曲页</span></li>
-            <li><b>chat</b><span class="note">匿名留言</span></li>
-            <li><b>ls</b><span class="note">图片页：林森我爱你</span></li>
-            <li><b>lzc</b><span class="note">本地视频播放页（视频 01）</span></li>
-            <li><b>love</b><span class="note">网页：GLW（Gay &amp; Lesbian Wedding Venues and Suppliers）</span></li>
-            <li><b>45</b><span class="note">测试页：哦哦</span></li>
+            <li>coffee</li>
+            <li>log</li>
+            <li>support</li>
+            <li>vs</li>
+            <li>周杰伦</li>
+            <li>chat</li>
+            <li>ls</li>
+            <li>lzc</li>
+            <li>love</li>
+            <li>45</li>
         </ul>
     </div>
 
@@ -71,7 +63,7 @@
         var lock = document.getElementById("lock");
         var content = document.getElementById("content");
         var dots = Array.prototype.slice.call(board.querySelectorAll(".dot"));
-        var seq = [], dragging = false, gestureMoved = false, current = null;
+        var seq = [], dragging = false, gestureMoved = false;
 
         function center(dot) {
             var b = board.getBoundingClientRect(), r = dot.getBoundingClientRect();
@@ -92,7 +84,7 @@
             line.setAttribute("points", pts.join(" "));
         }
         function clear() {
-            seq = []; current = null; dragging = false; gestureMoved = false;
+            seq = []; dragging = false; gestureMoved = false;
             dots.forEach(function (d) { d.classList.remove("on"); });
             board.classList.remove("wrong");
             line.setAttribute("points", "");
