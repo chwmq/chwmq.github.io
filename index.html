@@ -1065,21 +1065,56 @@ function skipIntroIfNeeded() {
     seekToFirstLyric();
 }
 
-function tryStartAudio() {
-    if (loadFailed) return;
-    if (!bgm.paused) return;
+// 第一次接触就开播：像网页游戏那样，不管手指点、划、滚，还是鼠标移动/点击/滚轮，碰到就尝试开播
+let celebrated = false;
+let lastContact = { x: (window.innerWidth || 360) / 2, y: (window.innerHeight || 640) / 2 };
+let playStarting = false;
+let lastAttempt = 0;
+
+function rememberContact(e) {
+    if (!e) return;
+    const x = Number(e.clientX);
+    const y = Number(e.clientY);
+    if (isFinite(x) && isFinite(y) && (x !== 0 || y !== 0)) {
+        lastContact.x = x;
+        lastContact.y = y;
+    }
+}
+
+function tryStartAudio(e) {
+    if (e && e.type !== 'keydown' && e.type !== 'scroll' && e.type !== 'focus') rememberContact(e);
+    if (loadFailed || !bgm.paused || playStarting) return;
+    const now = performance.now();
+    if (now - lastAttempt < 160) return;   // 轻微节流，避免鼠标划动时狂刷 play()
+    lastAttempt = now;
     skipIntroIfNeeded();
     try {
+        playStarting = true;
         const p = bgm.play();
-        if (p && p.then) p.catch(function () { /* 被浏览器自动播放策略拦住，等用户真实点击/触摸/按键后再播 */ });
-    } catch (err) { /* 忽略 */ }
+        if (p && p.then) {
+            p.then(function () {
+                playStarting = false;
+            }).catch(function () {
+                playStarting = false;   // 被浏览器策略拦住：等下一次“碰到屏幕”立刻再试
+            });
+        } else {
+            playStarting = false;
+        }
+    } catch (err) {
+        playStarting = false;
+    }
 }
 
 bgm.addEventListener('loadedmetadata', function () { audioReady = true; skipIntroIfNeeded(); tryStartAudio(); });
 bgm.addEventListener('canplay', function () { audioReady = true; skipIntroIfNeeded(); tryStartAudio(); });
-bgm.addEventListener('playing', function () { audioPlaying = true; });
-bgm.addEventListener('pause', function () { audioPlaying = false; });
-bgm.addEventListener('error', function () { loadFailed = true; audioPlaying = false; });
+bgm.addEventListener('playing', function () {
+    audioPlaying = true;
+    playStarting = false;
+    // 真正开播的瞬间飘彩色音符（不管是从点击、滑动、滚轮还是按键触发的）
+    if (!celebrated) celebrateMusicStart(lastContact.x, lastContact.y);
+});
+bgm.addEventListener('pause', function () { audioPlaying = false; playStarting = false; });
+bgm.addEventListener('error', function () { loadFailed = true; audioPlaying = false; playStarting = false; });
 // 单曲循环：每次播完也跳过前奏，从第一句歌词重新开始
 bgm.addEventListener('ended', function () {
     seekToFirstLyric();
@@ -1087,22 +1122,30 @@ bgm.addEventListener('ended', function () {
 });
 
 tryStartAudio();   // 先尝试自动播放
-// 自动播放被拦截时：页面任何地方第一次真实点击 / 触摸 / 按键都立刻开播（脚本模拟的 click 不算数，浏览器只认真实手势）
-['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'touchend', 'keydown', 'click'].forEach(function (evt) {
+
+// 触摸/滑动/滚轮/鼠标移动/点击/按键……任何接触都立刻尝试开播（浏览器只认真实手势）
+const CONTACT_EVENTS = [
+    'pointerdown', 'pointermove', 'pointerup', 'pointercancel',
+    'mousedown', 'mousemove', 'mouseup', 'mouseover',
+    'touchstart', 'touchmove', 'touchend', 'touchcancel',
+    'wheel', 'scroll', 'keydown', 'click', 'focus'
+];
+CONTACT_EVENTS.forEach(function (evt) {
     window.addEventListener(evt, tryStartAudio, { capture: true, passive: true });
+    document.addEventListener(evt, tryStartAudio, { capture: true, passive: true });
 });
 document.addEventListener('visibilitychange', function () {
     if (!document.hidden) tryStartAudio();
 });
+// 垂直滑动/拖动时浏览器可能只派发滚动事件，这里额外盯一下滚动容器，确保滑动也会开播
+window.addEventListener('scroll', tryStartAudio, { passive: true });
 
 // ===== 点击页面开始播放《园游会》时：只飘起彩色音符（不再显示光圈） =====
-let celebrated = false;
-
 function celebrateMusicStart(x, y) {
     if (celebrated) return;
     celebrated = true;
 
-    // 彩色音符从点击处向上飘起
+    // 彩色音符从触发位置向上飘起
     const notes = ['♪', '♫', '♬', '♪', '♫', '♩', '♪', '♫', '♬', '♪'];
     const noteColors = ['#ff2d8a', '#ff8a3d', '#ffd43b', '#2fd39b', '#38bdf8', '#a855f7'];
     for (let j = 0; j < 10; j++) {
@@ -1125,25 +1168,6 @@ function celebrateMusicStart(x, y) {
         anim.onfinish = anim.oncancel = function () { n.remove(); };
     }
 }
-
-// 第一次真实点击/触摸页面：尝试开播，成功后飘出彩色音符
-window.addEventListener('pointerdown', function (e) {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (audioPlaying || celebrated || loadFailed) return;
-    const cx = e.clientX;
-    const cy = e.clientY;
-    setTimeout(function () {
-        if (audioPlaying && !celebrated) celebrateMusicStart(cx, cy);
-    }, 80);
-}, { capture: true, passive: true });
-
-// 用键盘（空格/回车等）开启播放时，从屏幕中央飘出音符
-window.addEventListener('keydown', function (e) {
-    if (audioPlaying || celebrated || loadFailed) return;
-    setTimeout(function () {
-        if (audioPlaying && !celebrated) celebrateMusicStart(window.innerWidth / 2, window.innerHeight / 2);
-    }, 80);
-}, { capture: true, passive: true });
 
 // ===== 《园游会》歌词：真实 LRC 时间轴，并按音频实际时长等比校准 =====
 const lyricLine = document.querySelector('#lyricLine');
