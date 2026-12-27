@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CHANGELOG · 更新日志</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            scrollbar-width: thin;
+            scrollbar-color: #c7b3ff rgba(255, 255, 255, 0.25);
+        }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.28); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb {
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            background: linear-gradient(180deg, #ffb8c2 0%, #ffd49a 16.67%, #fff2a8 33.33%, #b4efc4 50%, #a4d2ff 66.67%, #c7b3ff 83.33%, #ffb3e2 100%);
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            background-color: #F1F5F9;
+            color: #0F172A;
+            min-height: 100vh;
+            padding: 0 clamp(12px, 4vw, 24px) clamp(28px, 6vw, 56px);
+            overflow-x: hidden;
+        }
+        /* 云海背景，与主页一致 */
+        .bg-cloudsea {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            transform: translate3d(0, 0, 0);
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            contain: layout paint style;
+            background: linear-gradient(180deg, #cfe4fb 0%, #e4f1fe 28%, #f3f9ff 50%, #e3f0fd 72%, #c9def4 100%);
+        }
+        .bg-cloudsea::before, .bg-cloudsea::after {
+            content: "";
+            position: absolute;
+            left: -20%;
+            width: 140%;
+            background-repeat: no-repeat;
+            will-change: transform;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .bg-cloudsea::before {
+            top: 6%;
+            height: 50%;
+            opacity: 0.72;
+            background:
+                radial-gradient(22% 36% at 18% 55%, #ffffff 0%, rgba(255, 255, 255, 0.85) 35%, rgba(255, 255, 255, 0) 70%),
+                radial-gradient(24% 40% at 48% 40%, #ffffff 0%, rgba(255, 255, 255, 0.8) 38%, rgba(255, 255, 255, 0) 72%),
+                radial-gradient(20% 34% at 78% 58%, #ffffff 0%, rgba(255, 255, 255, 0.85) 35%, rgba(255, 255, 255, 0) 70%);
+            animation: cloud-drift-far 34s ease-in-out infinite alternate;
+        }
+        .bg-cloudsea::after {
+            bottom: -10%;
+            height: 68%;
+            opacity: 0.95;
+            background:
+                radial-gradient(26% 42% at 10% 42%, #ffffff 0%, rgba(255, 255, 255, 0.95) 45%, rgba(255, 255, 255, 0) 74%),
+                radial-gradient(30% 48% at 34% 34%, #ffffff 0%, rgba(255, 255, 255, 0.95) 42%, rgba(255, 255, 255, 0.4) 68%, rgba(255, 255, 255, 0) 80%),
+                radial-gradient(28% 46% at 62% 48%, #ffffff 0%, rgba(255, 255, 255, 0.95) 45%, rgba(255, 255, 255, 0) 76%),
+                radial-gradient(24% 40% at 88% 36%, #ffffff 0%, rgba(255, 255, 255, 0.9) 40%, rgba(255, 255, 255, 0) 74%);
+            animation: cloud-drift-near 24s ease-in-out infinite alternate;
+        }
+        @keyframes cloud-drift-far { 0% { transform: translateX(-3%); } 100% { transform: translateX(3%); } }
+        @keyframes cloud-drift-near { 0% { transform: translateX(-2.5%) translateY(0); } 100% { transform: translateX(2.5%) translateY(-2%); } }
+
+        .wrap { position: relative; z-index: 1; width: 100%; max-width: 760px; margin: 0 auto; }
+
+        .topbar { padding: 22px 0 8px; }
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #334155;
+            font-size: 13px;
+            text-decoration: none;
+            padding: 7px 13px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .back:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.9); }
+
+        .head { text-align: center; padding: clamp(18px, 5vw, 38px) 0 clamp(18px, 4vw, 30px); }
+        .head h1 {
+            font-size: clamp(36px, 9vw, 64px);
+            font-weight: 900;
+            letter-spacing: clamp(3px, 1.2vw, 8px);
+            line-height: 1;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(90deg, #e11d48 0%, #f97316 16.67%, #eab308 33.33%, #22c55e 50%, #0ea5e9 66.67%, #6366f1 83.33%, #a855f7 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            filter: drop-shadow(0 4px 14px rgba(37, 99, 235, 0.18));
+        }
+        .head .sub { margin-top: 12px; font-size: 14px; color: #475569; letter-spacing: 1px; }
+        .legend { margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 11px; color: #64748B; }
+        .legend span {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.88);
+        }
+
+        .log { display: flex; flex-direction: column; gap: 12px; }
+
+        .entry {
+            position: relative;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.54));
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .entry:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(15, 23, 42, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.95); }
+
+        /* 不同更新类型：不同字号和层次 */
+        .entry.feat { padding: 18px 20px; border-left: 4px solid #6366f1; }
+        .entry.mid { padding: 14px 18px; border-left: 4px solid #0ea5e9; }
+        .entry.small { padding: 10px 15px; border-left: 3px solid #cbd5e1; background: linear-gradient(135deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.36)); box-shadow: 0 5px 16px rgba(15, 23, 42, 0.045); }
+        .entry.latest { box-shadow: 0 12px 30px rgba(99, 102, 241, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95); }
+
+        .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 11px; color: #64748B; line-height: 1.4; }
+        .meta .idx { color: #94A3B8; }
+        .meta .sha { padding: 1px 6px; border-radius: 5px; background: rgba(15, 23, 42, 0.06); color: #475569; }
+        .meta .date { color: #64748B; }
+        .meta .tag { padding: 1px 7px; border-radius: 999px; font-weight: 700; letter-spacing: 0.3px; }
+        .tag-feat { background: rgba(99, 102, 241, 0.14); color: #4338ca; }
+        .tag-mid { background: rgba(14, 165, 233, 0.14); color: #0369a1; }
+        .tag-small { background: rgba(100, 116, 139, 0.13); color: #475569; }
+        .meta .new { padding: 1px 6px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 9px; font-weight: 800; letter-spacing: 0.5px; }
+
+        .entry-msg { word-break: break-word; }
+        .entry-msg .kind { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-weight: 700; }
+        .entry.feat .entry-msg { margin-top: 7px; font-size: clamp(19px, 3.4vw, 23px); font-weight: 700; line-height: 1.42; color: #0F172A; }
+        .entry.feat .entry-msg .kind { color: #4f46e5; }
+        .entry.mid .entry-msg { margin-top: 5px; font-size: clamp(15px, 2.8vw, 17px); font-weight: 600; line-height: 1.52; color: #1E293B; }
+        .entry.mid .entry-msg .kind { color: #0284c7; }
+        .entry.small .entry-msg { margin-top: 3px; font-size: clamp(12.5px, 2.4vw, 13.5px); font-weight: 400; line-height: 1.55; color: #64748B; }
+        .entry.small .entry-msg .kind { color: #64748B; }
+
+        .foot { margin-top: 28px; text-align: center; }
+        .foot a { color: #64748B; font-size: 13px; text-decoration: none; border-bottom: 1px dashed #CBD5E1; padding-bottom: 2px; }
+        .foot a:hover { color: #0F172A; border-bottom-color: #0F172A; }
+
+        @media (max-width: 640px), (hover: none) and (pointer: coarse) {
+            .bg-cloudsea::before { opacity: 0.55; }
+            .bg-cloudsea::after { opacity: 0.8; }
+            .entry { backdrop-filter: none; -webkit-backdrop-filter: none; background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.7)); }
+            .entry.small { background: rgba(255, 255, 255, 0.64); }
+            .entry.feat { padding: 15px 16px; }
+            .entry.mid { padding: 12px 14px; }
+            .entry.small { padding: 9px 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-cloudsea" aria-hidden="true"></div>
+    <main class="wrap">
+        <nav class="topbar"><a class="back" href="index.html">← 返回主页</a></nav>
+        <header class="head">
+            <h1>CHANGELOG</h1>
+            <p class="sub">CHWMQ 更新日志 · 最新在最上面</p>
+            <div class="legend">
+                <span>feat 大更新 · 大字号</span>
+                <span>style / perf / fix 中更新 · 中字号</span>
+                <span>chore / revert / 文案 小更新 · 小字号</span>
+            </div>
+        </header>
+        <section class="log" aria-label="更新日志列表">
+      <article class="entry feat latest">
+        <div class="meta"><span class="idx">#0</span><span class="sha">f203776739</span><span class="date">12/27/2026 01:08:44</span><span class="tag tag-feat">feat</span><span class="new">NEW</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 页面最底部新增更新日志入口链接</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#1</span><span class="sha">79eb56eb16</span><span class="date">12/27/2026 01:05:28</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 歌词彩虹颜色平均分布；进度条改为整条满彩虹从左到右流动</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#2</span><span class="sha">02eee46826</span><span class="date">12/27/2026 00:58:36</span><span class="tag tag-small">revert</span></div>
+        <div class="entry-msg"><span class="kind">revert:</span> 播放逻辑恢复到云海背景之前，保留跳过前奏（4秒淡入）与循环</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#3</span><span class="sha">0e67f37bdb</span><span class="date">12/27/2026 00:52:27</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 暖色彩虹歌词；恢复完整前奏隐藏歌词；动态彩虹进度条</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#4</span><span class="sha">c250e2c872</span><span class="date">12/27/2026 00:48:34</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 进度条恢复原蓝青样式；歌词改为彩虹渐变</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#5</span><span class="sha">c4b376c5e2</span><span class="date">12/27/2026 00:39:48</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 进度条改为彩虹；优化滚动时云海背景卡顿</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#6</span><span class="sha">6659b4ab75</span><span class="date">12/27/2026 00:34:43</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 歌词改为整句从左到右的静态渐变，不再闪动</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#7</span><span class="sha">2905fa97af</span><span class="date">12/27/2026 00:27:23</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 删除右上角彩虹；歌词改为流动渐变色</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#8</span><span class="sha">39d1dff9ca</span><span class="date">12/27/2026 00:23:40</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 跳过前奏但保留4秒淡入；彩虹移到右上角并缩小</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#9</span><span class="sha">0cb332d369</span><span class="date">12/27/2026 00:20:30</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 云海上方加模糊彩虹，加强分页云下方阴影，歌词改蓝青配色，任何操作触发播放</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#10</span><span class="sha">67aafa9228</span><span class="date">12/27/2026 00:12:42</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 背景改为云海；修复滑动不播放（去掉 play() 挂起后的重试阻塞）</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#11</span><span class="sha">b3c1382ae9</span><span class="date">12/27/2026 00:10:27</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 恢复前奏；播放前奏时隐藏歌词，等待点击时显示“点击页面  播放《园游会》”</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#12</span><span class="sha">6d60d83a94</span><span class="date">12/27/2026 00:06:37</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 手指滑动/鼠标移动碰到页面即自动播放，开播瞬间飘音符</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#13</span><span class="sha">9a86d60450</span><span class="date">12/27/2026 00:02:00</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 点击效果改为液态玻璃波纹；右侧滚动条改为彩虹渐变样式</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#14</span><span class="sha">a7a0f88551</span><span class="date">12/27/2026 00:00:12</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 自动跳过前奏，从第一句歌词开始播放（循环也跳过前奏）</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#15</span><span class="sha">ef56ba0c61</span><span class="date">12/26/2026 23:57:46</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 点击改为整页玻璃碎裂（Voronoi 玻片 + 玻璃质感高光，落完自动恢复）</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#16</span><span class="sha">a2b7a95c8b</span><span class="date">12/26/2026 23:55:50</span><span class="tag tag-small">文案</span></div>
+        <div class="entry-msg"><span class="kind">文案:</span> 修正前奏轮播文案用词</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#17</span><span class="sha">89c9d301eb</span><span class="date">12/26/2026 23:53:53</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 删除歌词后方模糊彩虹背景；前奏改为轮播趣味提示</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#18</span><span class="sha">e9f0adff13</span><span class="date">12/26/2026 23:51:05</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 点击效果改为玻璃碎裂并复原（替换彩屑）</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#19</span><span class="sha">ea7f715f26</span><span class="date">12/26/2026 23:49:55</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 大幅加强歌词/进度条背后彩虹光晕的模糊并降低可见度</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#20</span><span class="sha">0389f33f22</span><span class="date">12/26/2026 23:48:01</span><span class="tag tag-small">revert</span></div>
+        <div class="entry-msg"><span class="kind">revert:</span> 删除音律柱元素及相关成拄样式/逻辑，进度条恢复原状</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#21</span><span class="sha">ace8ca29c8</span><span class="date">12/26/2026 23:46:26</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 小&#128169;顶字母的动画改为平滑向上位移并回落，去掉抖动/挤压回弹</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#22</span><span class="sha">b8b3363f03</span><span class="date">12/26/2026 23:44:04</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 音律柱与进度条放入同一零间距容器，柱子底部紧贴进度条上沿不留空隙</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#23</span><span class="sha">5f6ed96768</span><span class="date">12/26/2026 23:42:43</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 便便小人走到字母下方时把该字母往上顶一下（挤压回弹）</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#24</span><span class="sha">d6a582a641</span><span class="date">12/26/2026 23:40:39</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 音律柱移到进度条正上方；点击播放不再显示光圈，只保留彩色音符</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#25</span><span class="sha">4f0cae117b</span><span class="date">12/26/2026 23:39:31</span><span class="tag tag-small">chore</span></div>
+        <div class="entry-msg"><span class="kind">chore:</span> 删除示例文章，只保留真实的 vs.html 文章</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#26</span><span class="sha">c6a1577cef</span><span class="date">12/26/2026 23:37:56</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 音律柱移到输入框上沿右侧并调矮；移动端彩虹背景雾化调轻一点，颜色更清晰</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#27</span><span class="sha">623396b70c</span><span class="date">12/26/2026 23:35:04</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 点击页面开启《园游会》时新增音乐开场动效（三层发光光圈 + 七彩音符上升），播放中显示跳动的音律柱</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#28</span><span class="sha">6128da0546</span><span class="date">12/26/2026 23:30:27</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 移动端/触屏背景彩虹加重雾化（blur 18px、降饱和、opacity 0.62）</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#29</span><span class="sha">65bd048267</span><span class="date">12/26/2026 16:57:14</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 歌词改用《园游会》真实 LRC 时间轴并按音频时长等比校准（前奏 32.5s 不再提前出词）；减少粒子和重绘缓解卡顿；扩大解锁播放的真实手势监听</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#30</span><span class="sha">8322d27c4e</span><span class="date">12/26/2026 16:35:18</span><span class="tag tag-mid">perf</span></div>
+        <div class="entry-msg"><span class="kind">perf:</span> 音频改回流式边下边播（不再整首下载解码），去掉加载中提示；重新绘制蓬松云朵分页</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#31</span><span class="sha">749dbbe5cc</span><span class="date">12/26/2026 16:33:39</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 便便改为系统 &#128169; 表情 + 黑色可爱小手小腿</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#32</span><span class="sha">50bdf0a410</span><span class="date">12/26/2026 16:30:58</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 小太阳换成更小的带手脚便便，歌词跳动加强（冲击波圆环+火花+更高弹跳）</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#33</span><span class="sha">685ddd43fb</span><span class="date">12/26/2026 16:29:31</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 换为《园游会》并改用 Web Audio API 播放，歌词升级流动光晕+火花粒子</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#34</span><span class="sha">00fe004eb9</span><span class="date">12/26/2026 16:25:29</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 接入《彩虹》音频自动播放，歌词改为霓虹渐变逐字跳动并跟随音频进度</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#35</span><span class="sha">06c94ff47e</span><span class="date">12/26/2026 16:22:21</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 输入框上沿的小彩虹换成有小手小脚的笑脸小太阳</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#36</span><span class="sha">a1688b9ad0</span><span class="date">12/26/2026 16:20:22</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 歌词逐字跳动，唱到哪个字哪个字跳起并变深粉</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#37</span><span class="sha">74d6982832</span><span class="date">12/26/2026 16:19:22</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 小彩虹缩小并加上两条小腿，沿输入框上沿来回走动</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#38</span><span class="sha">3e9bdc21bb</span><span class="date">12/26/2026 16:18:13</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 去掉音频播放器，歌词按字数估算时长在输入框下方自动逐行切换</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#39</span><span class="sha">3a209d404f</span><span class="date">12/26/2026 16:15:15</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 小彩虹贴着输入框、偶尔挣扎跳起；输入框下方粉红歌词随《彩虹》音频逐行显示</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#40</span><span class="sha">24acc264f5</span><span class="date">12/26/2026 16:10:12</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 删掉云朵彩虹改为输入框上方小彩虹随机跳动；云朵再压矮</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#41</span><span class="sha">cd212350db</span><span class="date">12/26/2026 16:08:50</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 停在底部的字母点击后沿页面左/右侧滚回原位</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#42</span><span class="sha">f8e38d3660</span><span class="date">12/26/2026 16:06:59</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 彩虹斜向右、顶部加笑脸；云朵压低高度</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#43</span><span class="sha">13318e54ea</span><span class="date">12/26/2026 16:04:13</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 云彩虹只露半边并改为倾斜</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#44</span><span class="sha">eb550a75bc</span><span class="date">12/26/2026 16:01:48</span><span class="tag tag-mid">fix</span></div>
+        <div class="entry-msg"><span class="kind">fix:</span> CSS 选择器同步为 .cloud-rainbow</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#45</span><span class="sha">1115c53173</span><span class="date">12/26/2026 16:01:04</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 点云朵改为冒出彩虹（代替太阳）</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#46</span><span class="sha">be2fd8d5c7</span><span class="date">12/26/2026 15:59:03</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 去掉太阳光环，改成圆滚滚的可爱笑脸太阳</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#47</span><span class="sha">21e34f7946</span><span class="date">12/26/2026 15:57:00</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 彩虹降清晰度并七色等距；太阳带笑脸，从云朵右上角探出头</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#48</span><span class="sha">e883047689</span><span class="date">12/26/2026 15:53:58</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 彩虹更清晰；移动端标题更大、输入框收窄；云朵缩小；点云朵右上角冒太阳</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#49</span><span class="sha">054516b68b</span><span class="date">12/26/2026 15:50:21</span><span class="tag tag-mid">fix</span></div>
+        <div class="entry-msg"><span class="kind">fix:</span> 给两个朝下尖角 SVG 加类名并补全 viewBox</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#50</span><span class="sha">2ac2f099b1</span><span class="date">12/26/2026 15:47:00</span><span class="tag tag-mid">fix</span></div>
+        <div class="entry-msg"><span class="kind">fix:</span> 恢复第二个滚动尖角 SVG 的 viewBox</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#51</span><span class="sha">32377aaf10</span><span class="date">12/26/2026 15:45:32</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 每页改为 5 篇，补充示例文章展示多页云朵分页</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#52</span><span class="sha">0776ebc322</span><span class="date">12/26/2026 15:42:34</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 分页改成云朵；彩屑更清晰；字母弹完停在底部，再点才回原位</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#53</span><span class="sha">9cb78d6eca</span><span class="date">12/26/2026 15:38:58</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 字母自然下落反弹回家、悬停改抖动；删除访问次数；修复桌面端彩屑不显示</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#54</span><span class="sha">a3ff253edd</span><span class="date">12/26/2026 15:34:33</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 加速彩屑与字母动画；鼠标碰到字母也会跳动</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#55</span><span class="sha">9c10ea5515</span><span class="date">12/26/2026 15:32:44</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 点击撒彩屑、访问次数、点击标题字母掉落弹回</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#56</span><span class="sha">8f097b335b</span><span class="date">12/26/2026 15:27:59</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 彩虹更清晰（blur 10px）；石板黑配色改回</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#57</span><span class="sha">a544410fa9</span><span class="date">12/26/2026 15:26:20</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 彩虹背景降低雾化；灰黑文字与按钮调柔一档</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#58</span><span class="sha">8aae30ff98</span><span class="date">12/26/2026 15:24:44</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 尖角更扁更宽；背景换成渐变蒙化彩虹</div>
+      </article>
+      <article class="entry feat">
+        <div class="meta"><span class="idx">#59</span><span class="sha">6dd48b9b38</span><span class="date">12/26/2026 15:22:30</span><span class="tag tag-feat">feat</span></div>
+        <div class="entry-msg"><span class="kind">feat:</span> 首屏底部添加两个朝下的尖角滚动提示</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#60</span><span class="sha">6b0785cfd8</span><span class="date">12/26/2026 15:18:46</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 切换为冷雾灰 #F1F5F9 背景 + 石板黑 #0F172A 文字</div>
+      </article>
+      <article class="entry mid">
+        <div class="meta"><span class="idx">#61</span><span class="sha">1eb30b24b9</span><span class="date">12/26/2026 15:16:46</span><span class="tag tag-mid">style</span></div>
+        <div class="entry-msg"><span class="kind">style:</span> 使用霜白 #F7F7F5 背景 + 玄灰 #2B2B29 软黑，替换纯白纯黑</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#62</span><span class="sha">85c3941ebb</span><span class="date">12/26/2026 11:55:38</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Update index.html</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#63</span><span class="sha">2eee7d646c</span><span class="date">12/26/2026 11:45:16</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Update index.html</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#64</span><span class="sha">b05b03cf94</span><span class="date">12/26/2026 11:38:50</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Add files via upload</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#65</span><span class="sha">3c0417ef87</span><span class="date">12/26/2026 11:37:17</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Rename index.html to index.htmlv4.5</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#66</span><span class="sha">1fe455d825</span><span class="date">11/21/2026 14:17:45</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Update index.html</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#67</span><span class="sha">65a8cf73f1</span><span class="date">11/14/2026 11:07:16</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Update index.html</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#68</span><span class="sha">5928d7819a</span><span class="date">11/14/2026 08:24:55</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Update index.html</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#69</span><span class="sha">92fb79abd9</span><span class="date">11/14/2026 08:23:39</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Update index.html</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#70</span><span class="sha">1e37c71c97</span><span class="date">11/14/2026 07:51:24</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Update index.html</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#71</span><span class="sha">653d6b1b15</span><span class="date">11/12/2026 14:24:34</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Update index.html</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#72</span><span class="sha">98cfedecb3</span><span class="date">11/12/2026 14:23:10</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Update index.html</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#73</span><span class="sha">30c41e87c0</span><span class="date">11/12/2026 14:19:25</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Update index.html</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#74</span><span class="sha">eafd72433b</span><span class="date">11/12/2026 13:20:02</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Update index.html</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#75</span><span class="sha">319449f0d5</span><span class="date">11/12/2026 13:02:15</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Update index.html</div>
+      </article>
+      <article class="entry small">
+        <div class="meta"><span class="idx">#76</span><span class="sha">0415fee6d8</span><span class="date">12/13/2025 01:35:31</span><span class="tag tag-small">update</span></div>
+        <div class="entry-msg"><span class="kind">update:</span> Add files via upload</div>
+      </article>
+        </section>
+        <div class="foot"><a href="index.html">← 回到 CHWMQ</a></div>
+    </main>
+</body>
+</html>
