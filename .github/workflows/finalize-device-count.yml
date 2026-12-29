@@ -1,0 +1,62 @@
+name: Finalize device count
+on:
+  push:
+    branches: ["main"]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+jobs:
+  update:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Patch site device counting
+        run: |
+          python3 - <<'PY'
+          import base64, pathlib
+          new_index = base64.b64decode("ZnVuY3Rpb24gY291bnRVbmlxdWVEZXZpY2UoKXsKICB2YXIgdD1nZXREZXZpY2VJZCgpO2lmKCF0KXJldHVybjsKICB0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0oImNod21xX2RldmljZV9pZF92MiIsdCl9Y2F0Y2goZSl7fQogIGlmKGlzRGV2aWNlQ291bnRlZCh0KSlyZXR1cm47CiAgdmFyIG49ITE7dHJ5e3ZhciByPShsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgiY2h3bXFfZGV2aWNlX3BlbmRpbmdfdjIiKXx8IiIpLnNwbGl0KCJ8Iiksbz1wYXJzZUludChyWzFdfHwiMCIsMTApO249clswXT09PXQmJkRhdGUubm93KCktbzwxNTAwMCxufHxsb2NhbFN0b3JhZ2Uuc2V0SXRlbSgiY2h3bXFfZGV2aWNlX3BlbmRpbmdfdjIiLHQrInwiK0RhdGUubm93KCkpfWNhdGNoKGUpe30KICBpZihuKXJldHVybjsKICBmZXRjaChERVZJQ0VfQVBJLHtjYWNoZToibm8tc3RvcmUifSkudGhlbihmdW5jdGlvbihlKXtpZig0MDQ9PT1lLnN0YXR1cylyZXR1cm5bXTtpZighZS5vayl0aHJvdyBuZXcgRXJyb3IoImJhZCIpO3JldHVybiBlLmpzb24oKS50aGVuKGZ1bmN0aW9uKGUpe3JldHVybiBlJiZBcnJheS5pc0FycmF5KGUuaWRzKT9lLmlkcy5maWx0ZXIoZnVuY3Rpb24odCl7cmV0dXJuInN0cmluZyI9PXR5cGVvZiB0fSkuc2xpY2UoMCwzMDAwKTpbXX0pfSkudGhlbihmdW5jdGlvbihlKXtpZihlLmluZGV4T2YodCk+PTB8fGUubGVuZ3RoPj0zMDAwKXJldHVybiBtYXJrRGV2aWNlQ291bnRlZCh0KSxudWxsO2UucHVzaCh0KTtyZXR1cm4gZmV0Y2goREVWSUNFX0FQSSx7bWV0aG9kOiJQT1NUIixoZWFkZXJzOnsiQ29udGVudC1UeXBlIjoiYXBwbGljYXRpb24vanNvbiJ9LGJvZHk6SlNPTi5zdHJpbmdpZnkoe2lkczplfSksY2FjaGU6Im5vLXN0b3JlIixrZWVwYWxpdmU6ITB9KS50aGVuKGZ1bmN0aW9uKHQpe2lmKCF0Lm9rKXRocm93IG5ldyBFcnJvcigiYmFkIik7bWFya0RldmljZUNvdW50ZWQoZ2V0RGV2aWNlSWQoKSl9KX0pLmNhdGNoKGZ1bmN0aW9uKCl7dHJ5e2xvY2FsU3RvcmFnZS5yZW1vdmVJdGVtKCJjaHdtcV9kZXZpY2VfcGVuZGluZ192MiIpfWNhdGNoKGUpe319KTsKfQpjb3VudFVuaXF1ZURldmljZSgpOw==").decode()
+          new_admin = base64.b64decode("LyogLS0tLSDmtY/op4jorr7lpIfmlbDvvIhNYW50bGVEQiDorr7lpIcgSUQg5Y676YeN77yM5q+P5Y+w6K6+5aSH5Y+q6K6wIDEg5qyh77yJIC0tLS0gKi8KICAgIHZhciBERVZJQ0VfQVBJID0gImh0dHBzOi8vbWFudGxlZGIuc2gvdjIvY2h3bXEtc2l0ZS12Mi1kZXZpY2VzL2RldmljZXMiOwogICAgdmFyIGRldkxvYWRpbmcgPSBmYWxzZTsKICAgIGFzeW5jIGZ1bmN0aW9uIGxvYWREZXZpY2VTdGF0cygpIHsKICAgICAgICBpZiAoZGV2TG9hZGluZykgcmV0dXJuOwogICAgICAgIGRldkxvYWRpbmcgPSB0cnVlOwogICAgICAgIHZhciBudW0gPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiZGV2TnVtIik7CiAgICAgICAgdmFyIG5vdGUgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiZGV2Tm90ZSIpOwogICAgICAgIG51bS5jbGFzc05hbWUgPSAicHYtbnVtIHdhaXRpbmciOyBudW0udGV4dENvbnRlbnQgPSAiLS0iOwogICAgICAgIG5vdGUudGV4dENvbnRlbnQgPSAi5q2j5Zyo6K+75Y+W4oCmIjsKICAgICAgICB0cnkgewogICAgICAgICAgICB2YXIgciA9IGF3YWl0IGZldGNoKERFVklDRV9BUEkgKyAiP3Q9IiArIERhdGUubm93KCksIHsgY2FjaGU6ICJuby1zdG9yZSIgfSk7CiAgICAgICAgICAgIHZhciBpZHMgPSBbXTsKICAgICAgICAgICAgaWYgKHIuc3RhdHVzICE9PSA0MDQpIHsKICAgICAgICAgICAgICAgIGlmICghci5vaykgdGhyb3cgbmV3IEVycm9yKCJiYWQiKTsKICAgICAgICAgICAgICAgIHZhciBkID0gYXdhaXQgci5qc29uKCk7CiAgICAgICAgICAgICAgICBpZHMgPSAoZCAmJiBBcnJheS5pc0FycmF5KGQuaWRzKSkgPyBkLmlkcy5maWx0ZXIoZnVuY3Rpb24gKHgpIHsgcmV0dXJuIHR5cGVvZiB4ID09PSAic3RyaW5nIjsgfSkgOiBbXTsKICAgICAgICAgICAgfQogICAgICAgICAgICBudW0uY2xhc3NOYW1lID0gInB2LW51bSI7CiAgICAgICAgICAgIG51bS50ZXh0Q29udGVudCA9IGlkcy5sZW5ndGgudG9Mb2NhbGVTdHJpbmcoImVuLVVTIik7CiAgICAgICAgICAgIG5vdGUudGV4dENvbnRlbnQgPSAi5YWo56uZ57Sv6K6hIMK3IOaMieiuvuWkh+WOu+mHjSDCtyDmm7TmlrDkuo4gIiArIHRpbWVOb3coKTsKICAgICAgICB9IGNhdGNoIChlKSB7CiAgICAgICAgICAgIG51bS5jbGFzc05hbWUgPSAicHYtbnVtIGZhaWwiOwogICAgICAgICAgICBudW0udGV4dENvbnRlbnQgPSAi6K+75Y+W5aSx6LSlIjsKICAgICAgICAgICAgbm90ZS50ZXh0Q29udGVudCA9ICLorqHmlbDmnI3liqHmmoLmnKrlk43lupTvvIzngrnjgIzliLfmlrDjgI3ph43or5UiOwogICAgICAgIH0gZmluYWxseSB7CiAgICAgICAgICAgIGRldkxvYWRpbmcgPSBmYWxzZTsKICAgICAgICB9CiAgICB9Cg==").decode()
+
+          p = pathlib.Path("index.html")
+          s = p.read_text(encoding="utf-8")
+          start = s.index("function countUniqueDevice(){")
+          end = s.index("countUniqueDevice();", start) + len("countUniqueDevice();")
+          s = s[:start] + new_index + s[end:]
+          p.write_text(s, encoding="utf-8")
+
+          p = pathlib.Path("admin.html")
+          s = p.read_text(encoding="utf-8")
+          start = s.index("/* ---- 浏览设备数")
+          end = s.index("/* ---- 站点状态 ---- */", start)
+          s = s[:start] + new_admin + s[end:]
+          p.write_text(s, encoding="utf-8")
+
+          wf = pathlib.Path(".github/workflows/finalize-device-count.yml")
+          if wf.exists():
+              wf.unlink()
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html admin.html
+          git rm -f .github/workflows/finalize-device-count.yml
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "Fix device count dedup using server-side ID set"; fi
+          git push origin HEAD:main
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
