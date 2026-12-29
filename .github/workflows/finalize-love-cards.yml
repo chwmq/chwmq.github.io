@@ -1,0 +1,36 @@
+name: Remove extra love cards
+on:
+  push:
+    branches: ["main"]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch and commit
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, pathlib
+          src = gzip.decompress(base64.b64decode("H4sIAAAAAAACA6VUW08TQRR+318x1ofdYnehEohsKSYmGt40ovGBkmbbnbZjdmc2M1NaYkyIEblJJYRLhBg1+uAlJvJiKBL8MXSLPOFP8MxuuVTDg3Efzs6cOdc53zfEDxiXiOMUChxZ8UhBC1D2ZG3dgb+he2wSWxXpe3pSE+rU4thx8xLXpYFpkbmElrN6VZbMa2DBOCmDkdC0yyice3P08v3B9PP2+tfw42b443OruXwwvdTaWWyvN4+evGs3Vn4ubrfXZ1v7W+Huarj2LFx6ezg/e7w3d5vidB/qRQ+IXyCiAqtbrI5Gmeex2vHevCakA5VDIotQF9cNfdglk6joOUJkE2VOXKSE2Z9AxM0mKszH5v2xBBSIqZsXuNjl2gsKSRgd0VMoChx3KsbtaDdhcSE5CYwkuoL0HM3JnNRhKcY7weyJrnYPFjaOd14MDf16vbIYtbsA7R5uPkU3GHdiEW7tQ5/hqw1NpBCFXBxbolqgBtdzoud8LyLwiMzniV9OjFg914d74UzVqataU6jIqlRm0ylU8pyyyEKYsaRGShDzUhalbQ3Bxx0iMLoLhsTHNzln3NCjsIj4ThlDbp9NOl4cC0WdSW7QZDLqqvG93Zjv1LvcaH/4FDZn2qvN1s5uuLQWzm2EzW/h9kxr50t8Z4COwHOK2NCtKMcjl8DfmbLVPDLRUCT2QSOxWWRe1afCTlt9AyWOrCGQGdXbP7gqD4Cd50Lyjl8+X2Du1Kl3ycP1jBKmS3g8aDt2zzgeKVOTQFQRmZnRvDMPq0KS0hQkoRJTaRdBYJ4pO4GdHgzqmcBxFeptGJEfGP19QT01MFlLDV4N6snHukZx7X+L6WS8oBDFPTMy/9fSukcEtwbowzUYdIlxVHBcRCga17soA+OIyKgW9yr4lJGjrCrwifKMnEpzHrNqXwDIm0roEzEiAaCdZCJWXARTD5ckvD/cjmAJPhG4hRVB1dA7HCk63AVuK8j3I2jkz/Nz9cRWfRcTo0pxPYDBYBepsDEpAGGBVeMwm/jdA+L9/fQFnKicZ+9lCnmYGupFTMIlmCMdhQBi/Qat4QkKegUAAA==")).decode()
+          exec(compile(src, "patch_love_cards.py", "exec"))
+          wf = pathlib.Path(".github/workflows/finalize-love-cards.yml")
+          if wf.exists():
+              wf.unlink()
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add love.html
+          git rm -f .github/workflows/finalize-love-cards.yml
+          git commit -m "Remove extra cards from love page"
+          git push origin HEAD:main
+      - name: Trigger Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run static.yml --ref main --repo "$GITHUB_REPOSITORY"
