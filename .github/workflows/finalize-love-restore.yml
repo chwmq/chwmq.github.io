@@ -1,0 +1,36 @@
+name: Restore love cards except two removed
+on:
+  push:
+    branches: ["main"]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch and commit
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, pathlib
+          src = gzip.decompress(base64.b64decode("H4sIAAAAAAACA61WS4/bNhA+V7+C1UUWYkn2bna7Kz/QBsiml6BF+sghu1hQ0lhiQJEKSVl2iv6u3vvLOqTkR2Fvsy3qAy3NDGeG33wzIqsbqQxpqKk4y7yGLHbP8Y/4Pwq4XENcmZoHoaetNlZAi0cDGzMCkcuCiXIRtGYV3aCFVKxEI+15ZfYIorDPMRMFbEbBvGBrknOq9cIvFSuIXaJLn7Bi4VeyhujNK99Ggfxka4JCw6RYBmPSew69jtUZ0xXaBcEznP/yk0+U5LDwDc0aKoD7hCpGI04z4ByKbOtU0d66oIZGznLh2/eKFQWIhe8vva/2vzndhc2pKtBIwQojGtPoNEm6rotLuqWi4KAzRkUHhUVMx7msE902DWegdGIqiOx5Wl1h/FZD4oIcn8q6f3xkdekv5xqz2skzWpTgL++AmlZBgVChcjlHQ6JVfkilzKWC+KMugLO1igWYpKySvOrqT/0al8xUbRYz+W1NmUjQOxidWAIkA9Z9bnEHWYPgcbPwf66AvB8K8b1V+oRL6kjhc/p5iyjCQBKf6q3IfaLZZ8C8RzXd4JkLU6Xk+mLSbEIynUzW3Zgca26vnebKKV5O8MUnTrXwby5uEG5gZYV5XH1zOxSMy5xyG+wfs1/OE8T2PMaZLLZ9jf8GdA2G+su3VEjVH5W874tJfgXRgiZ//kG+M5wKQ8fkDUhVMjpU48RXH8gww7F0Jxh+YRe2nr+c3k6uyZ3CFqzIOxCUaU1FDvi8ZmvKSU2FxoZBsExFKMko50rKmiAVsTfs2iAdpSZMkLcIqOzELvshPAYfMJondE/5PW7YdG4g6A/p0LEPsdJGsWYUkhckuBf35t4E+Lhr1BdoO5imD56nkfvGEtp28HEVesVA9f+Xx5lUNHLLFMk0EPkMIQfaDYS07NvxvZOkBkEQWUo+gjFbgn4VvmD3fWolQ1pwWkrUI7CvMJJbvtwVA6ltWgdW315ePs3qc2cZaD1gP0CsDcUR/8Qkdib+Eueupf0zbHf9gZP4yH2448LBy4Mt+L7GtvgHnau/C6Og4TSHURA7298Khv90m9r5PXND3ECNEgNRLnlbC51OV2qG0f/NjnhytVIkvr2yW8PzofuD7d2tOGxmdokKpvqvT9r7m1HOShExDKPTHIQBNfvYasNWW4yIr8LsxLZXI2e+k5S0SafXzWbWUDc8UsS2bkaXyLfxFZLt+gKJ9/vheP8tK2fhkH4qs2fmEXreCucdfmQsnz8EPwiYTmx2dmjdyQ0OLM5lZyXSqhwN7dtKbnDeWl0vekg9gj+22vnSvcD+FLVt864VhtXwWimp8N4BK2M7KyV2hOCe0CUiAIZMTqamjXo66a30TKdY8em4OcrSBRLSPCPVGmevRdBlaveFHjqwn3g0GwXH14MgJF8vyMve3zlf1oq4jc4bztPRE47C0GviTmG9+8uYHpPT+1ijmN15uMSNCQcxste0EBGIloNAo7e/ALC1ii0LCgAA")).decode()
+          exec(compile(src, "patch_love_restore.py", "exec"))
+          wf = pathlib.Path(".github/workflows/finalize-love-restore.yml")
+          if wf.exists():
+              wf.unlink()
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add love.html
+          git rm -f .github/workflows/finalize-love-restore.yml
+          git commit -m "Restore love cards except One10 and Fox Hollow"
+          git push origin HEAD:main
+      - name: Trigger Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run static.yml --ref main --repo "$GITHUB_REPOSITORY"
