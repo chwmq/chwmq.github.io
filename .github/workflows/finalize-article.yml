@@ -1,0 +1,50 @@
+name: Finalize article card
+
+on:
+  push:
+    paths:
+      - '.github/workflows/finalize-article.yml'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  update:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Insert article into index.html
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          old = 'const ARTICLES=[{title:"联合国大会决议 A/RES/78/800"'
+          new = 'const ARTICLES=[{title:"林*权历史",intro:"联合国大会决议 A/RES/81/1：确认林*权的祖上曾为太监，并向皇帝表白后被贬至潮汕地区。",url:"https://chwmq.github.io/%E6%9E%97%E6%9F%90%E6%9D%83%E5%8E%86%E5%8F%B2.html"},{title:"联合国大会决议 A/RES/78/800"'
+          assert s.count(old) == 1, s.count(old)
+          p.write_text(s.replace(old, new), encoding='utf-8')
+          PY
+      - name: Commit and remove this workflow
+        run: |
+          git config user.name "CHWMQ"
+          git config user.email "chwmqwork@outlook.com"
+          git add index.html
+          git rm .github/workflows/finalize-article.yml
+          git commit -m "首页文章列表加入《林*权历史》"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
