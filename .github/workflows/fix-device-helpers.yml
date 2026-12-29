@@ -1,0 +1,55 @@
+name: Fix device helpers
+on:
+  push:
+    branches: ["main"]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+jobs:
+  update:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Insert device helper functions
+        run: |
+          python3 - <<'PY'
+          import base64, pathlib
+          helper = base64.b64decode("dmFyIERFVklDRV9BUEk9Imh0dHBzOi8vbWFudGxlZGIuc2gvdjIvY2h3bXEtc2l0ZS12Mi1kZXZpY2VzL2RldmljZXMiOwpmdW5jdGlvbiBmbnYxYUhleCh0LGUpe2Zvcih2YXIgbj1lPj4+MCxyPTA7cjx0Lmxlbmd0aDtyKyspbl49dC5jaGFyQ29kZUF0KHIpLG49TWF0aC5pbXVsKG4sMTY3Nzc2MTkpO3JldHVybihuPj4+MCkudG9TdHJpbmcoMTYpLnBhZFN0YXJ0KDgsIjAiKX0KZnVuY3Rpb24gZGV2aWNlQ2FudmFzU2lnKCl7dHJ5e3ZhciB0PWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoImNhbnZhcyIpO3Qud2lkdGg9MjQwO3QuaGVpZ2h0PTQ4O3ZhciBlPXQuZ2V0Q29udGV4dCgiMmQiKTtpZighZSlyZXR1cm4iIjtlLnRleHRCYXNlbGluZT0idG9wIixlLmZvbnQ9IjE2cHggQXJpYWwiLGUuZmlsbFN0eWxlPSIjZjYwIixlLmZpbGxSZWN0KDAsMCwxMjAsMjQpLGUuZmlsbFN0eWxlPSIjMDY5IixlLmZpbGxUZXh0KCJDSFdNUS1kZXZpY2Utc2lnbmF0dXJlIiw0LDYpLGUuc3Ryb2tlU3R5bGU9InJnYmEoMTAyLDIwNCwwLDAuNykiLGUuYmVnaW5QYXRoKCksZS5hcmMoMTgwLDI0LDE4LDAsMipNYXRoLlBJKSxlLnN0cm9rZSgpO3JldHVybiB0LnRvRGF0YVVSTCgpLnNsaWNlKC05Nil9Y2F0Y2godCl7cmV0dXJuIiJ9fQpmdW5jdGlvbiBnZXREZXZpY2VJZCgpe3ZhciB0PSIiO3RyeXt0PWxvY2FsU3RvcmFnZS5nZXRJdGVtKCJjaHdtcV9kZXZpY2VfaWRfdjIiKXx8IiJ9Y2F0Y2goZSl7fWlmKCF0KXt2YXIgZT1kb2N1bWVudC5jb29raWUubWF0Y2goLyg/Ol58O1xzKiljaHdtcV9kZXZpY2VfaWRfdjI9KFteO10rKS8pO2UmJih0PWRlY29kZVVSSUNvbXBvbmVudChlWzFdKSl9aWYodClyZXR1cm4gdDt2YXIgbj1uYXZpZ2F0b3Iscj1zY3JlZW4saT0iIjt0cnl7aT1JbnRsLkRhdGVUaW1lRm9ybWF0KCkucmVzb2x2ZWRPcHRpb25zKCkudGltZVpvbmV8fCIifWNhdGNoKGUpe312YXIgYT1bci53aWR0aCsieCIrci5oZWlnaHQrIngiKyhyLmNvbG9yRGVwdGh8fDApLE1hdGgucm91bmQoMTAwKih3aW5kb3cuZGV2aWNlUGl4ZWxSYXRpb3x8MSkpLzEwMCxuLnBsYXRmb3JtfHwiIixuLmxhbmd1YWdlfHwiIiwobi5sYW5ndWFnZXN8fFtdKS5qb2luKCIsIiksaSxuLmhhcmR3YXJlQ29uY3VycmVuY3l8fDAsbi5kZXZpY2VNZW1vcnl8fDAsbi5tYXhUb3VjaFBvaW50c3x8MCxuLnVzZXJBZ2VudERhdGEmJm4udXNlckFnZW50RGF0YS5wbGF0Zm9ybXx8IiIsZGV2aWNlQ2FudmFzU2lnKCldLmpvaW4oInwiKTtyZXR1cm4iZCIrZm52MWFIZXgoYSwyMTY2MTM2MjYxKStmbnYxYUhleChhLnNwbGl0KCIiKS5yZXZlcnNlKCkuam9pbigiIiksMjI0NjgyMjUxOSl9CmZ1bmN0aW9uIG1hcmtEZXZpY2VDb3VudGVkKHQpe3RyeXtsb2NhbFN0b3JhZ2Uuc2V0SXRlbSgiY2h3bXFfZGV2aWNlX2NvdW50ZWRfdjIiLHQpLGxvY2FsU3RvcmFnZS5yZW1vdmVJdGVtKCJjaHdtcV9kZXZpY2VfcGVuZGluZ192MiIpfWNhdGNoKGUpe310cnl7ZG9jdW1lbnQuY29va2llPSJjaHdtcV9kZXZpY2VfY291bnRlZF92Mj0iK2VuY29kZVVSSUNvbXBvbmVudCh0KSsiOyBtYXgtYWdlPTMxNTM2MDAwMDsgcGF0aD0vOyBTYW1lU2l0ZT1MYXgiKyhsb2NhdGlvbi5wcm90b2NvbD09PSJodHRwczoiPyI7IFNlY3VyZSI6IiIpfWNhdGNoKGUpe319CmZ1bmN0aW9uIGlzRGV2aWNlQ291bnRlZCh0KXt0cnl7aWYobG9jYWxTdG9yYWdlLmdldEl0ZW0oImNod21xX2RldmljZV9jb3VudGVkX3YyIik9PT10KXJldHVybiEwfWNhdGNoKGUpe312YXIgZT1kb2N1bWVudC5jb29raWUubWF0Y2goLyg/Ol58O1xzKiljaHdtcV9kZXZpY2VfY291bnRlZF92Mj0oW147XSspLyk7cmV0dXJuISFlJiZkZWNvZGVVUklDb21wb25lbnQoZVsxXSk9PT10fQo=").decode()
+          p = pathlib.Path("index.html")
+          s = p.read_text(encoding="utf-8")
+          marker = "function countUniqueDevice(){"
+          if "var DEVICE_API=" not in s:
+              s = s.replace(marker, helper + marker, 1)
+              p.write_text(s, encoding="utf-8")
+              print("helper inserted")
+          else:
+              print("helper already present")
+          wf = pathlib.Path(".github/workflows/fix-device-helpers.yml")
+          if wf.exists():
+              wf.unlink()
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git rm -f .github/workflows/fix-device-helpers.yml
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "Add device fingerprint helper functions"; fi
+          git push origin HEAD:main
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
