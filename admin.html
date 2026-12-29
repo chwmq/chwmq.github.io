@@ -156,6 +156,11 @@
     .row-status.unknown { color: var(--warn); }
     .row-status.checking { color: #94a3b8; }
     .row-status.checking::before { animation: blink .9s ease-in-out infinite; }
+    .row-metrics { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; line-height: 1.15; }
+    .row-clicks { font-family: var(--mono); font-size: 10px; color: var(--sub); white-space: nowrap; }
+    .row-clicks.ok { color: #475569; }
+    .row-clicks.bad { color: var(--bad); }
+    .row-clicks.checking { color: #94a3b8; animation: blink .9s ease-in-out infinite; }
     @keyframes blink { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
     .icon-btn {
         flex: none; display: inline-flex; align-items: center; justify-content: center;
@@ -262,7 +267,7 @@
 
     <section class="card sec" aria-label="点击统计">
         <div class="sec-head">
-            <span class="sec-title">点击统计</span>
+            <span class="sec-title">其他点击</span>
             <span class="sec-meta" id="clickMeta">全站同步 · 读取中…</span>
         </div>
         <ul class="health-list" id="clickList"></ul>
@@ -439,7 +444,10 @@
                     '<span class="code-name">' + escapeHtml(item.code) + '</span>' +
                     '<span class="code-intro">' + escapeHtml(item.intro) + '</span>' +
                 '</a>' +
-                '<span class="row-status checking">检测中</span>' +
+                '<span class="row-metrics">' +
+                    '<span class="row-status checking">检测中</span>' +
+                    '<span class="row-clicks checking" title="全站点击次数读取中">点击 …</span>' +
+                '</span>' +
                 '<button class="icon-btn copy-btn" type="button" data-copy="' + escapeAttr(item.code) + '" aria-label="复制暗号 ' + escapeAttr(item.code) + '">复制</button>' +
                 '<a class="icon-btn open-btn" href="' + href + '" aria-label="打开 ' + escapeAttr(item.code) + '">↗</a>' +
             '</li>';
@@ -644,9 +652,6 @@
     var CLICK_ITEMS = [
         { key: "search-submit", label: "搜索提交（按钮 / 回车）" },
         { key: "search-404", label: "搜索 404 未找到" },
-        { key: "open-coffee", label: "暗号打开 coffee" },
-        { key: "open-support", label: "暗号打开 support" },
-        { key: "open-lzc", label: "暗号打开 lzc" },
         { key: "link-coffee", label: "首页 COFFEE 链接" },
         { key: "btn-play", label: "播放按钮" },
         { key: "btn-lyric-pause", label: "歌词区点击暂停 / 继续" },
@@ -724,6 +729,33 @@
         else meta.textContent = "全站合计 " + total + " · 更新于 " + timeNow();
         clickLoading = false;
     }
+    var codeClickLoading = false;
+    async function loadCodeClicks() {
+        if (codeClickLoading) return;
+        codeClickLoading = true;
+        var nodes = document.querySelectorAll("#codeList .row-clicks");
+        Array.prototype.forEach.call(nodes, function (el) {
+            el.className = "row-clicks checking";
+            el.textContent = "点击 …";
+            el.title = "全站点击次数读取中";
+        });
+        var results = await Promise.all(CODES.map(function (item) { return fetchOneClickRetry("open-" + item.code); }));
+        CODES.forEach(function (item, idx) {
+            var el = nodes[idx];
+            if (!el) return;
+            var res = results[idx];
+            if (res && res.ok) {
+                el.className = "row-clicks ok";
+                el.textContent = "点击 " + res.value + " 次";
+                el.title = "暗号 " + item.code + " 全站累计点击 " + res.value + " 次";
+            } else {
+                el.className = "row-clicks bad";
+                el.textContent = "点击 --";
+                el.title = "暗号点击次数读取失败，点「刷新」重试";
+            }
+        });
+        codeClickLoading = false;
+    }
 
     /* ---- 搜索过滤 ---- */
     function applyFilter() {
@@ -791,6 +823,7 @@
         clockTimer = setInterval(updateThemeClock, 1000);
         runChecks();
         loadClickStats();
+        loadCodeClicks();
         loadDeviceStats();
 
         document.getElementById("filterInput").addEventListener("input", applyFilter);
@@ -799,6 +832,7 @@
             refreshPv();
             runChecks();
             loadClickStats();
+            loadCodeClicks();
             loadDeviceStats();
             toast("已刷新");
         });
