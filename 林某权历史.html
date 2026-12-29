@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>林*权历史</title>
+<style>
+  :root{
+    --ink:#111;
+    --paper:#fff;
+    --desk:#e9e9e7;
+    --serif:"Times New Roman","Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","SimSun","宋体",serif;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--desk);-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--desk);
+    color:var(--ink);
+    font-family:var(--serif);
+    display:flex;
+    justify-content:center;
+    padding:30px 14px 52px;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .page{
+    width:100%;
+    max-width:840px;
+    background:var(--paper);
+    padding:38px clamp(24px,5.4vw,68px) 30px;
+    box-shadow:0 2px 10px rgba(0,0,0,.16),0 18px 46px rgba(0,0,0,.09);
+  }
+  /* ===== 联合国公文页眉 ===== */
+  .head-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:18px;
+    padding:0 6px 6px;
+    line-height:1.2;
+  }
+  .head-top .un{
+    font-size:17px;
+    font-weight:600;
+    letter-spacing:6px;
+  }
+  .head-top .symbol{
+    font-family:"Times New Roman","Liberation Serif",serif;
+    font-size:16px;
+    letter-spacing:.2px;
+    white-space:nowrap;
+  }
+  .rule{
+    height:1px;
+    margin:0;
+    background:var(--ink);
+    border:0;
+  }
+  .head-main{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:12px 0 8px;
+  }
+  .emblem-wrap{
+    --emblem-w:76px;
+    width:var(--emblem-w);
+    aspect-ratio:165/129;
+    flex:none;
+    overflow:hidden;
+    position:relative;
+  }
+  .emblem{
+    display:block;
+    width:calc(var(--emblem-w) * 503 / 165);
+    max-width:none;
+    height:auto;
+    position:absolute;
+    left:0;
+    top:0;
+    filter:grayscale(1) brightness(0);
+  }
+  .organ{
+    font-size:30px;
+    font-weight:600;
+    letter-spacing:8px;
+    line-height:1;
+    white-space:nowrap;
+  }
+  .dist{
+    margin-left:auto;
+    font-size:13.5px;
+    line-height:1.5;
+    white-space:nowrap;
+  }
+  .dist .en{
+    font-family:"Times New Roman","Liberation Serif",serif;
+  }
+  .head-rule-2{margin-bottom:42px;}
+
+  /* ===== 会议信息 ===== */
+  .doc-meta{
+    padding:0;
+    font-size:15px;
+    line-height:1.75;
+  }
+  .doc-meta p{margin:0;}
+  .doc-meta .agenda-title{
+    font-weight:700;
+    margin-top:2px;
+  }
+  .resolution-date{
+    margin:34px 0 20px;
+    text-align:center;
+    font-size:18px;
+    font-weight:600;
+    letter-spacing:.5px;
+  }
+  .adopted{
+    margin:0 0 28px 40px;
+    font-size:14px;
+    line-height:1.6;
+  }
+  .resolution-title{
+    margin:0 0 28px;
+    font-size:16.5px;
+    font-weight:700;
+    line-height:1.5;
+  }
+  .resolution-title .num{
+    display:inline-block;
+    margin-right:10px;
+  }
+
+  /* ===== 决议正文 ===== */
+  .body p{
+    margin:0 0 11px;
+    font-size:15.5px;
+    line-height:1.88;
+    text-align:justify;
+    text-justify:inter-ideograph;
+  }
+  .body .organ-line{
+    font-weight:700;
+    margin:0 0 12px 2em;
+  }
+  .preambular{
+    padding-left:2em;
+  }
+  .preambular .kw,.operative .kw{
+    font-weight:700;
+  }
+  .operative{
+    display:flex;
+    gap:8px;
+    padding-left:0;
+  }
+  .operative .op-num{
+    flex:none;
+    width:1.8em;
+    text-align:right;
+  }
+  .operative .op-text{
+    flex:1;
+    min-width:0;
+  }
+
+  /* ===== 页脚 ===== */
+  .doc-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:16px;
+    margin-top:44px;
+    padding-top:9px;
+    border-top:1px solid var(--ink);
+    font-size:13px;
+    line-height:1.55;
+  }
+  .doc-footer .meeting{
+    white-space:nowrap;
+  }
+  .doc-footer .page-no{
+    white-space:nowrap;
+  }
+
+  @media (max-width:640px){
+    body{padding:10px 6px 26px;}
+    .page{padding:22px 18px 20px;box-shadow:0 1px 6px rgba(0,0,0,.12);}
+    .head-top{padding:0 2px 5px;gap:8px;}
+    .head-top .un{font-size:13px;letter-spacing:4px;}
+    .head-top .symbol{font-size:12.5px;}
+    .head-main{gap:8px;padding:9px 0 6px;}
+    .emblem-wrap{--emblem-w:48px;}
+    .organ{font-size:22px;letter-spacing:6px;}
+    .dist{font-size:10.5px;}
+    .head-rule-2{margin-bottom:20px;}
+    .doc-meta{font-size:12.5px;line-height:1.7;}
+    .resolution-date{margin:24px 0 14px;font-size:15.5px;}
+    .adopted{margin:0 0 18px 1em;font-size:12px;}
+    .resolution-title{margin-bottom:20px;font-size:14px;}
+    .body p{font-size:14px;line-height:1.82;margin-bottom:9px;}
+    .preambular{padding-left:1.2em;}
+    .body .organ-line{margin-left:1.2em;}
+    .operative{gap:4px;}
+    .operative .op-num{width:1.4em;}
+    .doc-footer{margin-top:28px;font-size:10.5px;}
+  }
+  @media print{
+    html,body{background:#fff;padding:0;}
+    .page{max-width:none;box-shadow:none;padding:20mm 24mm 14mm;}
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="head-top">
+      <span class="un">联合国</span>
+      <span class="symbol">A/RES/81/1</span>
+    </div>
+    <hr class="rule">
+    <div class="head-main">
+      <span class="emblem-wrap"><img class="emblem" src="https://www.un.org/sites/un2.un.org/files/logo_ht.svg" alt="联合国徽标"></span>
+      <div class="organ">大会</div>
+      <div class="dist">
+        <div class="en">Distr.: General</div>
+        <div>2026年12月29日</div>
+      </div>
+    </div>
+    <hr class="rule head-rule-2">
+  </header>
+
+  <section class="doc-meta" aria-label="会议信息">
+    <p>第八十一届会议</p>
+    <p>议程项目 19(b)</p>
+    <p class="agenda-title">林*权历史</p>
+  </section>
+
+  <h1 class="resolution-date">2026年12月29日大会决议</h1>
+  <p class="adopted">[根据第一委员会的报告(A/81/xxx)通过]</p>
+  <h2 class="resolution-title"><span class="num">81/1.</span>林*权历史</h2>
+
+  <article class="body">
+    <p class="organ-line">大会，</p>
+
+    <p class="preambular"><span class="kw">回顾</span>其关于林*权同学在体育赛事中取得领先的第78/800号决议，</p>
+    <p class="preambular"><span class="kw">注意到</span>林*权家族口述史记载，其先祖曾在宫中任职，身份为太监，</p>
+    <p class="preambular"><span class="kw">又注意到</span>该先祖在长期侍奉皇帝期间，逐渐对皇帝产生爱慕之情，</p>
+    <p class="preambular"><span class="kw">震惊地注意到</span>该先祖于某日御前向皇帝当面表白，致使皇帝震怒，</p>
+    <p class="preambular"><span class="kw">确认</span>皇帝随后下旨，将该先祖贬至潮汕地区，</p>
+    <p class="preambular"><span class="kw">强调</span>潮汕地区自此成为林*权家族历史叙事中的重要地点，</p>
+    <p class="preambular"><span class="kw">认识到</span>该历史传说属于林*权家族记忆的一部分，应以客观和审慎的态度加以对待，</p>
+
+    <p class="operative"><span class="op-num">1.</span><span class="op-text"><span class="kw">确认</span>林*权的祖上是太监；</span></p>
+    <p class="operative"><span class="op-num">2.</span><span class="op-text"><span class="kw">注意到</span>该先祖曾对皇帝怀有爱慕之心；</span></p>
+    <p class="operative"><span class="op-num">3.</span><span class="op-text"><span class="kw">进一步注意到</span>该先祖曾向皇帝表白；</span></p>
+    <p class="operative"><span class="op-num">4.</span><span class="op-text"><span class="kw">表示遗憾</span>皇帝对此事感到愤怒；</span></p>
+    <p class="operative"><span class="op-num">5.</span><span class="op-text"><span class="kw">确认</span>皇帝随即将该先祖贬至潮汕地区；</span></p>
+    <p class="operative"><span class="op-num">6.</span><span class="op-text"><span class="kw">决定</span>将上述事件列入林*权家族史；</span></p>
+    <p class="operative"><span class="op-num">7.</span><span class="op-text"><span class="kw">鼓励</span>各会员国及有关学术机构对该历史传说进行严谨研究；</span></p>
+    <p class="operative"><span class="op-num">8.</span><span class="op-text"><span class="kw">请</span>秘书长向大会第八十一届会议提交关于本决议执行情况的报告；</span></p>
+    <p class="operative"><span class="op-num">9.</span><span class="op-text"><span class="kw">决定</span>继续审议本事项。</span></p>
+  </article>
+
+  <footer class="doc-footer">
+    <div class="meeting">第55次全体会议<br>2026年12月29日</div>
+    <div class="page-no">1/1</div>
+  </footer>
+</main>
+</body>
+</html>
