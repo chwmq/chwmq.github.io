@@ -1,0 +1,36 @@
+name: Finalize love direct media
+on:
+  push:
+    branches: ["main"]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch and commit
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, pathlib
+          src = gzip.decompress(base64.b64decode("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")).decode()
+          exec(compile(src, "patch_love_direct.py", "exec"))
+          wf = pathlib.Path(".github/workflows/finalize-love-direct.yml")
+          if wf.exists():
+              wf.unlink()
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add love.html assets/love
+          git rm -f .github/workflows/finalize-love-direct.yml
+          git commit -m "Make love page images direct and remove blocking external assets"
+          git push origin HEAD:main
+      - name: Trigger Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run static.yml --ref main --repo "$GITHUB_REPOSITORY"
