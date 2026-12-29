@@ -96,6 +96,25 @@
         margin-bottom: 14px;
     }
     .pv-card { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 18px 16px; flex-wrap: wrap; }
+    .pv-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .pv-detail-btn { height: 28px; padding: 0 10px; font-size: 11px; }
+    .modal[hidden] { display: none !important; }
+    .modal { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal__mask { position: absolute; inset: 0; background: rgba(15,23,42,.46); }
+    .modal__panel { position: relative; z-index: 1; width: min(680px, 100%); max-height: min(84vh, 720px); display: flex; flex-direction: column; background: #fff; border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 24px 70px rgba(15,23,42,.28); overflow: hidden; }
+    .modal__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+    .modal__meta { padding: 10px 16px; font-size: 12px; color: var(--sub); border-bottom: 1px solid var(--line); }
+    .dev-list { list-style: none; overflow: auto; padding: 4px 16px 14px; }
+    .dev-item { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 12px; line-height: 1.55; }
+    .dev-item:last-child { border-bottom: none; }
+    .dev-item-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .dev-index { font-family: var(--mono); font-size: 11px; color: var(--sub); }
+    .dev-badge { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--sub); }
+    .dev-badge.new { color: var(--ok); border-color: rgba(22,163,74,.35); background: rgba(22,163,74,.06); }
+    .dev-kv { color: #334155; word-break: break-all; }
+    .dev-kv b { font-family: var(--mono); font-weight: 700; color: var(--ink); }
+    .dev-ua { margin-top: 4px; color: #64748b; word-break: break-all; font-size: 11px; }
+    .dev-empty { padding: 24px 0; text-align: center; color: var(--sub); }
     .pv-left { min-width: 0; }
     .pv-label { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--ink); }
     .pv-sub { margin-top: 7px; font-size: 12px; line-height: 1.5; color: var(--sub); }
@@ -262,7 +281,10 @@
             <div class="pv-label">浏览设备数</div>
             <div class="pv-sub" id="devNote">正在读取…</div>
         </div>
-        <div class="pv-num waiting" id="devNum">--</div>
+        <div class="pv-right">
+            <div class="pv-num waiting" id="devNum">--</div>
+            <button class="btn pv-detail-btn" id="devDetailBtn" type="button">详情</button>
+        </div>
     </section>
 
     <section class="card sec" aria-label="点击统计">
@@ -308,6 +330,18 @@
 
 <!-- 不蒜子计数挂载点（隐藏，仅借用其 site_pv 数值） -->
 <div id="busuanzi_container_site_pv" style="display:none;position:absolute;left:-9999px;top:-9999px;visibility:hidden" aria-hidden="true"><span id="busuanzi_value_site_pv">--</span></div>
+
+<div class="modal" id="devModal" hidden>
+    <div class="modal__mask" id="devModalMask"></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="devModalTitle">
+        <div class="modal__head">
+            <span class="sec-title" id="devModalTitle">浏览设备详情</span>
+            <button class="btn" id="devModalClose" type="button">关闭</button>
+        </div>
+        <div class="modal__meta" id="devModalMeta">读取中…</div>
+        <ul class="dev-list" id="devList"></ul>
+    </div>
+</div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -558,7 +592,75 @@
             devLoading = false;
         }
     }
-/* ---- 站点状态 ---- */
+    var devDetailOpen = false;
+    function fmtDeviceTime(ms) {
+        if (!ms) return "未记录";
+        var d = new Date(ms);
+        if (isNaN(d.getTime())) return "未记录";
+        return d.getFullYear() + "/" + pad2(d.getMonth() + 1) + "/" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+    }
+    function closeDevModal() {
+        document.getElementById("devModal").hidden = true;
+        document.body.style.overflow = "";
+        devDetailOpen = false;
+    }
+    async function loadDeviceDetails() {
+        var metaEl = document.getElementById("devModalMeta");
+        var list = document.getElementById("devList");
+        metaEl.textContent = "正在读取设备记录…";
+        list.innerHTML = '<li class="dev-empty">读取中…</li>';
+        try {
+            var r = await fetch(DEVICE_API + "?t=" + Date.now(), { cache: "no-store" });
+            var d = { ids: [], fps: {}, meta: {} };
+            if (r.status !== 404) {
+                if (!r.ok) throw new Error("bad");
+                d = (await r.json()) || d;
+            }
+            var ids = Array.isArray(d.ids) ? d.ids.filter(function (x) { return typeof x === "string"; }) : [];
+            var fps = (d.fps && typeof d.fps === "object") ? d.fps : {};
+            var metas = (d.meta && typeof d.meta === "object") ? d.meta : {};
+            metaEl.textContent = "共 " + ids.length + " 台设备 · 最新记录在前 · 更新于 " + timeNow();
+            if (!ids.length) {
+                list.innerHTML = '<li class="dev-empty">暂无设备记录</li>';
+                return;
+            }
+            var html = "";
+            ids.slice().reverse().forEach(function (id, idx) {
+                var m = (metas[id] && typeof metas[id] === "object") ? metas[id] : null;
+                var fp = fps[id] || (id.charAt(0) === "d" && id.length === 17 ? id : "");
+                var isNew = id.indexOf("-") !== -1 || id.charAt(0) !== "d";
+                html += '<li class="dev-item">' +
+                    '<div class="dev-item-head"><span class="dev-index">#' + (idx + 1) + '</span>' +
+                    '<span class="dev-badge ' + (isNew ? "new" : "") + '">' + (isNew ? "随机 UUID" : "旧版指纹") + '</span>' +
+                    '<span class="dev-index">' + (m ? "记录于 " + escapeHtml(fmtDeviceTime(m.time)) : "无附加信息") + '</span>' +
+                    '</div>' +
+                    '<div class="dev-kv"><b>设备编号</b> ' + escapeHtml(id) + '</div>' +
+                    '<div class="dev-kv"><b>指纹 ID</b> ' + escapeHtml(fp || "未记录") + '</div>';
+                if (m) {
+                    var bits = [];
+                    if (m.platform) bits.push("平台 " + m.platform);
+                    if (m.screen) bits.push("屏幕 " + m.screen);
+                    if (m.lang) bits.push("语言 " + m.lang);
+                    if (m.tz) bits.push("时区 " + m.tz);
+                    if (m.dpr) bits.push("DPR " + m.dpr);
+                    if (m.touch !== undefined) bits.push("触控 " + m.touch);
+                    if (m.cpu) bits.push("CPU " + m.cpu + " 核");
+                    if (m.mem) bits.push("内存档 " + m.mem + "GB");
+                    if (bits.length) html += '<div class="dev-kv"><b>设备信息</b> ' + escapeHtml(bits.join(" · ")) + '</div>';
+                    if (m.ua) html += '<div class="dev-ua"><b>UA</b> ' + escapeHtml(m.ua) + '</div>';
+                } else {
+                    html += '<div class="dev-ua">没有记录附加设备信息（仅保存了设备编号和指纹）。</div>';
+                }
+                html += '</li>';
+            });
+            list.innerHTML = html;
+        } catch (e) {
+            metaEl.textContent = "读取失败 · 点「详情」重试";
+            list.innerHTML = '<li class="dev-empty">设备详情读取失败</li>';
+        }
+    }
+
+    /* ---- 站点状态 ---- */
     function themeInfo() {
         var o = null;
         try { o = localStorage.getItem("chwmq_theme_override"); } catch (e) {}
@@ -827,6 +929,18 @@
         loadDeviceStats();
 
         document.getElementById("filterInput").addEventListener("input", applyFilter);
+        document.getElementById("devDetailBtn").addEventListener("click", function () {
+            if (devDetailOpen) return;
+            devDetailOpen = true;
+            document.getElementById("devModal").hidden = false;
+            document.body.style.overflow = "hidden";
+            loadDeviceDetails();
+        });
+        document.getElementById("devModalClose").addEventListener("click", closeDevModal);
+        document.getElementById("devModalMask").addEventListener("click", closeDevModal);
+        document.addEventListener("keydown", function (ev) {
+            if (ev.key === "Escape" && !document.getElementById("devModal").hidden) closeDevModal();
+        });
 
         document.getElementById("refreshBtn").addEventListener("click", function () {
             refreshPv();

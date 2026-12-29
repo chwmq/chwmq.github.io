@@ -86,8 +86,9 @@ function markCountedV3(t){try{localStorage.setItem(DEVICE_COUNTED_V3,t),localSto
 function legacyUuid(t){var e="";try{e=localStorage.getItem("chwmq_device_counted_v2")||""}catch(n){}if(!e)e=readCookie("chwmq_device_counted_v2");return e&&e===t?t:""}
 function pendingCheck(t){try{var e=(localStorage.getItem(DEVICE_PENDING_V3)||"").split("|"),n=parseInt(e[1]||"0",10);if(e[0]===t&&Date.now()-n<15000)return!0;localStorage.setItem(DEVICE_PENDING_V3,t+"|"+Date.now())}catch(e){}return!1}
 function clearPending(){try{localStorage.removeItem(DEVICE_PENDING_V3)}catch(e){}}
-async function getDeviceDoc(){var t=await fetch(DEVICE_API,{cache:"no-store"});if(404===t.status)return{ids:[],fps:{}};if(!t.ok)throw new Error("bad");var e=await t.json(),n=[],r={};return e&&Array.isArray(e.ids)&&(n=e.ids.filter(function(t){return"string"==typeof t}).slice(0,3000)),e&&e.fps&&"object"==typeof e.fps&&Object.keys(e.fps).forEach(function(t){"string"==typeof e.fps[t]&&(r[t]=e.fps[t])}),{ids:n,fps:r}}
-function postDeviceDoc(t){return fetch(DEVICE_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:t.ids,fps:t.fps}),cache:"no-store",keepalive:!0}).then(function(t){if(!t.ok)throw new Error("bad");return t.json().catch(function(){return null})})}
+async function getDeviceDoc(){var t=await fetch(DEVICE_API,{cache:"no-store"});if(404===t.status)return{ids:[],fps:{},meta:{}};if(!t.ok)throw new Error("bad");var e=await t.json(),n=[],r={},i={};return e&&Array.isArray(e.ids)&&(n=e.ids.filter(function(t){return"string"==typeof t}).slice(0,3000)),e&&e.fps&&"object"==typeof e.fps&&Object.keys(e.fps).forEach(function(t){"string"==typeof e.fps[t]&&(r[t]=e.fps[t])}),e&&e.meta&&"object"==typeof e.meta&&Object.keys(e.meta).forEach(function(t){e.meta[t]&&"object"==typeof e.meta[t]&&(i[t]=e.meta[t])}),{ids:n,fps:r,meta:i}}
+function postDeviceDoc(t){return fetch(DEVICE_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:t.ids,fps:t.fps,meta:t.meta||{}}),cache:"no-store",keepalive:!0}).then(function(t){if(!t.ok)throw new Error("bad");return t.json().catch(function(){return null})})}
+function getDeviceMeta(){var t={time:Date.now()};try{t.tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}try{t.platform=navigator.userAgentData&&navigator.userAgentData.platform||navigator.platform||"",t.platformRaw=navigator.platform||""}catch(e){}try{t.lang=navigator.language||"",t.langs=(navigator.languages||[]).slice(0,3).join(",")}catch(e){}try{t.screen=screen.width+"×"+screen.height,t.dpr=Math.round(100*(window.devicePixelRatio||1))/100}catch(e){}try{t.touch=navigator.maxTouchPoints||0,t.cpu=navigator.hardwareConcurrency||0,t.mem=navigator.deviceMemory||0}catch(e){}try{t.ua=(navigator.userAgent||"").slice(0,160)}catch(e){}return t}
 async function countUniqueDevice(){
   var t=getDeviceId(),e=storageAvailable(),n=readUuidLocal();
   if(!n){try{n=await readUuidIdb()}catch(r){}n&&e&&saveUuidLocal(n)}
@@ -101,7 +102,7 @@ async function countUniqueDevice(){
       if(a.ids.indexOf(n)>=0){r=!0,markCountedV3(n);break}
       if((n===t||!e)&&a.ids.indexOf(t)>=0){n=t,e&&(saveUuidLocal(n),saveUuidIdb(n)),r=!0,markCountedV3(n);break}
       if(a.ids.length>=3000){r=!0,markCountedV3(n);break}
-      a.ids.push(n),a.fps[n]=t,await postDeviceDoc(a);
+      a.ids.push(n),a.fps[n]=t,a.meta||(a.meta={}),Object.keys(a.meta).length<180&&!a.meta[n]&&(a.meta[n]=getDeviceMeta()),await postDeviceDoc(a);
       var i=await getDeviceDoc();
       if(i.ids.indexOf(n)>=0){r=!0,markCountedV3(n);break}
       a=i
