@@ -1,0 +1,36 @@
+name: Move New Year garland to homepage
+on:
+  push:
+    branches: ["main"]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch and commit
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, pathlib
+          src = gzip.decompress(base64.b64decode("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")).decode()
+          exec(compile(src, "patch_home_newyear.py", "exec"))
+          wf = pathlib.Path(".github/workflows/finalize-home-newyear.yml")
+          if wf.exists():
+              wf.unlink()
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html love.html
+          git rm -f .github/workflows/finalize-home-newyear.yml
+          git commit -m "Move New Year garbland from love page to homepage"
+          git push origin HEAD:main
+      - name: Trigger Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run static.yml --ref main --repo "$GITHUB_REPOSITORY"
