@@ -521,7 +521,8 @@
         initPv();
     }
 
-    /* ---- 浏览设备数（Abacus device-count，每台设备只记 1 次） ---- */
+    /* ---- 浏览设备数（MantleDB 设备 ID 去重，每台设备只记 1 次） ---- */
+    var DEVICE_API = "https://mantledb.sh/v2/chwmq-site-v2-devices/devices";
     var devLoading = false;
     async function loadDeviceStats() {
         if (devLoading) return;
@@ -530,20 +531,26 @@
         var note = document.getElementById("devNote");
         num.className = "pv-num waiting"; num.textContent = "--";
         note.textContent = "正在读取…";
-        var res = await fetchOneClickRetry("device-count");
-        devLoading = false;
-        if (res && res.ok) {
+        try {
+            var r = await fetch(DEVICE_API + "?t=" + Date.now(), { cache: "no-store" });
+            var ids = [];
+            if (r.status !== 404) {
+                if (!r.ok) throw new Error("bad");
+                var d = await r.json();
+                ids = (d && Array.isArray(d.ids)) ? d.ids.filter(function (x) { return typeof x === "string"; }) : [];
+            }
             num.className = "pv-num";
-            num.textContent = res.value.toLocaleString("en-US");
-            note.textContent = "全站累计 · 每台设备只计 1 次 · 更新于 " + timeNow();
-        } else {
+            num.textContent = ids.length.toLocaleString("en-US");
+            note.textContent = "全站累计 · 按设备去重 · 更新于 " + timeNow();
+        } catch (e) {
             num.className = "pv-num fail";
             num.textContent = "读取失败";
             note.textContent = "计数服务暂未响应，点「刷新」重试";
+        } finally {
+            devLoading = false;
         }
     }
-
-    /* ---- 站点状态 ---- */
+/* ---- 站点状态 ---- */
     function themeInfo() {
         var o = null;
         try { o = localStorage.getItem("chwmq_theme_override"); } catch (e) {}
