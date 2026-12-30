@@ -1,0 +1,32 @@
+name: tmp-sync-bugrename
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-sync-bugrename.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: download
+        run: |
+          set -e
+          curl -fsSL --retry 3 --max-time 180 -o /tmp/bugrename.tar.gz https://envs.sh/D0szUn4A.gz
+          echo "eeb7c04d96603a025489eb3a6162c18f39898bf8d8591cc9605924c38b4db0b5  /tmp/bugrename.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/bugrename.tar.gz -C "$GITHUB_WORKSPACE"
+      - name: commit
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/tmp-sync-bugrename.yml
+          git rm -f bug2.html
+          git add bug.html "高市早苗公开报道中的争议事件编年（1994—2026）.html"
+          git status --short
+          git commit -m "Rename bug2 to bug.html and move old bug page to article title"
+          git push origin HEAD:main
