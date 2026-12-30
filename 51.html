@@ -469,69 +469,80 @@
     var bridge = document.getElementById('heartBridge');
     if(!bridge) return;
     var colors = ['#db5c71','#e88c9d','#f0afbc','#c95068'];
-    var lock = 0;
+    var cards = [
+      document.querySelector('.parent--dad'),
+      document.querySelector('.parent--mom'),
+      document.querySelector('.id-card')
+    ].filter(Boolean);
+    if(!cards.length) return;
+    var active = false;
 
-    function centerOf(el){
-      var r = el.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    function pointInCard(card){
+      var r = card.getBoundingClientRect();
+      var padX = Math.min(18, r.width * 0.16);
+      var padY = Math.min(14, r.height * 0.2);
+      return {
+        x: r.left + padX + Math.random() * Math.max(1, r.width - padX * 2),
+        y: r.top + padY + Math.random() * Math.max(1, r.height - padY * 2)
+      };
     }
 
-    bridge.addEventListener('click', function(){
-      var now = Date.now();
-      if(now - lock < 300) return;
-      lock = now;
-
+    function spawnTo(card){
       var br = bridge.getBoundingClientRect();
       var ox = br.left + br.width / 2;
       var oy = br.top + br.height / 2;
+      var t = pointInCard(card);
+      var dx = t.x - ox;
+      var dy = t.y - oy;
 
-      var targets = [
-        document.querySelector('.parent--dad'),
-        document.querySelector('.parent--mom'),
-        document.querySelector('.id-card')
-      ].filter(Boolean).map(centerOf);
-      if(!targets.length) return;
+      var h = document.createElement('span');
+      h.className = 'burst-heart';
+      h.textContent = '♥';
+      h.style.color = colors[Math.floor(Math.random() * colors.length)];
+      h.style.fontSize = (24 + Math.random() * 10).toFixed(1) + 'px';
+      bridge.appendChild(h);
 
-      var perTarget = 8;
-      var total = targets.length * perTarget;
-      for(var i = 0; i < total; i++){
-        var t = targets[i % targets.length];
+      var endR = (Math.random() * 30 - 15).toFixed(0) + 'deg';
+      var peakS = (1.06 + Math.random() * 0.16).toFixed(2);
+      var endS = (0.86 + Math.random() * 0.18).toFixed(2);
+      var popX = dx * 0.16 + (Math.random() * 22 - 11);
+      var popY = dy * 0.10 - (10 + Math.random() * 12);
+      var midR = (parseFloat(endR) * 0.3).toFixed(0) + 'deg';
 
-        var jx = (Math.random() * 60 - 30);
-        var jy = (Math.random() * 32 - 16);
-        var dx = t.x + jx - ox;
-        var dy = t.y + jy - oy;
+      var anim = h.animate([
+        { transform: 'translate(-50%,-50%) scale(.35) rotate(0deg)', opacity: 0, offset: 0 },
+        { transform: 'translate(calc(-50% + ' + popX.toFixed(1) + 'px), calc(-50% + ' + popY.toFixed(1) + 'px)) scale(' + peakS + ') rotate(' + midR + ')', opacity: 1, offset: .16 },
+        { transform: 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px)) scale(' + endS + ') rotate(' + endR + ')', opacity: 1, offset: .82 },
+        { transform: 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + (dy - 10).toFixed(1) + 'px)) scale(1.16) rotate(' + endR + ')', opacity: 0, offset: 1 }
+      ], {
+        duration: 820 + Math.random() * 220,
+        easing: 'cubic-bezier(.2,.68,.28,1)',
+        fill: 'both'
+      });
+      anim.onfinish = function(){ h.remove(); };
+    }
 
-        var h = document.createElement('span');
-        h.className = 'burst-heart';
-        h.textContent = '♥';
-        h.style.color = colors[i % colors.length];
-        h.style.fontSize = (16 + Math.random() * 6).toFixed(1) + 'px';
-        bridge.appendChild(h);
-
-        var popX = dx * 0.2 + (Math.random() * 16 - 8);
-        var popY = dy * 0.12 - (8 + Math.random() * 8);
-        var endR = (Math.random() * 24 - 12).toFixed(0) + 'deg';
-        var peak = (1.04 + Math.random() * 0.14).toFixed(2);
-        var endS = (0.78 + Math.random() * 0.24).toFixed(2);
-        var midR = (parseFloat(endR) * 0.35).toFixed(0) + 'deg';
-
-        var anim = h.animate([
-          { transform: 'translate(-50%,-50%) scale(.3) rotate(0deg)', opacity: 0, offset: 0 },
-          { transform: 'translate(calc(-50% + ' + popX.toFixed(1) + 'px), calc(-50% + ' + popY.toFixed(1) + 'px)) scale(' + peak + ') rotate(' + midR + ')', opacity: 1, offset: .18 },
-          { transform: 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px)) scale(' + endS + ') rotate(' + endR + ')', opacity: 1, offset: .84 },
-          { transform: 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + (dy - 3).toFixed(1) + 'px)) scale(1.12) rotate(' + endR + ')', opacity: 0, offset: 1 }
-        ], {
-          duration: 500 + Math.random() * 160,
-          delay: Math.floor(i / 3) * 24 + (i % 3) * 4,
-          easing: 'cubic-bezier(.22,.68,.3,1)',
-          fill: 'both'
-        });
-
-        anim.onfinish = (function(node){
-          return function(){ node.remove(); };
-        })(h);
+    bridge.addEventListener('click', function(){
+      if(active) return;
+      active = true;
+      var start = performance.now();
+      var duration = 6000;
+      var tickMs = 110;
+      var nextAt = start;
+      function step(now){
+        if(now - start >= duration){
+          active = false;
+          return;
+        }
+        var guard = 0;
+        while(now >= nextAt && now - start < duration && guard < 4){
+          cards.forEach(function(card){ spawnTo(card); });
+          nextAt += tickMs;
+          guard++;
+        }
+        requestAnimationFrame(step);
       }
+      requestAnimationFrame(step);
     });
   })();
 </script>
