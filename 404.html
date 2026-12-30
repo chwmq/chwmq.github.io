@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>404 · 页面不存在</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    color: #0f172a;
+    background:
+      radial-gradient(ellipse 70% 55% at 20% 22%, rgba(255,255,255,.72), transparent 62%),
+      radial-gradient(ellipse 65% 50% at 80% 78%, rgba(255,255,255,.55), transparent 64%),
+      linear-gradient(180deg, #b4d2f0 0, #cbe2f8 28%, #e4f0fc 50%, #c8dff6 72%, #aac9e9 100%);
+  }
+  .wrap {
+    width: min(460px, 100%);
+    text-align: center;
+  }
+  .big {
+    font-family: "Arial Black", Impact, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: clamp(84px, 24vw, 132px);
+    font-weight: 900;
+    line-height: .9;
+    letter-spacing: 4px;
+    color: #1e293b;
+  }
+  h1 {
+    margin: 18px 0 8px;
+    font-size: clamp(20px, 5.6vw, 26px);
+    font-weight: 700;
+    letter-spacing: .03em;
+  }
+  p {
+    font-size: 14px;
+    line-height: 1.75;
+    color: #475569;
+  }
+  form {
+    display: flex;
+    width: min(340px, 100%);
+    margin: 24px auto 0;
+    border: 2px solid #1e293b;
+    border-radius: 4px;
+    background: rgba(248,250,252,.9);
+    overflow: hidden;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0 14px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 15px;
+    color: #0f172a;
+  }
+  input::placeholder { color: #94a3b8; }
+  button {
+    flex: none;
+    width: 56px;
+    border: 0;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 20px;
+    cursor: pointer;
+    transition: background .18s ease;
+  }
+  button:hover { background: #334155; }
+  .home {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 6px 4px;
+    font-size: 13px;
+    color: #475569;
+    text-decoration: none;
+    border-bottom: 1px dashed #94a3b8;
+    transition: color .18s ease, border-color .18s ease;
+  }
+  .home:hover { color: #0f172a; border-color: #0f172a; }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="big" aria-hidden="true">404</div>
+    <h1>页面不存在</h1>
+    <p>你访问的页面不存在，或者暗号输错了。</p>
+    <form id="codeForm" autocomplete="off">
+      <input id="codeInput" type="text" placeholder="输入暗号再试一次" aria-label="输入暗号" spellcheck="false">
+      <button type="submit" aria-label="前往">→</button>
+    </form>
+    <a class="home" href="/">返回首页</a>
+  </main>
+  <script>
+    (function () {
+      var form = document.getElementById('codeForm');
+      var input = document.getElementById('codeInput');
+      if (!form || !input) return;
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = input.value.trim().replace(/\.html?$/i, '');
+        if (!name) { input.focus(); return; }
+        location.href = '/' + encodeURIComponent(name) + '.html';
+      });
+    })();
+  </script>
+</body>
+</html>
