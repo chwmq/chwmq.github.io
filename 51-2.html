@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#e8ebef">
+<meta name="theme-color" content="#e5e5e5">
 <title>通知書 · 日本移民局</title>
 <link rel="icon" href="./favicon.ico">
 <style>
   :root{
-    --desk:#e6e9ed;
-    --paper:#f7f0d4;
-    --ink:#1d1c19;
-    --faded:#4e4a40;
-    --red:#c53a2d;
+    --desk:#e5e5e5;
+    --paper:#f4eed8;
+    --ink:#1a1916;
+    --sub:#3b372e;
+    --faded:#5f594b;
+    --hair:#a9a18c;
+    --red:#b03a30;
     --mincho:"MS PMincho","Yu Mincho","Hiragino Mincho ProN","Noto Serif JP","Noto Serif CJK JP","Noto Serif SC","Songti SC","SimSun",serif;
     --gothic:"Yu Gothic","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans SC","Microsoft YaHei",sans-serif;
     --sans:"PingFang SC","Noto Sans SC","Microsoft YaHei",Arial,sans-serif;
@@ -22,339 +24,300 @@
   body{
     margin:0;
     min-height:100vh;
-    padding:24px 14px 48px;
+    padding:20px 14px 42px;
     background:
-      radial-gradient(circle at 10% 0%, rgba(255,255,255,.55), transparent 34%),
-      radial-gradient(circle at 92% 100%, rgba(197,206,218,.65), transparent 38%),
+      radial-gradient(circle at 12% 0%, rgba(255,255,255,.6), transparent 36%),
+      radial-gradient(circle at 90% 100%, rgba(0,0,0,.07), transparent 38%),
       var(--desk);
     color:var(--ink);
     font-family:var(--sans);
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{width:100%;max-width:800px;margin:0 auto;}
+  .wrap{width:100%;max-width:760px;margin:0 auto;}
   .topbar{
     display:flex;
     align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    padding:2px 4px 14px;
-    font-size:13px;
-    color:#5b6676;
+    padding:2px 2px 12px;
   }
   .back{
     display:inline-flex;
     align-items:center;
     gap:5px;
-    padding:7px 13px;
-    border-radius:999px;
-    border:1px solid rgba(29,28,25,.14);
-    background:rgba(255,255,255,.7);
+    padding:3px 2px;
     text-decoration:none;
-    color:#3d434d;
-    transition:background .2s ease,transform .2s ease;
+    color:#55514a;
+    font-size:12.5px;
+    border-bottom:1px solid transparent;
+    transition:color .2s ease,border-color .2s ease;
   }
-  .back:hover{background:#fff;transform:translateY(-1px);}
-  .mark{font-size:11px;letter-spacing:.2em;color:#7a8594;font-weight:600;}
+  .back:hover{color:#1a1916;border-color:#1a1916;}
 
-  /* ===== 明信片式通知書 ===== */
+  /* ===== 日本入管「通知書」明信片模板 ===== */
   .postcard{
     position:relative;
+    padding:34px clamp(18px,5.2vw,48px) 26px;
     background-color:var(--paper);
     background-image:
-      linear-gradient(0deg,rgba(255,255,255,.18),rgba(255,255,255,.18)),
-      repeating-linear-gradient(92deg,rgba(120,102,58,.035) 0,rgba(120,102,58,.035) 1px,transparent 1px,transparent 5px);
-    padding:36px clamp(22px,5.6vw,56px) 28px;
-    box-shadow:0 2px 7px rgba(55,46,25,.16),0 20px 46px rgba(55,46,25,.16);
-    border-radius:2px;
+      repeating-linear-gradient(93deg,rgba(90,75,40,.03) 0,rgba(90,75,40,.03) 1px,transparent 1px,transparent 5px),
+      repeating-linear-gradient(3deg,rgba(90,75,40,.022) 0,rgba(90,75,40,.022) 1px,transparent 1px,transparent 7px);
+    box-shadow:0 2px 7px rgba(50,43,25,.18),0 18px 42px rgba(50,43,25,.16);
+    border-radius:1px;
     font-family:var(--mincho);
     color:var(--ink);
   }
   .postcard::before{
     content:"";
     position:absolute;
-    inset:10px;
-    border:1px solid rgba(70,58,30,.08);
+    inset:0;
     pointer-events:none;
+    box-shadow:inset 0 0 36px rgba(90,75,40,.07);
   }
+  ruby{ruby-position:over;}
+  rt{
+    font-size:.42em;
+    font-weight:400;
+    letter-spacing:0;
+    color:inherit;
+    line-height:1;
+  }
+
   .ref-line{
-    display:flex;
-    justify-content:flex-end;
-    gap:12px;
-    margin:0 0 8px;
+    margin:0 0 2px;
+    text-align:right;
     font-family:var(--gothic);
-    font-size:10.5px;
+    font-size:9.5px;
     letter-spacing:.08em;
     color:var(--faded);
   }
   .notice-title{
-    margin:0 0 22px;
+    margin:0 0 14px;
     text-align:center;
-    font-family:var(--mincho);
-    font-size:clamp(27px,5vw,36px);
-    line-height:1.25;
+    font-size:clamp(27px,5vw,37px);
+    line-height:1.6;
     font-weight:700;
-    letter-spacing:.36em;
-    text-indent:.36em;
-    color:#151411;
+    letter-spacing:.3em;
+    text-indent:.3em;
   }
-  .lead{
-    margin:0;
-    font-size:15px;
-    line-height:1.95;
-    letter-spacing:.04em;
+  .notice-title rt{font-size:.3em;letter-spacing:0;}
+  .addressee{
+    margin:0 0 10px;
+    text-align:right;
+    font-size:14px;
+    letter-spacing:.1em;
+    line-height:1.6;
   }
-  .lead strong{
-    font-weight:700;
-    padding:0 2px;
-    background:linear-gradient(transparent 66%,rgba(197,58,45,.18) 66%);
-  }
-  .name-line{
-    margin:8px 0 0;
-    font-size:15px;
-    line-height:1.95;
-    letter-spacing:.05em;
-  }
-  .name-line .name{
-    display:inline-block;
-    min-width:116px;
-    padding:0 10px 1px;
-    border-bottom:1.5px solid var(--ink);
-    text-align:center;
-    font-size:18px;
-    font-weight:700;
-    letter-spacing:.12em;
-  }
-  .name-line .honor{font-size:14px;}
-  .name-line .ruby{font-size:10px;color:var(--faded);letter-spacing:.06em;margin-left:4px;}
+  .addressee .honor{font-size:12px;margin-left:3px;}
 
-  .result-line{
-    margin:13px 0 0;
-    font-size:15.5px;
-    line-height:1.95;
-    letter-spacing:.04em;
-    font-weight:700;
-  }
-  .result-line .ok{
-    display:inline-block;
-    margin:0 4px;
-    padding:0 9px;
-    color:var(--red);
-    border:2px solid var(--red);
-    border-radius:2px;
-    line-height:1.45;
-    transform:rotate(-1.5deg);
-    letter-spacing:.16em;
-  }
-  .result-cn{
-    margin:5px 0 0;
-    font-family:var(--sans);
-    font-size:11.5px;
-    line-height:1.8;
-    color:#5e5749;
-    letter-spacing:.03em;
-  }
-
-  .come{
-    margin-top:20px;
-  }
-  .come p{
+  .body-text{
     margin:0;
     font-size:14.5px;
-    line-height:1.95;
-    letter-spacing:.04em;
+    line-height:2.15;
+    letter-spacing:.03em;
+    text-align:justify;
+    text-justify:inter-character;
   }
-  .date-stamp{
+  .body-text + .body-text{margin-top:3px;}
+  .fill{
     display:inline-block;
-    margin:0 4px;
-    padding:0 6px;
-    color:var(--red);
-    border-bottom:2px solid rgba(197,58,45,.55);
+    padding:0 7px;
+    border-bottom:1px solid var(--ink);
     font-weight:700;
-    letter-spacing:.08em;
+    letter-spacing:.05em;
+    line-height:1.55;
   }
-  .counter-box{
-    margin:10px auto 9px;
-    padding:8px 12px;
-    max-width:470px;
+  .result-strong{
+    display:block;
+    margin:6px 0 3px;
+    padding:6px 0;
+    font-weight:700;
+    font-size:15px;
+    line-height:2.05;
+    border-top:1px solid var(--hair);
+    border-bottom:1px solid var(--hair);
+  }
+  .approve{
+    display:inline-block;
+    margin:0 3px;
+    padding:0 5px;
+    border:1.8px solid var(--red);
+    color:var(--red);
+    line-height:1.42;
+    letter-spacing:.08em;
+    transform:rotate(-1.2deg);
+  }
+  .approve rt{font-size:.4em;}
+  .result-cn{
+    margin:4px 0 0;
+    font-family:var(--sans);
+    font-size:11px;
+    line-height:1.8;
+    color:var(--faded);
+    letter-spacing:.02em;
+  }
+  .date-fill{
+    display:inline-block;
+    padding:0 6px 2px;
+    border-bottom:1.6px solid var(--ink);
+    font-weight:700;
+    letter-spacing:.06em;
+    line-height:1.55;
+  }
+  .window-fill{
+    display:inline-block;
+    margin:3px 0;
+    padding:2px 10px;
     border:2px solid var(--red);
-    text-align:center;
     color:var(--red);
-    font-size:clamp(15px,3vw,19px);
     font-weight:700;
-    letter-spacing:.08em;
-    line-height:1.6;
-    background:rgba(255,255,255,.16);
+    font-size:15px;
+    letter-spacing:.06em;
+    line-height:1.65;
+    background:rgba(255,255,255,.14);
   }
-  .come .small{
-    font-size:12.5px;
-    line-height:1.9;
-    color:#3f3a31;
+  .warn{
+    display:block;
+    margin-top:3px;
+    font-weight:700;
+    color:var(--red);
+    text-decoration:underline;
+    text-underline-offset:3px;
+    text-decoration-thickness:1px;
   }
 
   .bring{
     margin-top:17px;
-    padding:14px 16px 12px;
-    border:1.5px dashed rgba(29,28,25,.75);
+    padding:12px 16px 11px;
+    border:1.5px dashed #2a2823;
   }
   .bring-title{
-    margin:0 0 7px;
+    margin:0 0 5px;
     text-align:center;
-    font-size:14px;
+    font-size:14.5px;
     font-weight:700;
-    letter-spacing:.16em;
+    letter-spacing:.14em;
+    line-height:1.9;
   }
-  .bring-grid{
-    display:flex;
-    align-items:flex-start;
-    justify-content:space-between;
-    gap:18px;
-  }
-  .bring ol{
-    list-style:none;
-    margin:0;
-    padding:0;
-    flex:1;
-    min-width:0;
-    columns:1;
-  }
-  .bring li{
-    display:flex;
-    gap:8px;
+  .bring-row{
+    display:grid;
+    grid-template-columns:22px minmax(105px,150px) 1fr;
     align-items:baseline;
+    gap:2px 4px;
     font-size:14px;
     line-height:1.95;
-    letter-spacing:.04em;
+    letter-spacing:.03em;
   }
-  .bring li .num{
-    flex:none;
-    width:16px;
-    font-family:var(--gothic);
-    font-weight:700;
-    font-size:12px;
-  }
-  .fee{
-    flex:none;
-    padding-top:2px;
+  .bring-row .num{
     font-family:var(--gothic);
     font-size:13px;
-    line-height:2.05;
-    letter-spacing:.04em;
+    font-weight:700;
+  }
+  .bring-row .fee{
+    font-family:var(--gothic);
+    font-size:13px;
+    letter-spacing:.02em;
     white-space:nowrap;
   }
-  .fee .box{
+  .bring-row .fee .box{
     display:inline-block;
-    width:13px;
-    height:13px;
-    margin-right:4px;
-    border:1.3px solid var(--ink);
-    vertical-align:-2px;
+    width:12px;
+    height:12px;
+    margin-right:3px;
+    border:1.2px solid var(--ink);
+    vertical-align:-1px;
   }
+  .bring-row .fee .box + span + .box{margin-left:12px;}
 
   .time-note{
-    margin:14px 0 0;
+    margin:12px 0 0;
     text-align:center;
     color:var(--red);
-    font-size:13px;
+    font-size:12.5px;
     font-weight:700;
-    letter-spacing:.09em;
-    line-height:1.7;
+    letter-spacing:.08em;
+    line-height:1.9;
   }
 
   .notes{
-    margin-top:13px;
-    font-family:var(--gothic);
-    font-size:11.5px;
-    line-height:1.82;
-    color:#292620;
+    margin-top:11px;
+    font-size:11px;
+    line-height:1.85;
     letter-spacing:.01em;
+    text-align:justify;
+    color:#24211b;
   }
   .notes p{margin:0;}
-  .notes p + p{margin-top:5px;}
+  .notes p + p{margin-top:4px;}
   .notes b{font-weight:700;}
 
-  .sign-row{
-    position:relative;
+  .issue-row{
     display:flex;
     align-items:flex-end;
     justify-content:space-between;
     gap:16px;
-    margin-top:22px;
-    padding-top:8px;
-    min-height:92px;
+    margin-top:17px;
+    padding-top:6px;
   }
-  .sign-left{
-    font-size:12.5px;
-    line-height:1.9;
-    letter-spacing:.04em;
-    color:#353129;
+  .issue-date{
+    flex:1;
+    font-size:16px;
+    letter-spacing:.22em;
+    line-height:1.8;
+    text-align:center;
+    padding-left:76px;
   }
-  .sign-left .date{font-weight:700;letter-spacing:.1em;color:#1e1c18;}
-  .sign-left .authority{margin-top:2px;}
-  .seal{
-    width:94px;
-    height:94px;
-    flex:none;
-    margin:0 18px 0 0;
-    transform:rotate(-6deg);
-    opacity:.82;
-    mix-blend-mode:multiply;
+  .issue-date .era{
+    font-size:.72em;
+    letter-spacing:.12em;
+    margin-right:2px;
   }
-  .seal svg{display:block;width:100%;height:100%;}
-  .doc-foot{
-    display:flex;
-    justify-content:space-between;
-    gap:12px;
-    margin-top:10px;
-    padding-top:8px;
-    border-top:1px solid rgba(29,28,25,.22);
+  .issue-authority{
+    margin-top:2px;
     font-family:var(--gothic);
     font-size:10px;
-    letter-spacing:.08em;
-    color:#625c50;
+    letter-spacing:.1em;
+    color:var(--faded);
   }
+  .seal{
+    width:86px;
+    height:86px;
+    flex:none;
+    transform:rotate(-5deg);
+    opacity:.78;
+    mix-blend-mode:multiply;
+    margin-bottom:-2px;
+  }
+  .seal svg{display:block;width:100%;height:100%;}
 
-  .disclaimer{
-    margin:10px 0 0;
-    text-align:center;
-    font-size:11px;
-    color:#7b8491;
-    letter-spacing:.04em;
-  }
-  .foot{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    flex-wrap:wrap;
-    padding:18px 4px 0;
-    font-size:12.5px;
-    color:#5f6c7c;
-  }
-  .foot a{color:#44505f;text-decoration:none;border-bottom:1px solid rgba(68,80,95,.3);padding-bottom:1px;}
-  .foot a:hover{color:#172033;border-color:#172033;}
-
-  @media (max-width:560px){
-    body{padding:14px 10px 36px;}
-    .postcard{padding:26px 16px 22px;}
-    .postcard::before{inset:6px;}
-    .notice-title{margin-bottom:18px;letter-spacing:.26em;text-indent:.26em;}
-    .lead,.name-line{font-size:13.5px;}
-    .name-line .name{min-width:96px;font-size:16.5px;}
-    .result-line{font-size:14px;}
-    .result-cn{font-size:11px;}
-    .come p{font-size:13px;}
-    .counter-box{font-size:14px;padding:7px 6px;}
-    .come .small{font-size:11.5px;}
-    .bring{padding:12px 10px 10px;}
-    .bring-grid{flex-direction:column;gap:4px;}
-    .bring li{font-size:13px;line-height:1.85;}
-    .fee{font-size:12px;padding-left:24px;line-height:1.9;}
-    .time-note{font-size:11.5px;letter-spacing:.03em;}
-    .notes{font-size:10.5px;line-height:1.78;}
-    .sign-row{min-height:82px;}
-    .seal{width:80px;height:80px;margin-right:2px;}
-    .sign-left{font-size:11.5px;}
-    .foot{justify-content:center;text-align:center;}
+  @media (max-width:600px){
+    body{padding:12px 9px 34px;}
+    .postcard{padding:24px 13px 20px;}
+    .ref-line{font-size:8.5px;}
+    .notice-title{margin-bottom:10px;letter-spacing:.2em;text-indent:.2em;}
+    .addressee{font-size:13px;margin-bottom:8px;}
+    .body-text{font-size:13px;line-height:2.05;letter-spacing:.01em;text-align:left;}
+    rt{font-size:.38em;}
+    .result-strong{font-size:13.5px;line-height:2;}
+    .result-cn{font-size:10.5px;}
+    .window-fill{font-size:13.5px;padding:2px 7px;}
+    .bring{padding:10px 10px 9px;margin-top:14px;}
+    .bring-title{font-size:13.5px;}
+    .bring-row{
+      grid-template-columns:20px 1fr;
+      font-size:13px;
+      line-height:1.9;
+    }
+    .bring-row .fee{
+      grid-column:2;
+      font-size:11.5px;
+      line-height:1.85;
+      padding-bottom:2px;
+    }
+    .bring-row .fee .box + span + .box{margin-left:8px;}
+    .time-note{font-size:10.5px;letter-spacing:.02em;}
+    .notes{font-size:10px;line-height:1.8;}
+    .issue-date{font-size:14px;letter-spacing:.12em;padding-left:28px;}
+    .seal{width:72px;height:72px;}
+    .issue-authority{font-size:9.5px;}
   }
 </style>
 </head>
@@ -362,83 +325,75 @@
 <div class="wrap">
   <header class="topbar">
     <a class="back" href="./51.html">← 返回 51</a>
-    <span class="mark">51 · 家族档案 / 02</span>
   </header>
 
   <main class="postcard" aria-label="日本移民局通知書">
-    <p class="ref-line"><span>申請受付番号　JP-51-2026-1230</span></p>
+    <p class="ref-line">申請受付番号　JP-51-2026-1230</p>
 
-    <h1 class="notice-title">通知書</h1>
+    <h1 class="notice-title"><ruby>通<rt>つう</rt></ruby>　<ruby>知<rt>ち</rt></ruby>　<ruby>書<rt>しょ</rt></ruby></h1>
 
-    <p class="lead">あなたの申請（<strong>国籍変更申請</strong>）の結果をお知らせします。</p>
+    <p class="addressee">林某权<span class="honor">殿</span></p>
 
-    <p class="name-line">
-      申請者　<span class="name">林某权</span><span class="honor">殿</span>
+    <p class="body-text">
+      あなたの（<span class="fill">国籍変更　第 JP-51-2026-1230 号</span>）<ruby>申請<rt>しんせい</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>をお<ruby>知<rt>し</rt></ruby>らせします。
     </p>
 
-    <p class="result-line">審査の結果、日本国籍から中華人民共和国国籍への変更を<span class="ok">許可</span>します。</p>
-    <p class="result-cn">审查结果：许可。准予将国籍由日本国籍变更为中华人民共和国国籍（中国国籍）。</p>
+    <p class="result-strong">
+      <ruby>審査<rt>しんさ</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>、<ruby>日本<rt>にほん</rt></ruby><ruby>国籍<rt>こくせき</rt></ruby>から<ruby>中華人民共和国<rt>ちゅうかじんみんきょうわこく</rt></ruby><ruby>国籍<rt>こくせき</rt></ruby>への<ruby>変更<rt>へんこう</rt></ruby>を<span class="approve"><ruby>許可<rt>きょか</rt></ruby></span>します。
+    </p>
+    <p class="result-cn">审查结果：许可。准予将国籍由日本国籍变更为中华人民共和国国籍（中国国籍），自 2026年12月30日 起生效。</p>
 
-    <div class="come">
-      <p><span class="date-stamp">2026年12月30日</span>までに、下記の窓口へおいでください。</p>
-      <div class="counter-box">2階 A1窓口（午前9時～午後4時）</div>
-      <p class="small">この日までに来ることができないときは、必ず事前に連絡してください。国籍変更の効力は、2026年12月30日から生じます。</p>
-    </div>
+    <p class="body-text">
+      <span class="date-fill">2026年12月30日</span>までに
+      <span class="window-fill">2階 A1窓口（午前9時～午後4時）</span>に<ruby>来<rt>き</rt></ruby>てください。この<ruby>日<rt>ひ</rt></ruby>までに<ruby>来<rt>く</rt></ruby>ることができないときは、<ruby>必<rt>かなら</rt></ruby>ず<ruby>連絡<rt>れんらく</rt></ruby>してください。
+      <span class="warn"><ruby>在留期限<rt>ざいりゅうきげん</rt></ruby>から2か<ruby>月<rt>げつ</rt></ruby>を<ruby>過<rt>す</rt></ruby>ぎると、<ruby>日本<rt>にほん</rt></ruby>に<ruby>滞在<rt>たいざい</rt></ruby>することができなくなります。</span>
+    </p>
 
     <div class="bring">
-      <div class="bring-title">持ってくるもの</div>
-      <div class="bring-grid">
-        <ol>
-          <li><span class="num">1</span><span>パスポート</span></li>
-          <li><span class="num">2</span><span>在留カード</span></li>
-          <li><span class="num">3</span><span>収入印紙</span></li>
-          <li><span class="num">4</span><span>申請受付票</span></li>
-          <li><span class="num">5</span><span>このハガキ</span></li>
-        </ol>
-        <div class="fee">
-          <div><span class="box"></span>4,000円</div>
-          <div><span class="box"></span>1,200円</div>
-        </div>
+      <div class="bring-title"><ruby>持<rt>も</rt></ruby>ってくるもの</div>
+      <div class="bring-row">
+        <span class="num">1</span><span>パスポート</span><span class="fee"></span>
+      </div>
+      <div class="bring-row">
+        <span class="num">2</span><span><ruby>在留<rt>ざいりゅう</rt></ruby>カード</span><span class="fee"></span>
+      </div>
+      <div class="bring-row">
+        <span class="num">3</span><span><ruby>収入印紙<rt>しゅうにゅういんし</rt></ruby></span>
+        <span class="fee"><span class="box"></span><span>4,000円</span><span class="box"></span><span>1,200円</span></span>
+      </div>
+      <div class="bring-row">
+        <span class="num">4</span><span><ruby>申請受付票<rt>しんせいうけつけひょう</rt></ruby></span><span class="fee"></span>
+      </div>
+      <div class="bring-row">
+        <span class="num">5</span><span>このハガキ</span><span class="fee"></span>
       </div>
     </div>
 
-    <p class="time-note">☆受付時間　午前9時から午後4時（土日祝を除く）☆</p>
+    <p class="time-note">☆<ruby>受付時間<rt>うけつけじかん</rt></ruby>　<ruby>午前<rt>ごぜん</rt></ruby>9<ruby>時<rt>じ</rt></ruby>から<ruby>午後<rt>ごご</rt></ruby>4<ruby>時<rt>じ</rt></ruby>（<ruby>土日祝<rt>どにちしゅく</rt></ruby>を<ruby>除<rt>のぞ</rt></ruby>く。）☆</p>
 
     <div class="notes">
-      <p><b>◆注意◆</b> 本人が来てください。本人が16歳未満のときは、本人の親又はお母さんが結果を受け取ることができます。</p>
-      <p>申請したあとに事情が変わったとき（例えば、仕事を辞めたときや結婚したときなど）は、すぐに連絡してください。連絡をしないで許可を受け、その後に事情が変わったことがわかると、国籍変更が取り消されることがあります。</p>
+      <p><b>◇注意◇</b>　<ruby>本人<rt>ほんにん</rt></ruby>が<ruby>来<rt>き</rt></ruby>てください。<ruby>本人<rt>ほんにん</rt></ruby>が20<ruby>歳<rt>さい</rt></ruby><ruby>未満<rt>みまん</rt></ruby>のときは、<ruby>本人<rt>ほんにん</rt></ruby>のお<ruby>父<rt>とう</rt></ruby>さん<ruby>又<rt>また</rt></ruby>はお<ruby>母<rt>かあ</rt></ruby>さんが<ruby>結果<rt>けっか</rt></ruby>を<ruby>受<rt>う</rt></ruby>け<ruby>取<rt>と</rt></ruby>ることができます。</p>
+      <p><ruby>申請<rt>しんせい</rt></ruby>したあとに<ruby>事情<rt>じじょう</rt></ruby>が<ruby>変<rt>か</rt></ruby>わったとき（たとえば、<ruby>仕事<rt>しごと</rt></ruby>を<ruby>辞<rt>や</rt></ruby>めたときや<ruby>結婚<rt>けっこん</rt></ruby>したときなど）は、すぐに<ruby>連絡<rt>れんらく</rt></ruby>してください。<ruby>連絡<rt>れんらく</rt></ruby>をしないで<ruby>許可<rt>きょか</rt></ruby>を<ruby>受<rt>う</rt></ruby>け、その<ruby>後<rt>あと</rt></ruby>に<ruby>事情<rt>じじょう</rt></ruby>が<ruby>変<rt>か</rt></ruby>わったことがわかると、<ruby>国籍変更<rt>こくせきへんこう</rt></ruby>が<ruby>取<rt>と</rt></ruby>り<ruby>消<rt>け</rt></ruby>されることがあります。</p>
     </div>
 
-    <div class="sign-row">
-      <div class="sign-left">
-        <div class="date">2026年12月30日</div>
-        <div class="authority">日本移民局　出入国管理官</div>
+    <div class="issue-row">
+      <div class="issue-date">
+        <span class="era">2026</span>年　12月　30日
+        <div class="issue-authority">日本移民局　出入国管理官</div>
       </div>
       <div class="seal" aria-hidden="true">
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="60" cy="60" r="53" fill="none" stroke="#c53a2d" stroke-width="4"/>
-          <circle cx="60" cy="60" r="45" fill="none" stroke="#c53a2d" stroke-width="1.2"/>
-          <text x="60" y="34" text-anchor="middle" font-family="'Yu Mincho','Noto Serif JP','Noto Serif SC','SimSun',serif" font-size="9" font-weight="700" fill="#c53a2d" letter-spacing="1.5">日本移民局</text>
-          <text x="60" y="59" text-anchor="middle" font-family="'Yu Mincho','Noto Serif JP','Noto Serif SC','SimSun',serif" font-size="15" font-weight="700" fill="#c53a2d" letter-spacing="3">許可</text>
-          <text x="60" y="78" text-anchor="middle" font-family="'Yu Mincho','Noto Serif JP','Noto Serif SC','SimSun',serif" font-size="8.5" font-weight="700" fill="#c53a2d" letter-spacing="1.4">国籍変更</text>
-          <text x="60" y="94" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" font-weight="700" fill="#c53a2d" letter-spacing="1">2026.12.30</text>
-          <text x="60" y="21" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#c53a2d">★</text>
+          <circle cx="60" cy="60" r="53" fill="none" stroke="#b03a30" stroke-width="4"/>
+          <circle cx="60" cy="60" r="45" fill="none" stroke="#b03a30" stroke-width="1.2"/>
+          <text x="60" y="34" text-anchor="middle" font-family="'Yu Mincho','Noto Serif JP','Noto Serif SC','SimSun',serif" font-size="9" font-weight="700" fill="#b03a30" letter-spacing="1.5">日本移民局</text>
+          <text x="60" y="59" text-anchor="middle" font-family="'Yu Mincho','Noto Serif JP','Noto Serif SC','SimSun',serif" font-size="15" font-weight="700" fill="#b03a30" letter-spacing="3">許可</text>
+          <text x="60" y="78" text-anchor="middle" font-family="'Yu Mincho','Noto Serif JP','Noto Serif SC','SimSun',serif" font-size="8.5" font-weight="700" fill="#b03a30" letter-spacing="1.4">国籍変更</text>
+          <text x="60" y="94" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" font-weight="700" fill="#b03a30" letter-spacing="1">2026.12.30</text>
+          <text x="60" y="21" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#b03a30">★</text>
         </svg>
       </div>
     </div>
-
-    <div class="doc-foot">
-      <span>JP-51-2026-1230</span>
-      <span>1 / 1</span>
-    </div>
   </main>
-
-  <p class="disclaimer">个人网站趣味档案内容 · 非官方文件</p>
-
-  <footer class="foot">
-    <span>51 · 家族档案</span>
-    <span><a href="./51.html">返回思维导图</a> · <a href="./index.html">首页</a></span>
-  </footer>
 </div>
 </body>
 </html>
