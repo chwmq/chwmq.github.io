@@ -3,16 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f8fc">
+<meta name="theme-color" content="#dfeefc">
 <title>51 · 家族档案</title>
 <link rel="icon" href="./favicon.ico">
 <style>
   :root{
-    --ink:#1e293b;
-    --muted:#64748b;
-    --line:#e5c6cc;
-    --heart:#e0566d;
-    --heart-soft:#f7d7de;
+    --ink:#203044;
+    --muted:#627489;
+    --line:#dcbcc4;
+    --heart:#dd5c71;
     --paper:#ffffff;
     --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
     --sans:"PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
@@ -21,22 +20,74 @@
   *{box-sizing:border-box;}
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;}
   body{
+    position:relative;
     margin:0;
     min-height:100vh;
     padding:0 16px 54px;
     color:var(--ink);
     font-family:var(--sans);
-    background:
-      radial-gradient(circle at 12% 4%, rgba(255,206,218,.50), transparent 32%),
-      radial-gradient(circle at 88% 10%, rgba(191,222,255,.55), transparent 34%),
-      radial-gradient(circle at 50% 100%, rgba(255,236,210,.45), transparent 38%),
-      #f5f8fc;
+    background:#e4f1fe;
     -webkit-font-smoothing:antialiased;
     text-rendering:optimizeLegibility;
   }
   a{color:inherit;}
 
+  /* 与首页一致的云海背景 */
+  .bg-cloudsea{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    overflow:hidden;
+    transform:translate3d(0,0,0);
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    contain:layout paint style;
+    background:linear-gradient(180deg,#cfe4fb 0,#e4f1fe 28%,#f3f9ff 50%,#e3f0fd 72%,#c9def4 100%);
+  }
+  .bg-cloudsea::after,.bg-cloudsea::before{
+    content:"";
+    position:absolute;
+    left:-20%;
+    width:140%;
+    background-repeat:no-repeat;
+    will-change:transform;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+  }
+  .bg-cloudsea::before{
+    top:6%;
+    height:50%;
+    opacity:.72;
+    background:
+      radial-gradient(22% 36% at 18% 55%,#fff 0,rgba(255,255,255,.85) 35%,rgba(255,255,255,0) 70%),
+      radial-gradient(24% 40% at 48% 40%,#fff 0,rgba(255,255,255,.8) 38%,rgba(255,255,255,0) 72%),
+      radial-gradient(20% 34% at 78% 58%,#fff 0,rgba(255,255,255,.85) 35%,rgba(255,255,255,0) 70%);
+    animation:cloud-drift-far 34s ease-in-out infinite alternate;
+  }
+  .bg-cloudsea::after{
+    bottom:-10%;
+    height:68%;
+    opacity:.95;
+    background:
+      radial-gradient(26% 42% at 10% 42%,#fff 0,rgba(255,255,255,.95) 45%,rgba(255,255,255,0) 74%),
+      radial-gradient(30% 48% at 34% 34%,#fff 0,rgba(255,255,255,.95) 42%,rgba(255,255,255,.4) 68%,rgba(255,255,255,0) 80%),
+      radial-gradient(28% 46% at 62% 48%,#fff 0,rgba(255,255,255,.95) 45%,rgba(255,255,255,0) 76%),
+      radial-gradient(24% 40% at 88% 36%,#fff 0,rgba(255,255,255,.9) 40%,rgba(255,255,255,0) 74%);
+    animation:cloud-drift-near 24s ease-in-out infinite alternate;
+  }
+  @keyframes cloud-drift-far{
+    0%{transform:translateX(-3%);}
+    100%{transform:translateX(3%);}
+  }
+  @keyframes cloud-drift-near{
+    0%{transform:translateX(-2.5%) translateY(0);}
+    100%{transform:translateX(2.5%) translateY(-2%);}
+  }
+
   .topbar{
+    position:relative;
+    z-index:1;
     width:100%;
     max-width:760px;
     margin:0 auto;
@@ -46,7 +97,7 @@
     display:inline-block;
     font-size:13px;
     line-height:1.4;
-    color:#475569;
+    color:#3f566e;
     text-decoration:none;
     padding:2px 0;
     border-bottom:1px solid transparent;
@@ -55,6 +106,8 @@
   .back:hover,.back:focus-visible{color:var(--heart);border-color:var(--heart);outline:none;}
 
   .page{
+    position:relative;
+    z-index:1;
     width:100%;
     max-width:760px;
     margin:0 auto;
@@ -64,80 +117,70 @@
     text-align:center;
     font-family:var(--serif);
     font-weight:700;
-    font-size:clamp(26px,4.4vw,36px);
+    font-size:clamp(26px,4.4vw,35px);
     line-height:1.3;
     letter-spacing:.08em;
-    color:#182234;
+    color:#1d3046;
+    text-shadow:0 1px 0 rgba(255,255,255,.7);
   }
 
-  /* ---------- 父母 + 爱心相连 ---------- */
+  /* ---------- 父母 ---------- */
   .parents{
     width:100%;
     max-width:650px;
     margin:0 auto;
     display:grid;
-    grid-template-columns:minmax(0,1fr) 116px minmax(0,1fr);
+    grid-template-columns:minmax(0,1fr) 136px minmax(0,1fr);
     align-items:center;
   }
   .parent-card{
     display:flex;
     flex-direction:column;
     align-items:center;
-    padding:20px 12px 18px;
-    background:rgba(255,255,255,.96);
-    border:1px solid rgba(30,41,59,.08);
-    border-radius:18px;
-    box-shadow:0 12px 28px rgba(43,60,88,.09);
+    padding:19px 12px 17px;
+    background:rgba(255,255,255,.91);
+    border:1px solid rgba(46,72,102,.11);
+    border-radius:13px;
+    box-shadow:0 6px 18px rgba(45,75,110,.07);
   }
   .avatar{
-    width:56px;
-    height:56px;
+    width:52px;
+    height:52px;
     display:grid;
     place-items:center;
     border-radius:50%;
     border:2px solid #ffffff;
     font-family:var(--serif);
-    font-size:24px;
+    font-size:22px;
     font-weight:700;
     line-height:1;
-    letter-spacing:.02em;
-    box-shadow:0 5px 14px rgba(43,60,88,.14);
+    box-shadow:0 2px 7px rgba(45,75,110,.10);
   }
-  .parent--dad .avatar{
-    background:linear-gradient(145deg,#dbeafe,#bfdbfe);
-    color:#274472;
-  }
-  .parent--mom .avatar{
-    background:linear-gradient(145deg,#ffe0e8,#ffc8d7);
-    color:#9c3550;
-  }
+  .parent--dad .avatar{background:#d3e3f5;color:#34577b;}
+  .parent--mom .avatar{background:#f7dbe3;color:#975268;}
   .role{
-    display:inline-block;
-    margin-top:10px;
-    margin-bottom:6px;
-    padding:3px 10px;
-    border-radius:999px;
+    margin-top:9px;
+    margin-bottom:2px;
     font-size:11px;
-    line-height:1.45;
-    font-weight:600;
-    letter-spacing:.08em;
+    line-height:1.5;
+    font-weight:500;
+    letter-spacing:.12em;
+    color:#687c91;
   }
-  .parent--dad .role{color:#3b5f95;background:#eef5ff;}
-  .parent--mom .role{color:#a04963;background:#fff0f4;}
   .parent-name{
     margin:0;
     font-family:var(--serif);
     font-size:22px;
     line-height:1.35;
     font-weight:700;
-    letter-spacing:.08em;
-    color:#172235;
+    letter-spacing:.07em;
+    color:#1f3145;
   }
 
-  /* 两张卡片之间更大的爱心连接 */
+  /* ---------- 更大的滚动爱心 ---------- */
   .heart-bridge{
     position:relative;
-    height:92px;
+    height:108px;
     min-width:0;
     overflow:visible;
   }
@@ -152,26 +195,24 @@
     position:absolute;
     left:50%;
     top:50%;
-    width:42px;
-    height:42px;
-    margin:-21px 0 0 -21px;
+    width:44px;
+    height:44px;
+    margin:-22px 0 0 -22px;
     display:grid;
     place-items:center;
-    font-size:23px;
+    font-size:24px;
     line-height:1;
     color:var(--heart);
     background:#ffffff;
-    border:1.5px solid rgba(224,86,109,.32);
+    border:1px solid rgba(221,92,113,.28);
     border-radius:50%;
-    box-shadow:0 6px 16px rgba(224,86,109,.25);
-    animation:heartBeat 1.8s ease-in-out infinite;
+    box-shadow:0 2px 8px rgba(221,92,113,.15);
+    animation:heartBeat 2.2s ease-in-out infinite;
     z-index:3;
   }
   @keyframes heartBeat{
     0%,100%{transform:scale(1);}
-    22%{transform:scale(1.16);}
-    40%{transform:scale(.98);}
-    58%{transform:scale(1.10);}
+    45%{transform:scale(1.1);}
   }
   .ride{
     position:absolute;
@@ -187,24 +228,22 @@
     left:0;
     top:0;
     font-style:normal;
-    font-size:17px;
+    font-size:22px;
     line-height:1;
     color:var(--heart);
-    offset-path:path("M 4 64 Q 58 10 112 64");
+    offset-path:path("M 9 74 Q 68 10 127 74");
     offset-distance:0%;
     offset-rotate:0deg;
     opacity:0;
-    animation:heartRide 3s linear infinite;
-    text-shadow:0 1px 2px rgba(255,255,255,.9);
+    animation:heartRide 3.4s linear infinite;
   }
-  .ride i:nth-child(2){animation-delay:-1s;font-size:13px;color:#f08fa1;}
-  .ride i:nth-child(3){animation-delay:-2s;font-size:15px;color:#ea7488;}
+  .ride i:nth-child(2){animation-delay:-1.13s;font-size:17px;color:#e897a6;}
+  .ride i:nth-child(3){animation-delay:-2.27s;font-size:20px;color:#e3798c;}
   @keyframes heartRide{
-    0%{offset-distance:0%;opacity:0;transform:scale(.75);}
-    14%{opacity:1;}
-    50%{transform:scale(1.08);}
-    86%{opacity:1;}
-    100%{offset-distance:100%;opacity:0;transform:scale(.75);}
+    0%{offset-distance:0%;opacity:0;transform:scale(.8);}
+    16%{opacity:1;}
+    84%{opacity:1;}
+    100%{offset-distance:100%;opacity:0;transform:scale(.8);}
   }
 
   /* ---------- 汇合线 ---------- */
@@ -222,97 +261,53 @@
     flex:none;
   }
 
-  /* ---------- 本人身份卡 ---------- */
+  /* ---------- 身份卡：仅姓名与图片 ---------- */
   .self-wrap{
     display:flex;
     flex-direction:column;
     align-items:center;
   }
   .id-card{
-    position:relative;
-    width:min(468px,100%);
+    width:min(336px,100%);
     display:grid;
-    grid-template-columns:minmax(0,1fr) 104px;
-    gap:14px;
-    padding:15px 16px 14px 18px;
-    border-radius:16px;
-    background:linear-gradient(145deg,#1d293b 0%,#2b3a50 100%);
-    border:1px solid rgba(255,255,255,.18);
+    grid-template-columns:minmax(0,1fr) 96px;
+    align-items:center;
+    gap:16px;
+    padding:16px 16px 16px 20px;
+    border-radius:12px;
+    background:#23344a;
+    border:1px solid rgba(255,255,255,.12);
     color:#ffffff;
-    box-shadow:0 18px 38px rgba(24,37,58,.25),0 3px 8px rgba(24,37,58,.12);
+    box-shadow:0 8px 22px rgba(24,40,62,.15);
     z-index:1;
   }
-  .id-main{min-width:0;}
-  .id-head{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:8px;
-    padding-bottom:7px;
-    margin-bottom:7px;
-    border-bottom:1px solid rgba(255,255,255,.24);
-    font-size:10.5px;
-    line-height:1.3;
-    font-weight:600;
-    letter-spacing:.12em;
-    color:rgba(255,255,255,.86);
-  }
-  .id-head span:last-child{
-    font-family:var(--mono);
-    font-size:9.5px;
-    font-weight:500;
-    letter-spacing:.08em;
-    color:#ffdbe3;
-    white-space:nowrap;
-  }
-  .id-row{
-    display:grid;
-    grid-template-columns:34px minmax(0,1fr);
-    align-items:baseline;
-    gap:6px;
-    margin:3px 0;
-  }
-  .id-row .k{
-    font-size:10px;
-    line-height:1.5;
-    letter-spacing:.04em;
-    color:rgba(255,255,255,.64);
-    white-space:nowrap;
-  }
-  .id-row .v{
-    font-size:12px;
-    line-height:1.55;
-    font-weight:600;
-    color:#ffffff;
-  }
-  .id-row.name{margin-bottom:4px;}
-  .id-row.name .v{
-    font-family:var(--serif);
-    font-size:18px;
-    line-height:1.3;
-    letter-spacing:.1em;
-  }
-  .id-row.no{
-    margin-top:7px;
-    padding-top:6px;
-    border-top:1px dashed rgba(255,255,255,.24);
-  }
-  .id-row.no .v{
-    font-family:var(--mono);
+  .id-name{min-width:0;}
+  .id-label{
+    display:block;
+    margin-bottom:5px;
     font-size:11px;
-    font-weight:600;
-    letter-spacing:.04em;
-    color:#ffdbe3;
+    line-height:1.4;
+    font-weight:500;
+    letter-spacing:.18em;
+    color:rgba(255,255,255,.58);
+  }
+  .id-name strong{
+    display:block;
+    font-family:var(--serif);
+    font-size:25px;
+    line-height:1.3;
+    font-weight:700;
+    letter-spacing:.1em;
+    color:#ffffff;
+    white-space:nowrap;
   }
   .id-photo{
-    align-self:center;
     width:100%;
     aspect-ratio:3 / 4;
-    border:2px solid #ffffff;
-    border-radius:3px;
+    border:1.5px solid rgba(255,255,255,.88);
+    border-radius:2px;
     overflow:hidden;
     background:#ffffff;
-    box-shadow:0 4px 12px rgba(0,0,0,.22);
   }
   .id-photo img{
     display:block;
@@ -336,8 +331,7 @@
     grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);
     align-items:start;
     padding:11px 0;
-    --dot:#e0566d;
-    --dot-soft:#fbe7ec;
+    --dot:#c76178;
   }
   .branch-row::before{
     content:"";
@@ -366,13 +360,12 @@
     position:absolute;
     left:50%;
     top:40px;
-    width:11px;
-    height:11px;
-    margin:-5.5px 0 0 -5.5px;
+    width:9px;
+    height:9px;
+    margin:-4.5px 0 0 -4.5px;
     border-radius:50%;
     background:#ffffff;
-    border:2.5px solid var(--dot);
-    box-shadow:0 0 0 4px var(--dot-soft);
+    border:2px solid var(--dot);
     z-index:3;
   }
   .branch-arm{
@@ -392,57 +385,42 @@
     width:100%;
     max-width:292px;
     padding:14px 16px 15px;
-    border:1px solid rgba(30,41,59,.08);
-    border-radius:16px;
-    background:rgba(255,255,255,.96);
+    border:1px solid rgba(46,72,102,.11);
+    border-radius:12px;
+    background:rgba(255,255,255,.93);
     color:inherit;
     text-decoration:none;
-    box-shadow:0 9px 24px rgba(43,60,88,.08);
-    transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+    box-shadow:0 4px 14px rgba(45,75,110,.06);
+    transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
     z-index:1;
   }
   .branch-row.is-left .article-card{grid-column:1;justify-self:end;}
   .branch-row.is-right .article-card{grid-column:3;justify-self:start;}
   .article-card:hover{
-    transform:translateY(-3px);
+    transform:translateY(-2px);
     border-color:var(--dot);
-    box-shadow:0 15px 32px rgba(43,60,88,.13);
+    box-shadow:0 8px 18px rgba(45,75,110,.10);
   }
-  .article-card:active{transform:translateY(-1px);}
+  .article-card:active{transform:translateY(0);}
   .article-card:focus-visible{outline:2px solid var(--dot);outline-offset:3px;}
-  .card-top{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:8px;
-    margin-bottom:8px;
-  }
   .card-num{
+    display:block;
+    margin-bottom:6px;
     font-family:var(--mono);
-    font-size:11px;
-    font-weight:700;
-    letter-spacing:.08em;
-    color:#94a3b8;
-  }
-  .card-tag{
-    padding:3px 9px;
-    border-radius:999px;
     font-size:10.5px;
-    line-height:1.5;
+    line-height:1.4;
     font-weight:600;
-    letter-spacing:.03em;
-    color:var(--dot);
-    background:var(--dot-soft);
-    white-space:nowrap;
+    letter-spacing:.1em;
+    color:#8b9bae;
   }
   .article-card h3{
     margin:0 0 6px;
     font-family:var(--serif);
-    font-size:17px;
-    line-height:1.45;
+    font-size:16.5px;
+    line-height:1.5;
     font-weight:700;
-    letter-spacing:.02em;
-    color:#1b273a;
+    letter-spacing:.01em;
+    color:#1d2c3f;
   }
   .article-card p{
     margin:0;
@@ -459,33 +437,29 @@
     body{padding:0 12px 42px;}
     .topbar{padding-top:15px;}
     .page-title{margin:6px 0 22px;}
-    .parents{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);}
-    .parent-card{padding:16px 8px 14px;border-radius:15px;}
-    .avatar{width:46px;height:46px;font-size:20px;}
-    .role{margin-top:9px;margin-bottom:5px;padding:2px 9px;font-size:10px;}
-    .parent-name{font-size:18.5px;letter-spacing:.04em;}
-    .heart-bridge{height:70px;}
+    .bg-cloudsea::before{opacity:.56;}
+    .bg-cloudsea::after{opacity:.82;}
+    .parents{grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);}
+    .parent-card{padding:15px 8px 13px;border-radius:12px;}
+    .avatar{width:44px;height:44px;font-size:19px;}
+    .role{margin-top:8px;font-size:10px;}
+    .parent-name{font-size:18px;letter-spacing:.04em;}
+    .heart-bridge{height:78px;}
     .bridge-heart{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:18px;}
-    .ride i{offset-path:path("M 2 47 Q 31 8 60 47");font-size:13px;}
-    .ride i:nth-child(2){font-size:10px;}
-    .ride i:nth-child(3){font-size:11.5px;}
-    .merge{height:34px;}
+    .ride i{offset-path:path("M 4 54 Q 39 8 74 54");font-size:17px;}
+    .ride i:nth-child(2){font-size:13px;}
+    .ride i:nth-child(3){font-size:15px;}
+    .merge{height:32px;}
 
     .id-card{
-      width:min(380px,100%);
-      grid-template-columns:minmax(0,1fr) 86px;
-      gap:10px;
-      padding:12px 11px 11px 13px;
-      border-radius:14px;
+      width:min(310px,100%);
+      grid-template-columns:minmax(0,1fr) 82px;
+      gap:12px;
+      padding:13px 13px 13px 16px;
+      border-radius:11px;
     }
-    .id-head{font-size:9.5px;letter-spacing:.06em;padding-bottom:6px;margin-bottom:6px;}
-    .id-head span:last-child{font-size:8.5px;}
-    .id-row{grid-template-columns:29px minmax(0,1fr);gap:5px;margin:2px 0;}
-    .id-row .k{font-size:9px;}
-    .id-row .v{font-size:11px;line-height:1.5;}
-    .id-row.name .v{font-size:16px;}
-    .id-row.no{margin-top:5px;padding-top:5px;}
-    .id-row.no .v{font-size:9.5px;}
+    .id-label{font-size:10px;margin-bottom:4px;}
+    .id-name strong{font-size:22px;}
 
     .branch{max-width:none;}
     .branch::before{
@@ -500,12 +474,12 @@
     }
     .branch-row{
       display:block;
-      padding:5px 0 5px 28px;
+      padding:5px 0 5px 27px;
     }
-    .branch-row::before{left:8px;top:0;height:30px;margin-left:0;}
-    .branch-row::after{left:8px;top:30px;bottom:0;margin-left:0;}
-    .branch-dot{left:8px;top:30px;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-width:2px;box-shadow:0 0 0 3px var(--dot-soft);}
-    .branch-arm{left:8px;right:auto;top:29px;width:20px;}
+    .branch-row::before{left:8px;top:0;height:29px;margin-left:0;}
+    .branch-row::after{left:8px;top:29px;bottom:0;margin-left:0;}
+    .branch-dot{left:8px;top:29px;width:8px;height:8px;margin:-4px 0 0 -4px;}
+    .branch-arm{left:8px;right:auto;top:28px;width:19px;}
     .branch-row.is-left .branch-arm{left:8px;right:auto;}
     .branch-row.is-right .branch-arm{left:8px;}
     .branch-row.is-left .article-card,
@@ -515,24 +489,26 @@
       max-width:none;
       width:100%;
     }
-    .article-card{padding:12px 13px 13px;border-radius:13px;}
+    .article-card{padding:12px 13px 13px;border-radius:11px;}
     .article-card h3{font-size:16px;}
     .article-card p{font-size:11.5px;}
   }
   @media (max-width:370px){
-    .parents{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);}
+    .parents{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);}
     .parent-card{padding-left:5px;padding-right:5px;}
-    .parent-name{font-size:17px;}
-    .heart-bridge{height:62px;}
-    .bridge-heart{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:16px;}
-    .ride i{offset-path:path("M 2 42 Q 23 8 44 42");font-size:11.5px;}
+    .parent-name{font-size:16.5px;}
+    .heart-bridge{height:68px;}
+    .bridge-heart{width:29px;height:29px;margin:-14.5px 0 0 -14.5px;font-size:15px;}
+    .ride i{offset-path:path("M 3 47 Q 27 8 51 47");font-size:13px;}
     .ride i:nth-child(2),.ride i:nth-child(3){display:none;}
-    .id-card{grid-template-columns:minmax(0,1fr) 76px;padding-left:11px;}
-    .id-row{grid-template-columns:27px minmax(0,1fr);}
+    .id-card{grid-template-columns:minmax(0,1fr) 74px;padding-left:14px;}
+    .id-name strong{font-size:21px;}
   }
 </style>
 </head>
 <body>
+<div class="bg-cloudsea" aria-hidden="true"></div>
+
 <header class="topbar">
   <a class="back" href="./index.html">返回</a>
 </header>
@@ -549,9 +525,8 @@
     </article>
 
     <div class="heart-bridge" aria-hidden="true">
-      <svg viewBox="0 0 116 92" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
-        <path d="M 4 64 Q 58 10 112 64" stroke="#e0566d" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 6"/>
-        <path d="M 12 62 Q 58 18 104 62" stroke="#f3bcc6" stroke-width="1.4" stroke-linecap="round" opacity=".75"/>
+      <svg viewBox="0 0 136 108" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M 9 74 Q 68 10 127 74" stroke="#e5a3b0" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="3 7"/>
       </svg>
       <div class="ride">
         <i>♥</i><i>♥</i><i>♥</i>
@@ -569,23 +544,19 @@
   <!-- 汇合线 -->
   <div class="merge" aria-hidden="true">
     <svg viewBox="0 0 600 42" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M128 0 C128 25 224 19 296 40" stroke="#e5c6cc" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" fill="none"/>
-      <path d="M472 0 C472 25 376 19 304 40" stroke="#e5c6cc" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" fill="none"/>
-      <circle cx="300" cy="40" r="3.4" fill="#e0566d" stroke="#ffffff" stroke-width="1.6"/>
+      <path d="M128 0 C128 25 224 19 296 40" stroke="#dcbcc4" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" fill="none"/>
+      <path d="M472 0 C472 25 376 19 304 40" stroke="#dcbcc4" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" fill="none"/>
+      <circle cx="300" cy="40" r="3.2" fill="#dd5c71" stroke="#ffffff" stroke-width="1.6"/>
     </svg>
   </div>
 
-  <!-- 本人身份卡 -->
-  <section class="self-wrap" aria-label="本人身份卡">
+  <!-- 本人身份卡：仅姓名与图片 -->
+  <section class="self-wrap" aria-label="林某权">
     <div class="stem" aria-hidden="true"></div>
     <article class="id-card">
-      <div class="id-main">
-        <div class="id-head"><span>家族档案 · 身份卡</span><span>NO. 51</span></div>
-        <div class="id-row name"><span class="k">姓名</span><strong class="v">林某权</strong></div>
-        <div class="id-row"><span class="k">性别</span><span class="v">男　·　民族　汉</span></div>
-        <div class="id-row"><span class="k">出生</span><span class="v">2011 年 10 月 18 日</span></div>
-        <div class="id-row"><span class="k">住址</span><span class="v">广东省潮州市</span></div>
-        <div class="id-row no"><span class="k">编号</span><span class="v">51-2011-1018</span></div>
+      <div class="id-name">
+        <span class="id-label">姓名</span>
+        <strong>林某权</strong>
       </div>
       <div class="id-photo">
         <img src="./assets/51/id-photo.jpg" alt="林某权头像" width="480" height="640">
@@ -596,55 +567,43 @@
 
   <!-- 文章分支 -->
   <section class="branch" aria-label="文章卡片">
-    <div class="branch-row is-left" style="--dot:#d9576f;--dot-soft:#fbe7ec;">
+    <div class="branch-row is-left" style="--dot:#c76178;">
       <span class="branch-arm" aria-hidden="true"></span>
       <span class="branch-dot" aria-hidden="true"></span>
       <a class="article-card" href="./51-1.html">
-        <div class="card-top">
-          <span class="card-num">01</span>
-          <span class="card-tag">日记</span>
-        </div>
+        <span class="card-num">01</span>
         <h3>爸爸生下他时写的日记</h3>
         <p>林某斌在林某权出生那天写下的日记，记录了他来到这个世界的第一天。</p>
       </a>
     </div>
 
-    <div class="branch-row is-right" style="--dot:#3c68c9;--dot-soft:#e9f0fd;">
+    <div class="branch-row is-right" style="--dot:#4772b3;">
       <span class="branch-arm" aria-hidden="true"></span>
       <span class="branch-dot" aria-hidden="true"></span>
       <a class="article-card" href="./51-2.html">
-        <div class="card-top">
-          <span class="card-num">02</span>
-          <span class="card-tag">日本移民局</span>
-        </div>
+        <span class="card-num">02</span>
         <h3>日本移民局国籍变更证明通知</h3>
         <p>出入国在留管理庁通知：审查完成，国籍由日本变更为中华人民共和国。</p>
       </a>
     </div>
 
-    <div class="branch-row is-left" style="--dot:#0b72b5;--dot-soft:#e3f2fb;">
+    <div class="branch-row is-left" style="--dot:#2e7fa8;">
       <span class="branch-arm" aria-hidden="true"></span>
       <span class="branch-dot" aria-hidden="true"></span>
       <a class="article-card" href="./%E8%81%94%E5%90%88%E5%9B%BD%E6%95%99%E7%A7%91%E6%96%87%E7%BB%84%E7%BB%87%E7%A1%AE%E8%AE%A4.html">
-        <div class="card-top">
-          <span class="card-num">03</span>
-          <span class="card-tag">UNESCO</span>
-        </div>
-        <h3>联合国教科文组织确认</h3>
-        <p>联合国教科文组织大会决议 43 C/Resolution 108。</p>
+        <span class="card-num">03</span>
+        <h3>联合国教科文组织关于林*权家族史的确认</h3>
+        <p>联合国教科文组织大会决议 43 C/Resolution 108，确认林*权家族史相关内容。</p>
       </a>
     </div>
 
-    <div class="branch-row is-right" style="--dot:#b07932;--dot-soft:#faf0e0;">
+    <div class="branch-row is-right" style="--dot:#9a743d;">
       <span class="branch-arm" aria-hidden="true"></span>
       <span class="branch-dot" aria-hidden="true"></span>
       <a class="article-card" href="./%E6%9E%97%E6%9F%90%E6%9D%83%E5%8E%86%E5%8F%B2.html">
-        <div class="card-top">
-          <span class="card-num">04</span>
-          <span class="card-tag">联合国</span>
-        </div>
-        <h3>林*权历史</h3>
-        <p>联合国大会决议 A/RES/81/1。</p>
+        <span class="card-num">04</span>
+        <h3>联合国大会关于林*权祖上历史的决议</h3>
+        <p>联合国大会决议 A/RES/81/1：确认其祖上曾为太监、向皇帝表白后被贬至潮汕地区。</p>
       </a>
     </div>
   </section>
