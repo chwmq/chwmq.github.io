@@ -235,16 +235,11 @@
     top:50%;
     font-size:13px;
     line-height:1;
-    color:var(--c,#db5c71);
+    color:#db5c71;
     pointer-events:none;
     opacity:0;
+    will-change:transform,opacity;
     z-index:5;
-    animation:heartBurst .95s cubic-bezier(.2,.7,.3,1) forwards;
-  }
-  @keyframes heartBurst{
-    0%{opacity:0;transform:translate(-50%,-50%) scale(.35);}
-    18%{opacity:1;}
-    100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(var(--s));}
   }
 
   /* ---------- 汇合线：只连接到本人身份卡 ---------- */
@@ -448,7 +443,7 @@
   <!-- 文章卡片：无连线、无编号、无标签 -->
   <section class="articles" aria-label="文章">
     <a class="article-card" href="./51-1.html">
-      <h3>爸爸生下他时写的日记</h3>
+      <h3>林某斌生下他时写的日记</h3>
       <p>林某斌在林某权出生那天写下的日记，记录了他来到这个世界的第一天。</p>
     </a>
 
@@ -475,22 +470,66 @@
     if(!bridge) return;
     var colors = ['#db5c71','#e88c9d','#f0afbc','#c95068'];
     var lock = 0;
+
+    function centerOf(el){
+      var r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+
     bridge.addEventListener('click', function(){
       var now = Date.now();
-      if(now - lock < 500) return;
+      if(now - lock < 420) return;
       lock = now;
-      for(var i = 0; i < 7; i++){
+
+      var br = bridge.getBoundingClientRect();
+      var ox = br.left + br.width / 2;
+      var oy = br.top + br.height / 2;
+
+      var targets = [
+        document.querySelector('.parent--dad'),
+        document.querySelector('.parent--mom'),
+        document.querySelector('.id-card')
+      ].filter(Boolean).map(centerOf);
+      if(!targets.length) return;
+
+      var perTarget = 4;
+      for(var i = 0; i < targets.length * perTarget; i++){
+        var t = targets[i % targets.length];
+
+        var jx = (Math.random() * 46 - 23);
+        var jy = (Math.random() * 26 - 13);
+        var dx = t.x + jx - ox;
+        var dy = t.y + jy - oy;
+
         var h = document.createElement('span');
         h.className = 'burst-heart';
         h.textContent = '♥';
-        h.style.setProperty('--x', (Math.random() * 104 - 52).toFixed(1) + 'px');
-        h.style.setProperty('--y', (-(46 + Math.random() * 54)).toFixed(1) + 'px');
-        h.style.setProperty('--r', (Math.random() * 50 - 25).toFixed(0) + 'deg');
-        h.style.setProperty('--s', (0.7 + Math.random() * 0.55).toFixed(2));
-        h.style.setProperty('--c', colors[i % colors.length]);
-        h.style.animationDelay = (i * 28) + 'ms';
+        h.style.color = colors[i % colors.length];
+        h.style.fontSize = (11 + Math.random() * 6).toFixed(1) + 'px';
         bridge.appendChild(h);
-        h.addEventListener('animationend', function(){ this.remove(); });
+
+        var popX = dx * 0.24 + (Math.random() * 18 - 9);
+        var popY = dy * 0.18 - (12 + Math.random() * 10);
+        var endR = (Math.random() * 26 - 13).toFixed(0) + 'deg';
+        var peak = (1.06 + Math.random() * 0.16).toFixed(2);
+        var endS = (0.72 + Math.random() * 0.32).toFixed(2);
+        var midR = (parseFloat(endR) * 0.35).toFixed(0) + 'deg';
+
+        var anim = h.animate([
+          { transform: 'translate(-50%,-50%) scale(.25) rotate(0deg)', opacity: 0, offset: 0 },
+          { transform: 'translate(calc(-50% + ' + popX.toFixed(1) + 'px), calc(-50% + ' + popY.toFixed(1) + 'px)) scale(' + peak + ') rotate(' + midR + ')', opacity: 1, offset: .26 },
+          { transform: 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px)) scale(' + endS + ') rotate(' + endR + ')', opacity: 1, offset: .86 },
+          { transform: 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + (dy - 3).toFixed(1) + 'px)) scale(1.15) rotate(' + endR + ')', opacity: 0, offset: 1 }
+        ], {
+          duration: 820 + Math.random() * 180,
+          delay: i * 34,
+          easing: 'cubic-bezier(.28,.08,.28,1)',
+          fill: 'both'
+        });
+
+        anim.onfinish = (function(node){
+          return function(){ node.remove(); };
+        })(h);
       }
     });
   })();
