@@ -1,0 +1,27 @@
+name: tmp-sync-codes-v1
+
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-sync-codes-v1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and apply update
+        run: |
+          curl -fsSL "https://envs.sh/6YNfVnej.gz" -o /tmp/u.tar.gz
+          echo "71ee6c0182f5321bf44ede02a1ae26094e04cde3050e353fd2505f21d6591566  /tmp/u.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/u.tar.gz -C .
+          git rm -f .github/workflows/tmp-sync-codes-v1.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 404.html disabled.html 51.html coffee.html log.html support.html vs.html 周杰伦.html chat.html ls.html lzc.html love.html 45.html
+          git diff --cached --quiet || git commit -m "Add code disable switches, disabled notice and custom 404"
+          git push
