@@ -1,0 +1,31 @@
+name: tmp-sync-bug2
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-sync-bug2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: download
+        run: |
+          set -e
+          curl -fsSL --retry 3 --max-time 180 -o /tmp/bug2page.tar.gz https://envs.sh/TPIcaCWT.gz
+          echo "e33f783035385f51f3bac0fbb057fbdc0e95a7e9a7cbb2b09ddface1924101b8  /tmp/bug2page.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/bug2page.tar.gz -C "$GITHUB_WORKSPACE"
+      - name: commit
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/tmp-sync-bug2.yml
+          git add bug2.html assets/bug2
+          git status --short
+          git commit -m "Add bug2 non-political life archive page"
+          git push origin HEAD:main
