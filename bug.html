@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<script>document.documentElement.classList.add("js");</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>高市早苗成长黑历史</title>
 <meta name="description" content="公开采访、自传和报道里的高市早苗成长黑历史，不涉及政治与政策。">
@@ -39,7 +40,16 @@
   .sub{font-size:16px;color:var(--muted);margin:0 0 22px;}
   .intro{font-size:17.5px;margin:0 0 24px;text-align:justify;}
   figure{margin:0 0 36px;}
-  figure img{width:100%;height:auto;display:block;background:#d7d0c3;}
+  .img-wrap{position:relative;display:block;background:#f3eee4;overflow:hidden;}
+  .img-wrap img{position:relative;z-index:1;display:block;width:100%;height:auto;background:#e7e0d4;transition:opacity .25s ease;}
+  .img-loading{position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;color:#8f8577;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;letter-spacing:.08em;animation:imgPulse 1.5s ease-in-out infinite;}
+  .js .img-wrap img{opacity:0;}
+  .js .img-wrap.loaded img{opacity:1;}
+  .img-wrap.loaded .img-loading{display:none;}
+  .img-wrap.error .img-loading{display:none;}
+  .img-wrap.error::after{content:"图片加载失败";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9a6a5a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;}
+  @keyframes imgPulse{0%,100%{opacity:.45;}50%{opacity:1;}}
+  figure.small .img-wrap{width:fit-content;max-width:100%;margin:0 auto;}
   figure.small img{width:auto;max-width:100%;max-height:520px;margin:0 auto;display:block;}
   figcaption{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
@@ -115,7 +125,7 @@
   <p class="intro">当然，有些“黑料”同学听了直摇头，觉得根本不算；有些过了几十年已经变成罗生门。正文里都顺手标了。</p>
 
   <figure>
-    <img src="assets/bug2/young-bike.jpg" alt="年轻时的高市早苗与川崎 Z400GP 摩托车">
+    <div class="img-wrap"><span class="img-loading">图片加载中</span><img src="assets/bug2/young-bike.jpg" alt="年轻时的高市早苗与川崎 Z400GP 摩托车" width="700" height="618" loading="eager" decoding="async"></div>
     <figcaption>年轻时的高市早苗和她的川崎 Z400GP。图片来源：公开文章转载的本人官网旧照，版权归原权利人。</figcaption>
   </figure>
 
@@ -159,7 +169,7 @@
     <h3><span class="time">小学</span>考 98 分还要挨训，童年压力拉满</h3>
     <p>高市早苗 1961 年出生在奈良，父亲在丰田关联的机械公司上班，母亲在县警工作。她在自传《30歳のバースディ》里写，母亲对她管得很严，考试考 98 分回家也要被说一顿。她后来把自己中学时的叛逆，归因于这种“永远差两分”的童年。</p>
     <figure class="small">
-      <img src="assets/bug2/child-father.jpg" alt="1 岁的高市早苗与父亲在奈良公园">
+      <div class="img-wrap"><span class="img-loading">图片加载中</span><img src="assets/bug2/child-father.jpg" alt="1 岁的高市早苗与父亲在奈良公园" width="388" height="276" loading="lazy" decoding="async"></div>
       <figcaption>1 岁的高市早苗和父亲在奈良公园。图片来源：公开文章配图，版权归原权利人，仅作说明性引用。</figcaption>
     </figure>
     <p class="src">出处：<a href="https://cyzo.jp/society/post_405093/" target="_blank" rel="noopener">サイゾーオンライン，2026-03-01</a>（引自传）</p>
@@ -169,7 +179,7 @@
     <h3><span class="time">小学</span>转学来的双马尾，居然是合唱部</h3>
     <p>一位从小学三年级到高三都和她同班的女生回忆，高市是小学三年级转学过来的，留着偏长的头发，常扎成双马尾。她不算爱出风头，坐在旁边总是笑眯眯的，看起来挺可爱。那时候她参加的是合唱部，后来上中学又进了篮球部。</p>
     <figure class="small">
-      <img src="assets/bug2/child-3yo.jpg" alt="3 岁的高市早苗在奈良老家的院子里">
+      <div class="img-wrap"><span class="img-loading">图片加载中</span><img src="assets/bug2/child-3yo.jpg" alt="3 岁的高市早苗在奈良老家的院子里" width="300" height="225" loading="lazy" decoding="async"></div>
       <figcaption>3 岁的高市早苗在奈良老家的院子里。图片来源：公开文章配图，版权归原权利人，仅作说明性引用。</figcaption>
     </figure>
     <p class="src">出处：<a href="https://dot.asahi.com/articles/-/271147?page=1" target="_blank" rel="noopener">AERA dot.，2025-12-17</a></p>
@@ -252,7 +262,7 @@
     <p>大学时她把头发挑染过粉色和绿色，加入轻音乐部，在重金属乐队打鼓，最多时同时跑四个乐队。她还给演歌歌手小林万里子做过现场伴奏，喜欢 Iron Maiden、Deep Purple，也崇拜 X JAPAN 的 YOSHIKI。</p>
     <p>她说鼓手一组鼓棒打 30 分钟就可能断，所以包里常备四组。后来有人问她大学时是不是想靠打鼓吃饭，她承认“认真考虑过”，只是最后发现自己水平不够，才换了路子。</p>
     <figure>
-      <img src="assets/bug2/young-drums.jpg" alt="学生时代打鼓的高市早苗">
+      <div class="img-wrap"><span class="img-loading">图片加载中</span><img src="assets/bug2/young-drums.jpg" alt="学生时代打鼓的高市早苗" width="1115" height="866" loading="lazy" decoding="async"></div>
       <figcaption>学生时代在乐队打鼓的高市早苗。图片来源：公开文章转载的本人官网旧照，版权归原权利人。</figcaption>
     </figure>
     <p class="src">出处：<a href="https://dot.asahi.com/articles/-/275680?page=1" target="_blank" rel="noopener">AERA dot.，2026-02-08</a>；<a href="https://www.cbsnews.com/news/sanae-takaichi-japan-prime-minister-heavy-metal-drums/" target="_blank" rel="noopener">CBS News，2025-10-21</a>；<a href="https://trivialab.work/5404/" target="_blank" rel="noopener">トリビアラボ，2026-10-17</a></p>
@@ -263,7 +273,7 @@
     <p>她最常骑的是川崎 Z400GP，黑色车身、金色轮毂，前前后后换了三台同款；另外还骑过铃木 GSX400S KATANA。她说学生时代最喜欢跑弯道多的裏六甲和阪奈道路，打工攒了钱就骑车去旅行，日本全国海岸线几乎跑了个遍，二十岁出头还迷赛车漫画《バリバリ伝説》。</p>
     <p>网上常把她写成“暴走族”，但她本人只说是通学、打工和兜风。比较确定的是，邻居记得傍晚常听到她摩托车“ドドドッ”的引擎声。37 岁左右，她怕受伤耽误国会，才正式戒掉公路摩托。</p>
     <figure>
-      <img src="assets/bug2/biker-portrait.jpg" alt="年轻时的高市早苗穿白色外套站在摩托车旁">
+      <div class="img-wrap"><span class="img-loading">图片加载中</span><img src="assets/bug2/biker-portrait.jpg" alt="年轻时的高市早苗穿白色外套站在摩托车旁" width="900" height="978" loading="lazy" decoding="async"></div>
       <figcaption>年轻时期的高市早苗和她的摩托车。图片来源：公开文章转载的旧照，版权归原权利人。</figcaption>
     </figure>
     <p class="src">出处：<a href="https://smart-flash.jp/sociopolitics/158047/" target="_blank" rel="noopener">Smart FLASH，2021-09-21</a>；<a href="https://smart-flash.jp/sociopolitics/370472/" target="_blank" rel="noopener">Smart FLASH，2025-10-06</a>；<a href="https://smart-flash.jp/sociopolitics/225786/" target="_blank" rel="noopener">Smart FLASH，2023-03-13</a></p>
@@ -308,14 +318,14 @@
     <h3><span class="time">1989—1990</span>回国当主播，搭档是莲舫</h3>
     <p>1989 年她进入朝日电视台做新闻主播，和莲舫一起主持《こだわりTV PRE★STAGE》；1990 年又去富士电视台主持早间节目。年轻时的她留着长卷发，穿白西装在办公室拍照，和现在的“高市头”完全是两种画风。</p>
     <figure>
-      <img src="assets/bug2/young-office.jpg" alt="年轻时在办公室的高市早苗">
+      <div class="img-wrap"><span class="img-loading">图片加载中</span><img src="assets/bug2/young-office.jpg" alt="年轻时在办公室的高市早苗" width="972" height="675" loading="lazy" decoding="async"></div>
       <figcaption>年轻时期在办公室的高市早苗。图片来源：公开文章转载的旧照，版权归原权利人。</figcaption>
     </figure>
     <p class="src">出处：<a href="https://zh.wikipedia.org/wiki/%E9%AB%98%E5%B8%82%E6%97%A9%E8%8B%97" target="_blank" rel="noopener">维基百科“高市早苗”条目</a>；<a href="https://www3.nhk.or.jp/news/special/primeminister_2021/candidate-profile/" target="_blank" rel="noopener">NHK，2021</a></p>
   </div>
 
 <figure>
-      <img src="assets/bug2/first-elected-1993.jpg" alt="1993 年首次当选众议员的高市早苗">
+      <div class="img-wrap"><span class="img-loading">图片加载中</span><img src="assets/bug2/first-elected-1993.jpg" alt="1993 年首次当选众议员的高市早苗" width="720" height="480" loading="lazy" decoding="async"></div>
       <figcaption>1993 年，高市早苗首次当选众议员。图片来源：公开文章配图，版权归原权利人，仅作说明性引用。</figcaption>
     </figure>
 
@@ -324,7 +334,7 @@
     <p>《Daily Sports》的记者 1991 年第一次采访她，递名片时她声音都变了：“诶？体育报纸？你们也采访阪神吗？”后来记者 1999 年去永田町的办公室，发现里面摆满了老虎队的玩偶、签名色纸和各种周边，简直像梅田的阪神百货店。</p>
     <p>2023 年 9 月阪神隔了 18 年拿到联赛冠军，她当晚给这位记者发消息：“恭喜！18 年来的‘那个’啊！”后来还哭着说，自己等这句话等了很久。</p>
     <figure class="small">
-      <img src="assets/bug2/commentator-1991.jpg" alt="1991 年评论家时代的高市早苗">
+      <div class="img-wrap"><span class="img-loading">图片加载中</span><img src="assets/bug2/commentator-1991.jpg" alt="1991 年评论家时代的高市早苗" width="416" height="600" loading="lazy" decoding="async"></div>
       <figcaption>1991 年，还在做评论员的高市早苗。图片来源：withnews 转载的旧照，版权归原权利人。</figcaption>
     </figure>
     <p class="src">出处：<a href="https://www.daily.co.jp/gossip/2025/10/05/0019553052.shtml" target="_blank" rel="noopener">Daily Sports，2025-10-05</a></p>
@@ -337,7 +347,7 @@
     <p>2003 年她落选众议员，情绪低落，甚至想过退出政坛去相亲。这时同党议员山本拓打来安慰电话，她顺口说“我想结婚，但找不到合适的人”。山本回她：“我离过婚，但如果你想结婚，我想试试。”还补了一句：“我有厨师证，能让你一辈子吃到好吃的。”</p>
     <p>她后来说，自己本来就不擅长做饭，因为这句话被说动了；一个礼拜后回电话答应，两人几乎没正经约会就结了婚，那年她 42 岁，山本 51 岁。</p>
     <figure>
-      <img src="assets/bug2/wedding-bouquet.jpg" alt="2004 年高市早苗与山本拓婚礼">
+      <div class="img-wrap"><span class="img-loading">图片加载中</span><img src="assets/bug2/wedding-bouquet.jpg" alt="2004 年高市早苗与山本拓婚礼" width="500" height="375" loading="lazy" decoding="async"></div>
       <figcaption>2004 年，高市早苗与山本拓在婚礼上。图片来源：公开文章配图，版权归原权利人，仅作说明性引用。</figcaption>
     </figure>
     <p class="src">出处：<a href="https://www.fnn.jp/articles/-/950422?display=full" target="_blank" rel="noopener">FNN，2025-10-24</a>；<a href="https://view.inews.qq.com/a/20251022A05TPP00" target="_blank" rel="noopener">参考消息，2025-10-22</a></p>
@@ -347,7 +357,7 @@
     <h3><span class="time">2004</span>为了穿婚纱，硬是办了两场婚礼</h3>
     <p>山本拓是再婚，原本提议不办婚宴。但高市是第一次结婚，很想穿婚纱，最后两人在大阪和东京办了两场，小泉纯一郎、森喜朗都到场。她后来上节目还拿着求婚时的合照说：“到现在还是很恩爱。”</p>
     <figure class="small">
-      <img src="assets/bug2/wedding-2004.jpg" alt="高市早苗婚礼上穿婚纱、手拿捧花">
+      <div class="img-wrap"><span class="img-loading">图片加载中</span><img src="assets/bug2/wedding-2004.jpg" alt="高市早苗婚礼上穿婚纱、手拿捧花" width="500" height="667" loading="lazy" decoding="async"></div>
       <figcaption>婚礼上的高市早苗。图片来源：公开文章配图，版权归原权利人，仅作说明性引用。</figcaption>
     </figure>
     <p class="src">出处：<a href="https://www.fnn.jp/articles/-/950422?display=full" target="_blank" rel="noopener">FNN，2025-10-24</a>；<a href="https://cj.sina.com.cn/articles/view/5328858693/13d9fee45020028ngq" target="_blank" rel="noopener">新浪财经，2025-10-22</a></p>
@@ -376,14 +386,14 @@
     <h3><span class="time">2025</span>特长是熬夜，两三天不睡觉也没问题</h3>
     <p>她在 2025 年 9 月的一场活动上说，自己的特长是熬夜，“两三天不睡觉也没问题”，平时也常把一大摞资料带回家看。不过她随后补了一句：以后不会再这样了。</p>
     <figure>
-      <img src="assets/bug2/pm-2025.jpg" alt="2025 年 10 月高市早苗在自民党总裁室">
+      <div class="img-wrap"><span class="img-loading">图片加载中</span><img src="assets/bug2/pm-2025.jpg" alt="2025 年 10 月高市早苗在自民党总裁室" width="800" height="587" loading="lazy" decoding="async"></div>
       <figcaption>2025 年 10 月 4 日，高市早苗在自民党总裁室。图片来源：每日新闻，版权归原权利人，仅作说明性引用。</figcaption>
     </figure>
     <p class="src">出处：<a href="https://www.thepaper.cn/newsDetail_forward_31726973" target="_blank" rel="noopener">澎湃新闻，2025-10-04</a></p>
   </div>
 
 <figure>
-      <img src="assets/bug2/pm-speech-2025.jpg" alt="2025 年 10 月高市早苗发表演讲">
+      <div class="img-wrap"><span class="img-loading">图片加载中</span><img src="assets/bug2/pm-speech-2025.jpg" alt="2025 年 10 月高市早苗发表演讲" width="700" height="466" loading="lazy" decoding="async"></div>
       <figcaption>2025 年 10 月 4 日，高市早苗在自民党总裁选举后发表演讲。图片来源：视觉中国（澎湃新闻配图），版权归原权利人，仅作说明性引用。</figcaption>
     </figure>
 
@@ -392,5 +402,16 @@
     <p>CHWMQ · 2026-12-30 · <a href="/">返回首页</a></p>
   </div>
 </main>
+<script>
+(function(){
+  document.querySelectorAll('.img-wrap img').forEach(function(img){
+    var box=img.parentNode;
+    function ok(){box.classList.add('loaded');}
+    function fail(){box.classList.add('error');}
+    if(img.complete && img.naturalWidth){ok();}
+    else{img.addEventListener('load',ok,{once:true});img.addEventListener('error',fail,{once:true});}
+  });
+})();
+</script>
 </body>
 </html>
