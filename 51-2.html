@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9edf2">
+<title>国籍变更证明通知 · 日本移民局</title>
+<link rel="icon" href="./favicon.ico">
+<style>
+  :root{
+    --paper:#ffffff;
+    --desk:#e9edf2;
+    --ink:#172033;
+    --muted:#667085;
+    --line:#cfd7e2;
+    --accent:#1f4f8f;
+    --seal:#c53b3b;
+    --serif:"Times New Roman","Noto Serif SC","Noto Serif CJK SC","Songti SC","SimSun",serif;
+    --sans:"PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    --jp:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","Noto Sans SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    padding:26px 14px 50px;
+    background:
+      radial-gradient(circle at 10% 0%, rgba(255,255,255,.65), transparent 34%),
+      radial-gradient(circle at 95% 100%, rgba(201,214,229,.8), transparent 36%),
+      var(--desk);
+    color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{width:100%;max-width:840px;margin:0 auto;}
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:2px 4px 14px;
+    font-size:13px;
+    color:#5f6d80;
+  }
+  .back{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:7px 13px;
+    border-radius:999px;
+    border:1px solid rgba(23,32,51,.14);
+    background:rgba(255,255,255,.72);
+    text-decoration:none;
+    color:#354155;
+    transition:background .2s ease,transform .2s ease;
+  }
+  .back:hover{background:#fff;transform:translateY(-1px);}
+  .mark{font-size:11px;letter-spacing:.2em;color:#7e8a9c;font-weight:600;}
+
+  .sheet{
+    position:relative;
+    background:var(--paper);
+    padding:34px clamp(22px,5.4vw,58px) 28px;
+    box-shadow:0 2px 10px rgba(23,32,51,.12),0 22px 54px rgba(23,32,51,.10);
+    border-top:4px solid var(--accent);
+  }
+  .doc-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:20px;
+    padding-bottom:16px;
+    border-bottom:1px solid var(--line);
+  }
+  .agency{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .agency-badge{
+    width:48px;
+    height:48px;
+    flex:none;
+    border-radius:50%;
+    background:var(--seal);
+    color:#fff;
+    display:grid;
+    place-items:center;
+    font-family:var(--jp);
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:.04em;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.32);
+  }
+  .agency-text strong{
+    display:block;
+    font-family:var(--jp);
+    font-size:19px;
+    line-height:1.25;
+    letter-spacing:.08em;
+    color:#14223a;
+  }
+  .agency-text span{
+    display:block;
+    margin-top:4px;
+    font-size:9.5px;
+    font-weight:600;
+    letter-spacing:.15em;
+    color:#758196;
+  }
+  .doc-type{
+    text-align:right;
+    font-size:11px;
+    line-height:1.7;
+    color:#6b778a;
+    letter-spacing:.06em;
+  }
+  .doc-type b{display:block;color:#27364d;font-size:12px;letter-spacing:.08em;}
+
+  .doc-meta{
+    display:flex;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    padding:13px 0 4px;
+    font-size:11.5px;
+    color:#5f6d80;
+    letter-spacing:.04em;
+  }
+  .doc-meta span b{font-weight:600;color:#2b3a50;}
+
+  .title-block{
+    text-align:center;
+    padding:20px 0 22px;
+  }
+  .title-block h1{
+    margin:0;
+    font-family:var(--jp);
+    font-size:clamp(23px,4.2vw,31px);
+    line-height:1.35;
+    letter-spacing:.16em;
+    font-weight:700;
+    color:#13213a;
+  }
+  .title-block p{
+    margin:8px 0 0;
+    font-family:var(--serif);
+    font-size:14px;
+    letter-spacing:.14em;
+    color:#546278;
+  }
+
+  .recipient{
+    display:flex;
+    align-items:flex-end;
+    gap:10px;
+    padding:4px 0 14px;
+    border-bottom:1px solid rgba(207,215,226,.75);
+  }
+  .recipient .name{
+    font-family:var(--serif);
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:.12em;
+    color:#15233b;
+  }
+  .recipient .honor{
+    font-family:var(--jp);
+    font-size:13px;
+    color:#5d6b80;
+    padding-bottom:2px;
+  }
+  .recipient .to{
+    margin-left:auto;
+    font-family:var(--serif);
+    font-size:12px;
+    color:#7a8799;
+    letter-spacing:.16em;
+    padding-bottom:3px;
+  }
+
+  .grid{
+    width:100%;
+    margin:18px 0 0;
+    border-collapse:collapse;
+    font-size:13.5px;
+  }
+  .grid th,.grid td{
+    padding:10px 12px;
+    border-bottom:1px solid #e4e9f0;
+    text-align:left;
+    vertical-align:top;
+    line-height:1.6;
+  }
+  .grid th{
+    width:155px;
+    background:#f6f8fb;
+    color:#546278;
+    font-weight:600;
+    letter-spacing:.04em;
+    border-right:1px solid #e4e9f0;
+    white-space:nowrap;
+  }
+  .grid td{color:#1b2940;font-weight:500;}
+  .grid td em{font-style:normal;font-size:11px;color:#8592a5;font-weight:400;margin-left:6px;}
+
+  .notice{
+    margin-top:22px;
+    padding:16px 18px;
+    background:#f7f9fc;
+    border-left:3px solid var(--accent);
+    font-size:13.5px;
+    line-height:1.85;
+    color:#24344c;
+  }
+  .notice .jp{
+    display:block;
+    margin-bottom:8px;
+    font-family:var(--jp);
+    font-size:12.5px;
+    color:#485a74;
+    letter-spacing:.03em;
+  }
+  .notice strong{color:#12233d;font-weight:600;}
+
+  .clauses{
+    margin:16px 0 0;
+    padding:0 0 0 4px;
+    list-style:none;
+    counter-reset:clause;
+  }
+  .clauses li{
+    position:relative;
+    padding:6px 0 6px 30px;
+    font-size:13.5px;
+    line-height:1.85;
+    color:#26364e;
+    counter-increment:clause;
+  }
+  .clauses li::before{
+    content:counter(clause) ".";
+    position:absolute;
+    left:4px;
+    top:6px;
+    font-weight:700;
+    color:var(--accent);
+  }
+  .clauses li b{font-weight:600;color:#13223a;}
+
+  .closing{
+    margin:16px 0 0;
+    font-size:13px;
+    line-height:1.9;
+    color:#47566c;
+  }
+  .closing .jp-end{
+    margin-top:10px;
+    font-family:var(--jp);
+    font-size:12px;
+    color:#6b7a90;
+    letter-spacing:.12em;
+    text-align:right;
+  }
+
+  .signature-row{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:18px;
+    margin-top:22px;
+    padding-top:16px;
+  }
+  .signature{
+    font-size:12px;
+    line-height:2;
+    color:#5a687e;
+  }
+  .signature strong{
+    display:block;
+    font-family:var(--serif);
+    font-size:15px;
+    letter-spacing:.08em;
+    color:#1d2c45;
+  }
+  .seal{
+    width:112px;
+    height:112px;
+    flex:none;
+    margin-right:8px;
+    transform:rotate(-7deg);
+    opacity:.86;
+    mix-blend-mode:multiply;
+  }
+  .seal svg{display:block;width:100%;height:100%;}
+
+  .doc-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:20px;
+    padding-top:12px;
+    border-top:1px solid var(--line);
+    font-size:11px;
+    color:#7d899b;
+    letter-spacing:.04em;
+  }
+  .disclaimer{margin-top:8px;font-size:10.5px;color:#9aa5b4;text-align:center;letter-spacing:.04em;}
+
+  .foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    padding:18px 4px 0;
+    font-size:12.5px;
+    color:#66758a;
+  }
+  .foot a{color:#44546b;text-decoration:none;border-bottom:1px solid rgba(68,84,107,.3);padding-bottom:1px;}
+  .foot a:hover{color:#12233d;border-color:#12233d;}
+
+  @media (max-width:600px){
+    body{padding:16px 10px 38px;}
+    .sheet{padding:26px 16px 22px;}
+    .doc-head{flex-direction:column;gap:12px;}
+    .doc-type{text-align:left;}
+    .agency-badge{width:42px;height:42px;font-size:12px;}
+    .agency-text strong{font-size:17px;}
+    .title-block{padding:16px 0 18px;}
+    .title-block h1{letter-spacing:.08em;}
+    .recipient .name{font-size:20px;}
+    .grid{font-size:12.5px;}
+    .grid th,.grid td{padding:9px 9px;}
+    .grid th{width:108px;white-space:normal;font-size:12px;}
+    .notice,.clauses li{font-size:12.5px;}
+    .seal{width:88px;height:88px;margin-right:0;}
+    .signature-row{gap:8px;}
+    .foot{justify-content:center;text-align:center;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="back" href="./51.html">← 返回 51</a>
+    <span class="mark">51 · 家族档案 / 02</span>
+  </header>
+
+  <main class="sheet">
+    <div class="doc-head">
+      <div class="agency">
+        <div class="agency-badge" aria-hidden="true">入管</div>
+        <div class="agency-text">
+          <strong>日本移民局</strong>
+          <span>JAPAN IMMIGRATION BUREAU</span>
+        </div>
+      </div>
+      <div class="doc-type">
+        <b>国籍変更証明通知</b>
+        NOTICE OF NATIONALITY CHANGE
+      </div>
+    </div>
+
+    <div class="doc-meta">
+      <span>通知番号：<b>JP-51-2026-1230</b></span>
+      <span>通知年月日：<b>2026年12月30日</b></span>
+    </div>
+
+    <div class="title-block">
+      <h1>国籍変更証明通知書</h1>
+      <p>国籍变更证明通知</p>
+    </div>
+
+    <div class="recipient">
+      <span class="name">林某群</span>
+      <span class="honor">殿</span>
+      <span class="to">TO</span>
+    </div>
+
+    <table class="grid" aria-label="申请人信息">
+      <tr>
+        <th>氏名 <em>姓名</em></th>
+        <td>林某群</td>
+      </tr>
+      <tr>
+        <th>生年月日 <em>出生日期</em></th>
+        <td>2011年10月18日</td>
+      </tr>
+      <tr>
+        <th>変更前の国籍 <em>原国籍</em></th>
+        <td>日本国（日本国籍）</td>
+      </tr>
+      <tr>
+        <th>変更後の国籍 <em>变更后国籍</em></th>
+        <td><strong>中华人民共和国（中国国籍）</strong></td>
+      </tr>
+      <tr>
+        <th>効力発生日 <em>生效日期</em></th>
+        <td>2026年12月30日</td>
+      </tr>
+    </table>
+
+    <div class="notice">
+      <span class="jp">国籍変更申請について審査した結果、下記のとおり国籍の変更を認める。</span>
+      经审查，你提交的国籍变更申请符合相关规定，现通知如下：
+    </div>
+
+    <ol class="clauses">
+      <li>自本通知送达之日起，你（<b>林某群</b>）的国籍由<b>日本国籍</b>变更为<b>中华人民共和国国籍（中国国籍）</b>。</li>
+      <li>本通知自签发之日起生效，原日本国籍同时终止。</li>
+      <li>请妥善保管本通知，并按照相关规定办理后续户籍登记及身份证明手续。</li>
+    </ol>
+
+    <p class="closing">
+      特此通知。
+      <span class="jp-end">以上</span>
+    </p>
+
+    <div class="signature-row">
+      <div class="signature">
+        <strong>日本移民局</strong>
+        出入国管理官
+      </div>
+      <div class="seal" aria-hidden="true">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="#c53b3b" stroke-width="4"/>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#c53b3b" stroke-width="1.3"/>
+          <text x="60" y="37" text-anchor="middle" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="700" fill="#c53b3b" letter-spacing="2">日本移民局</text>
+          <text x="60" y="59" text-anchor="middle" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#c53b3b" letter-spacing="2">国籍変更</text>
+          <text x="60" y="78" text-anchor="middle" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#c53b3b" letter-spacing="4">認可</text>
+          <text x="60" y="96" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" font-weight="700" fill="#c53b3b" letter-spacing="1">2026.12.30</text>
+          <text x="60" y="22" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" fill="#c53b3b">★</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="doc-foot">
+      <span>JP-51-2026-1230</span>
+      <span>1 / 1</span>
+    </div>
+    <p class="disclaimer">个人网站趣味档案内容 · 非官方文件</p>
+  </main>
+
+  <footer class="foot">
+    <span>51 · 林某群的家族档案</span>
+    <span><a href="./51.html">返回思维导图</a> · <a href="./index.html">首页</a></span>
+  </footer>
+</div>
+</body>
+</html>
