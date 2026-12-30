@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f5f8fc">
 <title>51 · 家族档案</title>
 <link rel="icon" href="./favicon.ico">
 <style>
   :root{
-    --ink:#000000;
+    --ink:#1e293b;
+    --muted:#64748b;
+    --line:#e5c6cc;
+    --heart:#e0566d;
+    --heart-soft:#f7d7de;
     --paper:#ffffff;
-    --line:#000000;
     --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
     --sans:"PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
     --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
@@ -21,9 +24,13 @@
     margin:0;
     min-height:100vh;
     padding:0 16px 54px;
-    background:var(--paper);
     color:var(--ink);
     font-family:var(--sans);
+    background:
+      radial-gradient(circle at 12% 4%, rgba(255,206,218,.50), transparent 32%),
+      radial-gradient(circle at 88% 10%, rgba(191,222,255,.55), transparent 34%),
+      radial-gradient(circle at 50% 100%, rgba(255,236,210,.45), transparent 38%),
+      #f5f8fc;
     -webkit-font-smoothing:antialiased;
     text-rendering:optimizeLegibility;
   }
@@ -39,13 +46,13 @@
     display:inline-block;
     font-size:13px;
     line-height:1.4;
-    color:var(--ink);
+    color:#475569;
     text-decoration:none;
     padding:2px 0;
     border-bottom:1px solid transparent;
-    transition:border-color .2s ease;
+    transition:border-color .2s ease,color .2s ease;
   }
-  .back:hover,.back:focus-visible{border-color:var(--ink);outline:none;}
+  .back:hover,.back:focus-visible{color:var(--heart);border-color:var(--heart);outline:none;}
 
   .page{
     width:100%;
@@ -53,69 +60,84 @@
     margin:0 auto;
   }
   .page-title{
-    margin:8px 0 28px;
+    margin:8px 0 26px;
     text-align:center;
     font-family:var(--serif);
     font-weight:700;
     font-size:clamp(26px,4.4vw,36px);
     line-height:1.3;
     letter-spacing:.08em;
-    color:var(--ink);
+    color:#182234;
   }
 
   /* ---------- 父母 + 爱心相连 ---------- */
   .parents{
     width:100%;
-    max-width:620px;
+    max-width:650px;
     margin:0 auto;
     display:grid;
-    grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);
+    grid-template-columns:minmax(0,1fr) 116px minmax(0,1fr);
     align-items:center;
   }
   .parent-card{
     display:flex;
     flex-direction:column;
     align-items:center;
-    padding:19px 12px 17px;
-    background:var(--paper);
-    border:1.5px solid var(--ink);
-    border-radius:14px;
-    box-shadow:0 6px 18px rgba(0,0,0,.07);
+    padding:20px 12px 18px;
+    background:rgba(255,255,255,.96);
+    border:1px solid rgba(30,41,59,.08);
+    border-radius:18px;
+    box-shadow:0 12px 28px rgba(43,60,88,.09);
   }
   .avatar{
-    width:48px;
-    height:48px;
+    width:56px;
+    height:56px;
     display:grid;
     place-items:center;
     border-radius:50%;
-    background:var(--ink);
-    color:var(--paper);
+    border:2px solid #ffffff;
     font-family:var(--serif);
-    font-size:21px;
+    font-size:24px;
     font-weight:700;
     line-height:1;
+    letter-spacing:.02em;
+    box-shadow:0 5px 14px rgba(43,60,88,.14);
+  }
+  .parent--dad .avatar{
+    background:linear-gradient(145deg,#dbeafe,#bfdbfe);
+    color:#274472;
+  }
+  .parent--mom .avatar{
+    background:linear-gradient(145deg,#ffe0e8,#ffc8d7);
+    color:#9c3550;
   }
   .role{
+    display:inline-block;
     margin-top:10px;
+    margin-bottom:6px;
+    padding:3px 10px;
+    border-radius:999px;
     font-size:11px;
-    line-height:1.2;
+    line-height:1.45;
     font-weight:600;
-    letter-spacing:.16em;
-    color:var(--ink);
+    letter-spacing:.08em;
   }
+  .parent--dad .role{color:#3b5f95;background:#eef5ff;}
+  .parent--mom .role{color:#a04963;background:#fff0f4;}
   .parent-name{
-    margin:4px 0 0;
+    margin:0;
     font-family:var(--serif);
-    font-size:21px;
+    font-size:22px;
     line-height:1.35;
     font-weight:700;
     letter-spacing:.08em;
-    color:var(--ink);
+    color:#172235;
   }
 
+  /* 两张卡片之间更大的爱心连接 */
   .heart-bridge{
     position:relative;
-    height:70px;
+    height:92px;
     min-width:0;
     overflow:visible;
   }
@@ -130,17 +152,18 @@
     position:absolute;
     left:50%;
     top:50%;
-    width:26px;
-    height:26px;
-    margin:-13px 0 0 -13px;
+    width:42px;
+    height:42px;
+    margin:-21px 0 0 -21px;
     display:grid;
     place-items:center;
-    font-size:14px;
+    font-size:23px;
     line-height:1;
-    color:var(--ink);
-    background:var(--paper);
-    border:1.5px solid var(--ink);
+    color:var(--heart);
+    background:#ffffff;
+    border:1.5px solid rgba(224,86,109,.32);
     border-radius:50%;
+    box-shadow:0 6px 16px rgba(224,86,109,.25);
     animation:heartBeat 1.8s ease-in-out infinite;
     z-index:3;
   }
@@ -164,18 +187,18 @@
     left:0;
     top:0;
     font-style:normal;
-    font-size:11px;
+    font-size:17px;
     line-height:1;
-    color:var(--ink);
-    offset-path:path("M 3 47 Q 42 11 81 47");
+    color:var(--heart);
+    offset-path:path("M 4 64 Q 58 10 112 64");
     offset-distance:0%;
     offset-rotate:0deg;
     opacity:0;
     animation:heartRide 3s linear infinite;
     text-shadow:0 1px 2px rgba(255,255,255,.9);
   }
-  .ride i:nth-child(2){animation-delay:-1s;font-size:8.5px;}
-  .ride i:nth-child(3){animation-delay:-2s;font-size:9.5px;}
+  .ride i:nth-child(2){animation-delay:-1s;font-size:13px;color:#f08fa1;}
+  .ride i:nth-child(3){animation-delay:-2s;font-size:15px;color:#ea7488;}
   @keyframes heartRide{
     0%{offset-distance:0%;opacity:0;transform:scale(.75);}
     14%{opacity:1;}
@@ -187,8 +210,8 @@
   /* ---------- 汇合线 ---------- */
   .merge{
     width:100%;
-    max-width:620px;
-    height:40px;
+    max-width:650px;
+    height:42px;
     margin:0 auto;
   }
   .merge svg{display:block;width:100%;height:100%;overflow:visible;}
@@ -212,11 +235,11 @@
     grid-template-columns:minmax(0,1fr) 104px;
     gap:14px;
     padding:15px 16px 14px 18px;
-    border-radius:13px;
-    background:var(--ink);
-    border:1.5px solid var(--ink);
-    color:var(--paper);
-    box-shadow:0 10px 24px rgba(0,0,0,.18);
+    border-radius:16px;
+    background:linear-gradient(145deg,#1d293b 0%,#2b3a50 100%);
+    border:1px solid rgba(255,255,255,.18);
+    color:#ffffff;
+    box-shadow:0 18px 38px rgba(24,37,58,.25),0 3px 8px rgba(24,37,58,.12);
     z-index:1;
   }
   .id-main{min-width:0;}
@@ -227,18 +250,19 @@
     gap:8px;
     padding-bottom:7px;
     margin-bottom:7px;
-    border-bottom:1px solid rgba(255,255,255,.38);
+    border-bottom:1px solid rgba(255,255,255,.24);
     font-size:10.5px;
     line-height:1.3;
     font-weight:600;
     letter-spacing:.12em;
-    color:var(--paper);
+    color:rgba(255,255,255,.86);
   }
   .id-head span:last-child{
     font-family:var(--mono);
     font-size:9.5px;
     font-weight:500;
     letter-spacing:.08em;
+    color:#ffdbe3;
     white-space:nowrap;
   }
   .id-row{
@@ -252,14 +276,14 @@
     font-size:10px;
     line-height:1.5;
     letter-spacing:.04em;
-    color:rgba(255,255,255,.72);
+    color:rgba(255,255,255,.64);
     white-space:nowrap;
   }
   .id-row .v{
     font-size:12px;
     line-height:1.55;
     font-weight:600;
-    color:var(--paper);
+    color:#ffffff;
   }
   .id-row.name{margin-bottom:4px;}
   .id-row.name .v{
@@ -271,22 +295,24 @@
   .id-row.no{
     margin-top:7px;
     padding-top:6px;
-    border-top:1px dashed rgba(255,255,255,.35);
+    border-top:1px dashed rgba(255,255,255,.24);
   }
   .id-row.no .v{
     font-family:var(--mono);
     font-size:11px;
     font-weight:600;
     letter-spacing:.04em;
+    color:#ffdbe3;
   }
   .id-photo{
     align-self:center;
     width:100%;
     aspect-ratio:3 / 4;
-    border:2px solid var(--paper);
+    border:2px solid #ffffff;
     border-radius:3px;
     overflow:hidden;
-    background:var(--paper);
+    background:#ffffff;
+    box-shadow:0 4px 12px rgba(0,0,0,.22);
   }
   .id-photo img{
     display:block;
@@ -310,6 +336,8 @@
     grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);
     align-items:start;
     padding:11px 0;
+    --dot:#e0566d;
+    --dot-soft:#fbe7ec;
   }
   .branch-row::before{
     content:"";
@@ -338,12 +366,13 @@
     position:absolute;
     left:50%;
     top:40px;
-    width:10px;
-    height:10px;
-    margin:-5px 0 0 -5px;
+    width:11px;
+    height:11px;
+    margin:-5.5px 0 0 -5.5px;
     border-radius:50%;
-    background:var(--ink);
-    box-shadow:0 0 0 3px var(--paper);
+    background:#ffffff;
+    border:2.5px solid var(--dot);
+    box-shadow:0 0 0 4px var(--dot-soft);
     z-index:3;
   }
   .branch-arm{
@@ -363,22 +392,24 @@
     width:100%;
     max-width:292px;
     padding:14px 16px 15px;
-    border:1.5px solid var(--ink);
-    border-radius:12px;
-    background:var(--paper);
-    color:var(--ink);
+    border:1px solid rgba(30,41,59,.08);
+    border-radius:16px;
+    background:rgba(255,255,255,.96);
+    color:inherit;
     text-decoration:none;
-    transition:transform .2s ease,box-shadow .2s ease;
+    box-shadow:0 9px 24px rgba(43,60,88,.08);
+    transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
     z-index:1;
   }
   .branch-row.is-left .article-card{grid-column:1;justify-self:end;}
   .branch-row.is-right .article-card{grid-column:3;justify-self:start;}
   .article-card:hover{
-    transform:translateY(-2px);
-    box-shadow:4px 4px 0 var(--ink);
+    transform:translateY(-3px);
+    border-color:var(--dot);
+    box-shadow:0 15px 32px rgba(43,60,88,.13);
   }
-  .article-card:active{transform:translateY(0);box-shadow:2px 2px 0 var(--ink);}
-  .article-card:focus-visible{outline:2px solid var(--ink);outline-offset:3px;}
+  .article-card:active{transform:translateY(-1px);}
+  .article-card:focus-visible{outline:2px solid var(--dot);outline-offset:3px;}
   .card-top{
     display:flex;
     align-items:center;
@@ -391,17 +422,17 @@
     font-size:11px;
     font-weight:700;
     letter-spacing:.08em;
-    color:var(--ink);
+    color:#94a3b8;
   }
   .card-tag{
-    padding:2px 8px;
-    border:1px solid var(--ink);
+    padding:3px 9px;
     border-radius:999px;
     font-size:10.5px;
     line-height:1.5;
     font-weight:600;
     letter-spacing:.03em;
-    color:var(--ink);
+    color:var(--dot);
+    background:var(--dot-soft);
     white-space:nowrap;
   }
   .article-card h3{
@@ -411,13 +442,13 @@
     line-height:1.45;
     font-weight:700;
     letter-spacing:.02em;
-    color:var(--ink);
+    color:#1b273a;
   }
   .article-card p{
     margin:0;
-    color:var(--ink);
-    font-size:12px;
-    line-height:1.7;
+    color:var(--muted);
+    font-size:12.5px;
+    line-height:1.72;
     display:-webkit-box;
     -webkit-line-clamp:2;
     -webkit-box-orient:vertical;
@@ -428,22 +459,24 @@
     body{padding:0 12px 42px;}
     .topbar{padding-top:15px;}
     .page-title{margin:6px 0 22px;}
-    .parents{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);}
-    .parent-card{padding:15px 8px 13px;border-radius:12px;}
-    .avatar{width:42px;height:42px;font-size:18px;}
-    .role{margin-top:8px;font-size:10px;}
-    .parent-name{margin-top:2px;font-size:18.5px;letter-spacing:.04em;}
-    .heart-bridge{height:60px;}
-    .bridge-heart{width:22px;height:22px;margin:-11px 0 0 -11px;font-size:12px;}
-    .ride i:nth-child(2),.ride i:nth-child(3){font-size:8px;}
-    .merge{height:32px;}
+    .parents{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);}
+    .parent-card{padding:16px 8px 14px;border-radius:15px;}
+    .avatar{width:46px;height:46px;font-size:20px;}
+    .role{margin-top:9px;margin-bottom:5px;padding:2px 9px;font-size:10px;}
+    .parent-name{font-size:18.5px;letter-spacing:.04em;}
+    .heart-bridge{height:70px;}
+    .bridge-heart{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:18px;}
+    .ride i{offset-path:path("M 2 47 Q 31 8 60 47");font-size:13px;}
+    .ride i:nth-child(2){font-size:10px;}
+    .ride i:nth-child(3){font-size:11.5px;}
+    .merge{height:34px;}
 
     .id-card{
       width:min(380px,100%);
       grid-template-columns:minmax(0,1fr) 86px;
       gap:10px;
       padding:12px 11px 11px 13px;
-      border-radius:11px;
+      border-radius:14px;
     }
     .id-head{font-size:9.5px;letter-spacing:.06em;padding-bottom:6px;margin-bottom:6px;}
     .id-head span:last-child{font-size:8.5px;}
@@ -471,7 +504,7 @@
     }
     .branch-row::before{left:8px;top:0;height:30px;margin-left:0;}
     .branch-row::after{left:8px;top:30px;bottom:0;margin-left:0;}
-    .branch-dot{left:8px;top:30px;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;}
+    .branch-dot{left:8px;top:30px;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-width:2px;box-shadow:0 0 0 3px var(--dot-soft);}
     .branch-arm{left:8px;right:auto;top:29px;width:20px;}
     .branch-row.is-left .branch-arm{left:8px;right:auto;}
     .branch-row.is-right .branch-arm{left:8px;}
@@ -482,15 +515,17 @@
       max-width:none;
       width:100%;
     }
-    .article-card{padding:12px 13px 13px;border-radius:11px;}
+    .article-card{padding:12px 13px 13px;border-radius:13px;}
     .article-card h3{font-size:16px;}
     .article-card p{font-size:11.5px;}
   }
   @media (max-width:370px){
-    .parents{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);}
+    .parents{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);}
     .parent-card{padding-left:5px;padding-right:5px;}
     .parent-name{font-size:17px;}
-    .heart-bridge{height:52px;}
+    .heart-bridge{height:62px;}
+    .bridge-heart{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:16px;}
+    .ride i{offset-path:path("M 2 42 Q 23 8 44 42");font-size:11.5px;}
     .ride i:nth-child(2),.ride i:nth-child(3){display:none;}
     .id-card{grid-template-columns:minmax(0,1fr) 76px;padding-left:11px;}
     .id-row{grid-template-columns:27px minmax(0,1fr);}
@@ -507,16 +542,16 @@
 
   <!-- 父母 -->
   <section class="parents" aria-label="父母">
-    <article class="parent-card">
+    <article class="parent-card parent--dad">
       <div class="avatar" aria-hidden="true">林</div>
       <span class="role">爸爸</span>
       <h2 class="parent-name">林某斌</h2>
     </article>
 
     <div class="heart-bridge" aria-hidden="true">
-      <svg viewBox="0 0 84 70" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
-        <path d="M 3 47 Q 42 11 81 47" stroke="#000000" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4 5"/>
-        <path d="M 8 46 Q 42 16 76 46" stroke="#000000" stroke-width="1" stroke-linecap="round" opacity=".35"/>
+      <svg viewBox="0 0 116 92" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M 4 64 Q 58 10 112 64" stroke="#e0566d" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 6"/>
+        <path d="M 12 62 Q 58 18 104 62" stroke="#f3bcc6" stroke-width="1.4" stroke-linecap="round" opacity=".75"/>
       </svg>
       <div class="ride">
         <i>♥</i><i>♥</i><i>♥</i>
@@ -524,7 +559,7 @@
       <span class="bridge-heart">♥</span>
     </div>
 
-    <article class="parent-card">
+    <article class="parent-card parent--mom">
       <div class="avatar" aria-hidden="true">林</div>
       <span class="role">妈妈</span>
       <h2 class="parent-name">林某贤</h2>
@@ -533,10 +568,10 @@
 
   <!-- 汇合线 -->
   <div class="merge" aria-hidden="true">
-    <svg viewBox="0 0 600 40" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M128 0 C128 24 224 19 296 38" stroke="#000000" stroke-width="1.8" stroke-linecap="round" vector-effect="non-scaling-stroke" fill="none"/>
-      <path d="M472 0 C472 24 376 19 304 38" stroke="#000000" stroke-width="1.8" stroke-linecap="round" vector-effect="non-scaling-stroke" fill="none"/>
-      <circle cx="300" cy="38" r="3.2" fill="#000000" stroke="#ffffff" stroke-width="1.5"/>
+    <svg viewBox="0 0 600 42" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M128 0 C128 25 224 19 296 40" stroke="#e5c6cc" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" fill="none"/>
+      <path d="M472 0 C472 25 376 19 304 40" stroke="#e5c6cc" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" fill="none"/>
+      <circle cx="300" cy="40" r="3.4" fill="#e0566d" stroke="#ffffff" stroke-width="1.6"/>
     </svg>
   </div>
 
@@ -561,7 +596,7 @@
 
   <!-- 文章分支 -->
   <section class="branch" aria-label="文章卡片">
-    <div class="branch-row is-left">
+    <div class="branch-row is-left" style="--dot:#d9576f;--dot-soft:#fbe7ec;">
       <span class="branch-arm" aria-hidden="true"></span>
       <span class="branch-dot" aria-hidden="true"></span>
       <a class="article-card" href="./51-1.html">
@@ -574,7 +609,7 @@
       </a>
     </div>
 
-    <div class="branch-row is-right">
+    <div class="branch-row is-right" style="--dot:#3c68c9;--dot-soft:#e9f0fd;">
       <span class="branch-arm" aria-hidden="true"></span>
       <span class="branch-dot" aria-hidden="true"></span>
       <a class="article-card" href="./51-2.html">
@@ -587,7 +622,7 @@
       </a>
     </div>
 
-    <div class="branch-row is-left">
+    <div class="branch-row is-left" style="--dot:#0b72b5;--dot-soft:#e3f2fb;">
       <span class="branch-arm" aria-hidden="true"></span>
       <span class="branch-dot" aria-hidden="true"></span>
       <a class="article-card" href="./%E8%81%94%E5%90%88%E5%9B%BD%E6%95%99%E7%A7%91%E6%96%87%E7%BB%84%E7%BB%87%E7%A1%AE%E8%AE%A4.html">
@@ -600,7 +635,7 @@
       </a>
     </div>
 
-    <div class="branch-row is-right">
+    <div class="branch-row is-right" style="--dot:#b07932;--dot-soft:#faf0e0;">
       <span class="branch-arm" aria-hidden="true"></span>
       <span class="branch-dot" aria-hidden="true"></span>
       <a class="article-card" href="./%E6%9E%97%E6%9F%90%E6%9D%83%E5%8E%86%E5%8F%B2.html">
