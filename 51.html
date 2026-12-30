@@ -478,7 +478,7 @@
 
     bridge.addEventListener('click', function(){
       var now = Date.now();
-      if(now - lock < 420) return;
+      if(now - lock < 300) return;
       lock = now;
 
       var br = bridge.getBoundingClientRect();
@@ -492,12 +492,13 @@
       ].filter(Boolean).map(centerOf);
       if(!targets.length) return;
 
-      var perTarget = 4;
-      for(var i = 0; i < targets.length * perTarget; i++){
+      var perTarget = 8;
+      var total = targets.length * perTarget;
+      for(var i = 0; i < total; i++){
         var t = targets[i % targets.length];
 
-        var jx = (Math.random() * 46 - 23);
-        var jy = (Math.random() * 26 - 13);
+        var jx = (Math.random() * 60 - 30);
+        var jy = (Math.random() * 32 - 16);
         var dx = t.x + jx - ox;
         var dy = t.y + jy - oy;
 
@@ -505,25 +506,25 @@
         h.className = 'burst-heart';
         h.textContent = '♥';
         h.style.color = colors[i % colors.length];
-        h.style.fontSize = (11 + Math.random() * 6).toFixed(1) + 'px';
+        h.style.fontSize = (16 + Math.random() * 6).toFixed(1) + 'px';
         bridge.appendChild(h);
 
-        var popX = dx * 0.24 + (Math.random() * 18 - 9);
-        var popY = dy * 0.18 - (12 + Math.random() * 10);
-        var endR = (Math.random() * 26 - 13).toFixed(0) + 'deg';
-        var peak = (1.06 + Math.random() * 0.16).toFixed(2);
-        var endS = (0.72 + Math.random() * 0.32).toFixed(2);
+        var popX = dx * 0.2 + (Math.random() * 16 - 8);
+        var popY = dy * 0.12 - (8 + Math.random() * 8);
+        var endR = (Math.random() * 24 - 12).toFixed(0) + 'deg';
+        var peak = (1.04 + Math.random() * 0.14).toFixed(2);
+        var endS = (0.78 + Math.random() * 0.24).toFixed(2);
         var midR = (parseFloat(endR) * 0.35).toFixed(0) + 'deg';
 
         var anim = h.animate([
-          { transform: 'translate(-50%,-50%) scale(.25) rotate(0deg)', opacity: 0, offset: 0 },
-          { transform: 'translate(calc(-50% + ' + popX.toFixed(1) + 'px), calc(-50% + ' + popY.toFixed(1) + 'px)) scale(' + peak + ') rotate(' + midR + ')', opacity: 1, offset: .26 },
-          { transform: 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px)) scale(' + endS + ') rotate(' + endR + ')', opacity: 1, offset: .86 },
-          { transform: 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + (dy - 3).toFixed(1) + 'px)) scale(1.15) rotate(' + endR + ')', opacity: 0, offset: 1 }
+          { transform: 'translate(-50%,-50%) scale(.3) rotate(0deg)', opacity: 0, offset: 0 },
+          { transform: 'translate(calc(-50% + ' + popX.toFixed(1) + 'px), calc(-50% + ' + popY.toFixed(1) + 'px)) scale(' + peak + ') rotate(' + midR + ')', opacity: 1, offset: .18 },
+          { transform: 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px)) scale(' + endS + ') rotate(' + endR + ')', opacity: 1, offset: .84 },
+          { transform: 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + (dy - 3).toFixed(1) + 'px)) scale(1.12) rotate(' + endR + ')', opacity: 0, offset: 1 }
         ], {
-          duration: 820 + Math.random() * 180,
-          delay: i * 34,
-          easing: 'cubic-bezier(.28,.08,.28,1)',
+          duration: 500 + Math.random() * 160,
+          delay: Math.floor(i / 3) * 24 + (i % 3) * 4,
+          easing: 'cubic-bezier(.22,.68,.3,1)',
           fill: 'both'
         });
 
