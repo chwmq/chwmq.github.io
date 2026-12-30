@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f7fb">
-<title>51 · 林某群的家族档案</title>
+<title>51 · 家族档案</title>
 <link rel="icon" href="./favicon.ico">
 <style>
   :root{
@@ -61,7 +61,6 @@
     transition:background .2s ease,border-color .2s ease,transform .2s ease;
   }
   .back-home:hover{background:#fff;border-color:rgba(30,41,59,.26);transform:translateY(-1px);}
-  .brand-mark{font-size:11px;letter-spacing:.22em;color:#7b8798;font-weight:600;}
 
   .hero{
     width:100%;
@@ -69,14 +68,6 @@
     margin:0 auto;
     padding:14px 6px 22px;
     text-align:center;
-  }
-  .hero-kicker{
-    margin:0 0 9px;
-    font-size:11px;
-    font-weight:700;
-    letter-spacing:.28em;
-    color:#b05667;
-    text-transform:uppercase;
   }
   .hero h1{
     margin:0;
@@ -86,13 +77,6 @@
     letter-spacing:.04em;
     font-weight:700;
     color:#182234;
-  }
-  .hero-sub{
-    margin:11px auto 0;
-    max-width:520px;
-    color:var(--muted);
-    font-size:13.5px;
-    line-height:1.8;
   }
 
   /* ============ 思维导图画布 ============ */
@@ -129,7 +113,7 @@
   }
   .parent{
     overflow:hidden;
-    padding:20px 14px 38px;
+    padding:20px 14px;
     text-align:center;
   }
   .avatar{
@@ -170,41 +154,6 @@
     letter-spacing:.08em;
     color:#172235;
   }
-
-  /* 卡片内的滚动爱心 */
-  .heart-rail{
-    position:absolute;
-    left:0;
-    right:0;
-    bottom:0;
-    height:27px;
-    overflow:hidden;
-    background:linear-gradient(90deg,rgba(255,236,241,.95),rgba(255,249,251,.92));
-    border-top:1px solid rgba(224,86,109,.10);
-    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);
-    mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);
-  }
-  .heart-rail-track{
-    display:flex;
-    width:max-content;
-    height:100%;
-    align-items:center;
-    animation:heartScroll 6.5s linear infinite;
-    will-change:transform;
-  }
-  .heart-group{
-    display:flex;
-    align-items:center;
-    gap:9px;
-    padding-right:9px;
-    flex:none;
-    font-size:10.5px;
-    line-height:1;
-    color:#e0566d;
-  }
-  .heart-group span:nth-child(3n){color:#f09aab;}
-  .heart-group span:nth-child(4n+1){font-size:8.5px;opacity:.75;}
-  @keyframes heartScroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
 
   /* 两张卡片之间的爱心连接 */
   .heart-bridge{
@@ -344,39 +293,7 @@
     border:1px solid rgba(255,205,216,.22);
   }
   .self .person-name{color:#fff;font-size:23px;text-align:left;}
-  .self-note{
-    margin:11px 0 0;
-    padding-top:10px;
-    border-top:1px solid rgba(255,255,255,.12);
-    font-size:11.5px;
-    letter-spacing:.06em;
-    color:rgba(226,232,240,.76);
-  }
-
   /* ---------- 文章分支 ---------- */
-  .branch-head{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    margin-top:0;
-  }
-  .branch-pill{
-    display:inline-flex;
-    align-items:center;
-    gap:7px;
-    padding:6px 14px;
-    border-radius:999px;
-    background:#fff;
-    border:1px solid rgba(30,41,59,.10);
-    box-shadow:0 5px 14px rgba(43,60,88,.08);
-    font-size:12px;
-    font-weight:600;
-    letter-spacing:.08em;
-    color:#475569;
-    position:relative;
-    z-index:2;
-  }
-  .branch-pill b{color:#d9566d;font-weight:700;letter-spacing:.02em;}
   .branch{
     position:relative;
     width:100%;
@@ -551,11 +468,10 @@
     body{padding:0 12px 36px;}
     .topbar{padding-top:14px;}
     .hero{padding:10px 2px 18px;}
-    .hero-sub{font-size:12.5px;}
     .canvas{padding:26px 14px 34px;border-radius:22px;background-size:18px 18px;}
 
     .parents{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);}
-    .parent{padding:16px 8px 34px;border-radius:17px;}
+    .parent{padding:16px 8px;border-radius:17px;}
     .avatar{width:46px;height:46px;margin-bottom:9px;font-size:20px;}
     .person-name{font-size:19px;letter-spacing:.04em;}
     .role-pill{font-size:10px;padding:2px 9px;margin-bottom:5px;}
@@ -565,10 +481,9 @@
     .ride i span{display:none;}
     .merge{height:34px;}
 
-    .self{width:min(230px,90%);padding:15px 16px 14px;}
+    .self{width:min(230px,90%);padding:15px 16px;}
     .self .person-name{font-size:20px;}
     .self .avatar{width:42px;height:42px;font-size:18px;}
-    .self-note{font-size:10.5px;}
 
     .branch{max-width:none;}
     .branch::before{
@@ -625,34 +540,19 @@
 <body>
 <header class="topbar">
   <a class="back-home" href="./index.html">← 首页</a>
-  <span class="brand-mark">CHWMQ · 51</span>
-</header>
+  </header>
 
 <section class="hero">
-  <p class="hero-kicker">51 / Family Mind Map</p>
-  <h1>林某群的家族档案</h1>
-  <p class="hero-sub">一张从爸爸妈妈延伸到本人与文章档案的思维导图。</p>
+  <h1>家族档案</h1>
 </section>
 
-<main class="canvas" aria-label="林某群家族思维导图">
+<main class="canvas" aria-label="家族思维导图">
   <!-- 父母 -->
   <section class="parents" aria-label="父母">
     <article class="person-card parent parent--dad">
       <div class="avatar" aria-hidden="true">林</div>
       <span class="role-pill">爸爸</span>
       <h2 class="person-name">林某斌</h2>
-      <div class="heart-rail" aria-hidden="true">
-        <div class="heart-rail-track">
-          <div class="heart-group">
-            <span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span>
-            <span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span>
-          </div>
-          <div class="heart-group">
-            <span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span>
-            <span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span>
-          </div>
-        </div>
-      </div>
     </article>
 
     <div class="heart-bridge" aria-hidden="true">
@@ -670,18 +570,6 @@
       <div class="avatar" aria-hidden="true">林</div>
       <span class="role-pill">妈妈</span>
       <h2 class="person-name">林某贤</h2>
-      <div class="heart-rail" aria-hidden="true">
-        <div class="heart-rail-track">
-          <div class="heart-group">
-            <span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span>
-            <span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span>
-          </div>
-          <div class="heart-group">
-            <span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span>
-            <span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span><span>♥</span><span>♥</span><span>♡</span>
-          </div>
-        </div>
-      </div>
     </article>
   </section>
 
@@ -702,19 +590,14 @@
         <div class="avatar" aria-hidden="true">林</div>
         <div>
           <span class="role-pill">本人</span>
-          <h2 class="person-name">林某群</h2>
+          <h2 class="person-name">林某权</h2>
         </div>
       </div>
-      <p class="self-note">51 号档案主角 · 家族关系中心</p>
     </article>
     <div class="stem" aria-hidden="true"></div>
   </section>
 
   <!-- 文章分支 -->
-  <div class="branch-head">
-    <span class="branch-pill">文章档案 <b>04</b></span>
-  </div>
-
   <section class="branch" aria-label="文章卡片">
     <div class="branch-row is-left" style="--dot:#d9576f;">
       <span class="branch-arm" aria-hidden="true"></span>
@@ -725,7 +608,7 @@
           <span class="card-tag">日记</span>
         </div>
         <h3>爸爸生下他时写的日记</h3>
-        <p>林某斌在林某群出生那天写下的日记，记录了他来到这个世界的第一天，也写下了一个父亲最朴素的心愿。</p>
+        <p>林某斌在林某权出生那天写下的日记，记录了他来到这个世界的第一天，也写下了一个父亲最朴素的心愿。</p>
         <div class="card-go"><span>阅读全文</span><span aria-hidden="true">→</span></div>
       </a>
     </div>
@@ -739,7 +622,7 @@
           <span class="card-tag">日本移民局</span>
         </div>
         <h3>日本移民局国籍变更证明通知</h3>
-        <p>日本移民局通知：经审查，林某群的国籍由日本国籍变更为中华人民共和国国籍，自通知送达之日起生效。</p>
+        <p>日本移民局通知：经审查，林某权的国籍由日本国籍变更为中华人民共和国国籍，自通知送达之日起生效。</p>
         <div class="card-go"><span>查看通知</span><span aria-hidden="true">→</span></div>
       </a>
     </div>
@@ -775,7 +658,7 @@
 </main>
 
 <footer class="page-footer">
-  <span>51 · 林某群的家族档案</span>
+  <span>51 · 家族档案</span>
   <a href="./index.html">返回首页</a>
 </footer>
 </body>

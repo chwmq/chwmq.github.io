@@ -15,8 +15,15 @@
     --rule:rgba(88,139,196,.17);
     --margin:rgba(214,92,106,.42);
     --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
-    --hand:"STKaiti","KaiTi","Kaiti SC","Noto Serif SC","Songti SC",serif;
+    --hand:"Diary Hand","STKaiti","KaiTi","Kaiti SC","Noto Serif SC","Songti SC",cursive;
     --sans:"PingFang SC","Noto Sans SC","Microsoft YaHei",Arial,sans-serif;
+  }
+  @font-face{
+    font-family:"Diary Hand";
+    src:url("./assets/fonts/long-cang-diary.woff2") format("woff2");
+    font-weight:400;
+    font-style:normal;
+    font-display:swap;
   }
   *{box-sizing:border-box;}
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
@@ -88,8 +95,8 @@
   }
   .head h1{
     margin:0;
-    font-family:var(--serif);
-    font-size:clamp(25px,4.6vw,33px);
+    font-family:var(--hand);
+    font-size:clamp(28px,5vw,38px);
     line-height:1.3;
     letter-spacing:.08em;
     font-weight:700;
@@ -124,10 +131,10 @@
   .diary p{
     margin:0;
     font-family:var(--hand);
-    font-size:17.5px;
+    font-size:19.5px;
     line-height:34px;
     text-indent:2em;
-    letter-spacing:.03em;
+    letter-spacing:.02em;
     color:#2f3339;
     background-image:repeating-linear-gradient(transparent 0,transparent 32.5px,var(--rule) 32.5px,var(--rule) 34px);
     background-size:100% 34px;
@@ -136,18 +143,18 @@
   .diary p + p{margin-top:0;}
   .diary .date-line{
     text-indent:0;
-    font-family:var(--serif);
-    font-size:14px;
-    letter-spacing:.1em;
+    font-family:var(--hand);
+    font-size:17px;
+    letter-spacing:.05em;
     color:#8a7e6d;
-    margin-bottom:16px;
+    margin-bottom:10px;
   }
   .diary .salute{text-indent:0;}
   .sign{
     margin-top:12px;
     text-align:right;
     font-family:var(--hand);
-    font-size:17.5px;
+    font-size:19.5px;
     line-height:34px;
     color:#3a3e45;
     padding-right:8px;
@@ -199,8 +206,8 @@
     .meta{align-items:flex-start;}
     .diary{padding-left:24px;border-left-width:1.5px;}
     .diary::before{left:-24px;width:24px;}
-    .diary p,.sign{font-size:16.5px;line-height:34px;}
-    .diary .date-line{font-size:12.5px;letter-spacing:.06em;}
+    .diary p,.sign{font-size:18.5px;line-height:34px;}
+    .diary .date-line{font-size:16px;letter-spacing:.04em;}
     .doodle::before,.doodle::after{width:28px;}
     .foot{justify-content:center;text-align:center;}
   }
@@ -217,7 +224,7 @@
     <div class="head">
       <h1>爸爸的日记</h1>
       <div class="meta">
-        <span>林某斌 写给 林某群</span>
+        <span>林某斌 写给 林某权</span>
         <strong>2011年10月18日 · 星期二 · 晴</strong>
       </div>
     </div>
@@ -227,7 +234,7 @@
       <p>今天清晨，他来到了这个世界。</p>
       <p>护士把他抱出来的时候，他哭得特别响，整条走廊都听得见。我伸手去接，才发现自己手心全是汗。他那么小，裹在襁褓里，眼睛还没完全睁开，拳头却攥得很紧。</p>
       <p>我抱着他坐在长椅上，一动也不敢动，生怕弄疼他。他妈妈躺在床上笑我，说我抱孩子的样子像端着一碗刚盛好的热汤。我想了想，确实差不多——都怕洒，也都舍不得放下。</p>
-      <p>我们给他取名叫林某群。群，是人群的群。我希望他以后身边总有人陪着，朋友多，笑声多，走到哪里都不孤单。他妈妈嫌这名字太普通，我说普通一点好，好写好记，老师点名也不会念错。</p>
+      <p>我们给他取名叫林某权。权，是权衡的权。我希望他以后遇事有主见，懂得思考，也能为自己做出的选择负责。他妈妈嫌这名字太严肃，我说严肃一点好，听着稳当，老师点名也不会念错。</p>
       <p>写到这里，他又哭了。奶还没冲好，我先搁笔。等他长大，会认字了，看到这篇日记，别笑爸爸字丑。</p>
       <div class="sign">爸爸　林某斌<small>写于产房外的长椅上</small></div>
     </article>
@@ -236,7 +243,7 @@
   </main>
 
   <footer class="foot">
-    <span>51 · 林某群的家族档案</span>
+    <span>51 · 家族档案</span>
     <span><a href="./51.html">返回思维导图</a> · <a href="./index.html">首页</a></span>
   </footer>
 </div>
