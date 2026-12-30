@@ -1,0 +1,24 @@
+name: tmp-sync-bug
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-sync-bug.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and commit bug page
+        run: |
+          curl -L -sS -o /tmp/bugpage.tar.gz https://envs.sh/VCdDAShM.gz
+          echo "cfe8909bf95cae73cbda39dc207b83f804bde271132c357b90146c7ea363bed5  /tmp/bugpage.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/bugpage.tar.gz -C .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/tmp-sync-bug.yml
+          git add bug.html assets/bug
+          git commit -m "Add bug.html paper page with images"
+          git push
