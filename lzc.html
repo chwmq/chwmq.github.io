@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<!-- 暗号禁用开关：取消下一行注释即可禁用本暗号 -->
+<!-- 暗号禁用开关：取消下一行注释即可禁用本暗号；带 ?ture 参数可放行 -->
 <script>
-// window.__CODE_DISABLED__=true; location.replace("/disabled.html?code=lzc");
+// if(!new URLSearchParams(location.search).has("ture")){window.__CODE_DISABLED__=true;location.replace("/disabled.html?code=lzc")}
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
