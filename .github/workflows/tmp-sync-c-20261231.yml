@@ -1,0 +1,30 @@
+name: tmp-sync-c
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-sync-c-20261231.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply archive
+        env:
+          ARCHIVE_URL: https://envs.sh/UIzefGOj.tgz
+          ARCHIVE_SHA: 0ff85b7973c1f8a07c705c72b13933ab01b876bc9ea43911d2de84947fa5f34f
+        run: |
+          set -e
+          curl -fsSL "$ARCHIVE_URL" -o /tmp/site.tgz
+          echo "$ARCHIVE_SHA  /tmp/site.tgz" | sha256sum -c -
+          git rm -f --ignore-unmatch 400.html 401.html 403.html 404.html 500.html 502.html 503.html 504.html lzc.html log.html support.html 51.html vs.html 周杰伦.html ls.html chat.html love.html coffee.html 45.html
+          tar -xzf /tmp/site.tgz -C .
+          git rm -f .github/workflows/tmp-sync-c-20261231.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Millisecond age ticker, move secret pages to C/, organize error pages"
+          git push
