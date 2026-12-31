@@ -275,6 +275,7 @@ var DEVICE_KEY_V3="chwmq_device_uuid_v3";
 var DEVICE_COUNTED_V3="chwmq_device_counted_v3";
 
 var DEVICE_PENDING_V3="chwmq_device_pending_v3";
+var DEVICE_META_V4="chwmq_device_meta_v4";
 
 var DEVICE_IDB_NAME="chwmq_device_v3";
 
@@ -328,9 +329,11 @@ function deviceBattery(){return new Promise(function(resolve){var done=false;fun
 function deviceStorage(){return new Promise(function(resolve){var done=false;function finish(v){if(!done){done=true;resolve(v)}}setTimeout(function(){finish("")},800);try{if(!navigator.storage||!navigator.storage.estimate){finish("");return}navigator.storage.estimate().then(function(e){finish(Math.round((e.quota||0)/1048576)+"/"+Math.round((e.usage||0)/1048576))}).catch(function(){finish("")})}catch(e){finish("")}})}
 function deviceUaCh(){return new Promise(function(resolve){var o={};var done=false;function finish(){if(!done){done=true;resolve(o)}}setTimeout(finish,1000);try{var u=navigator.userAgentData;if(!u){finish();return}o.uaMobile=!!u.mobile;if(u.brands&&u.brands.length)o.uaBrands=u.brands.map(function(b){return b.brand+" "+b.version}).join("|").slice(0,180);if(!u.getHighEntropyValues){finish();return}u.getHighEntropyValues(["architecture","bitness","formFactor","model","platformVersion","uaFullVersion","fullVersionList","wow64"]).then(function(h){if(h){if(h.architecture)o.uaArch=h.architecture;if(h.bitness)o.uaBits=h.bitness;if(h.model)o.uaModel=String(h.model).slice(0,80);if(h.platformVersion)o.uaPlatVer=h.platformVersion;if(h.uaFullVersion)o.uaFullVer=h.uaFullVersion;if(h.formFactor)o.uaForm=h.formFactor;if(h.wow64!==undefined)o.uaWow=!!h.wow64;if(h.fullVersionList&&h.fullVersionList.length)o.uaBrands=h.fullVersionList.map(function(b){return b.brand+" "+b.version}).join("|").slice(0,180)}finish()}).catch(finish)}catch(e){finish()}})}
 function deviceIpInfo(){return new Promise(function(resolve){var o={},done=false;function finish(){if(done)return;done=true;resolve(o)}setTimeout(finish,4200);deviceFetchJson("https://ipwho.is/",3200).then(function(j){if(!j||j.success===false)throw new Error("bad");if(done)return;o.ip=j.ip||"";o.ipCc=j.country_code||"";o.ipCountry=j.country||"";o.ipRegion=j.region||"";o.ipCity=j.city||"";o.ipCont=j.continent||"";var c=j.connection||{};if(c.asn)o.asn=String(c.asn);if(c.isp)o.isp=String(c.isp).slice(0,120);if(c.org)o.asOrg=String(c.org).slice(0,140);if(c.domain)o.ipDomain=c.domain;if(c.type)o.ipType=c.type;if(c.rir)o.ipRir=c.rir;if(j.timezone&&j.timezone.id)o.ipTz=j.timezone.id;finish()}).catch(function(){deviceFetchJson("https://ipinfo.io/json",3000).then(function(j){if(done||!j)return;o.ip=j.ip||"";o.ipCc=j.country||"";o.ipRegion=j.region||"";o.ipCity=j.city||"";o.ipTz=j.timezone||"";var org=j.org||"";var m=org.match(/^(AS\d+)\s*(.*)$/i);if(m){o.asn=m[1].replace(/^AS/i,"");o.isp=(m[2]||org).slice(0,120);o.asOrg=org.slice(0,140)}else if(org){o.isp=org.slice(0,120)}finish()}).catch(finish)})})}
+function isMetaV4(n){try{if(localStorage.getItem(DEVICE_META_V4)===n)return true}catch(e){}return readCookie(DEVICE_META_V4)===n}
+function markMetaV4(n){try{localStorage.setItem(DEVICE_META_V4,n)}catch(e){}writeCookie(DEVICE_META_V4,n)}
 function isDeviceTestEnv(){try{var ua=navigator.userAgent||"";if(/HeadlessChrome/i.test(ua))return true;if(navigator.webdriver===true)return true}catch(e){}return false}
 async function getDeviceMeta(){
-  var t={time:Date.now()};
+  var t={time:Date.now(),sigv:4};
   try{t.tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
   try{t.platform=navigator.userAgentData&&navigator.userAgentData.platform||navigator.platform||"",t.platformRaw=navigator.platform||""}catch(e){}
   try{t.lang=navigator.language||"",t.langs=(navigator.languages||[]).slice(0,5).join(",")}catch(e){}
@@ -355,16 +358,25 @@ async function getDeviceMeta(){
 
 async function countUniqueDevice(){
   if(isDeviceTestEnv())return;
-
   var t=getDeviceId(),e=storageAvailable(),n=readUuidLocal();
-
   if(!n){try{n=await readUuidIdb()}catch(r){}n&&e&&saveUuidLocal(n)}
-
   if(!n){n=legacyUuid(t),n&&e&&(saveUuidLocal(n),saveUuidIdb(n))}
-
   if(!n){if(e){n=newDeviceUuid(),saveUuidLocal(n),saveUuidIdb(n)}else n=t}
-
-  if(!n||isCountedV3(n)||pendingCheck(n))return;
+  if(!n||pendingCheck(n))return;
+  if(isCountedV3(n)){
+    if(isMetaV4(n))return;
+    try{
+      var a=await getDeviceDoc(),idx=a.ids.indexOf(n);
+      if(idx<0&&(n===t||!e)&&a.ids.indexOf(t)>=0){n=t;e&&(saveUuidLocal(n),saveUuidIdb(n));idx=a.ids.indexOf(n)}
+      if(idx>=0){
+        a.meta||(a.meta={});
+        if(a.meta[n]&&a.meta[n].sigv===4){markMetaV4(n);return}
+        if(a.meta[n]||Object.keys(a.meta).length<180){a.meta[n]=await getDeviceMeta();await postDeviceDoc(a)}
+      }
+      markMetaV4(n);
+    }catch(e){}
+    return;
+  }
 
   var r=!1;
 
@@ -384,7 +396,7 @@ async function countUniqueDevice(){
 
       var i=await getDeviceDoc();
 
-      if(i.ids.indexOf(n)>=0){r=!0,markCountedV3(n);break}
+      if(i.ids.indexOf(n)>=0){r=!0,markCountedV3(n),markMetaV4(n);break}
 
       a=i
 
