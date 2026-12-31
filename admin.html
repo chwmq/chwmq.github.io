@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>ADMIN</title>
+<title>CHWMQ</title>
 <style>
     :root {
         --ink: #0f172a;
@@ -260,7 +260,7 @@
     <header class="topbar">
         <div class="topbar-left">
             <a class="back" href="index.html">← 返回主页</a>
-            <span class="badge">ADMIN</span>
+            <span class="badge">CHWMQ</span>
         </div>
         <div class="top-actions">
             <button class="btn" id="refreshBtn" type="button">刷新</button>
@@ -499,6 +499,7 @@
     function loadBusuanzi() {
         if (pvStarted) return;
         pvStarted = true;
+        if (document.querySelector('script[src*="busuanzi.ibruce.info"]')) return;
         var s = document.createElement("script");
         s.async = true;
         s.src = BUSUANZI_SRC + "?t=" + Date.now();
@@ -1075,5 +1076,6 @@
     } catch (e) {}
 })();
 </script>
+<script src="/visit.js"></script>
 </body>
 </html>
