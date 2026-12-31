@@ -1,0 +1,25 @@
+name: tmp-sync-projects
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/tmp-sync-projects-20261231.yml"
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and sync index.html
+        run: |
+          set -e
+          curl -fsSL "https://envs.sh/3cVpsMGh.tgz" -o /tmp/index.tgz
+          echo "d56c6b06cfca507ecb573123df2488cf548066e3af5a42857462b9f6485be022  /tmp/index.tgz" | sha256sum -c -
+          tar -xzf /tmp/index.tgz -C .
+          git rm -f .github/workflows/tmp-sync-projects-20261231.yml
+          git config user.name "CHWMQ"
+          git config user.email "chwmqwork@outlook.com"
+          git add index.html
+          git commit -m "Add project cards and projects/articles tabs"
+          git push
