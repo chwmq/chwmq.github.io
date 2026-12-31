@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LZC 已被FBI下架</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    color:#fff;
+    font-family:Arial,Helvetica,"Microsoft YaHei","PingFang SC",sans-serif;
+    background:
+      radial-gradient(ellipse at 50% 34%, rgba(31,96,146,.50), transparent 62%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.028) 0 1px, transparent 1px 44px),
+      linear-gradient(155deg,#06182a 0%,#0b2b46 52%,#071c2f 100%);
+  }
+  .page{min-height:100vh;display:flex;flex-direction:column}
+  .seized-bar{
+    background:linear-gradient(#a30000,#8b0000);
+    border-bottom:1px solid #590000;
+    color:#fff;
+    text-align:center;
+    font-weight:800;
+    font-size:clamp(19px,3.2vw,34px);
+    line-height:1.2;
+    letter-spacing:.4px;
+    padding:11px 14px 12px;
+    text-shadow:0 1px 2px rgba(0,0,0,.45);
+  }
+  main{
+    flex:1;
+    width:100%;
+    max-width:880px;
+    margin:0 auto;
+    padding:26px 20px 18px;
+    text-align:center;
+  }
+  .notice{
+    max-width:780px;
+    margin:0 auto 15px;
+    font-size:15.5px;
+    line-height:1.55;
+    color:#fff;
+  }
+  .seals{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:34px;
+    margin:20px 0 10px;
+    flex-wrap:wrap;
+  }
+  .seals img{display:block;width:126px;height:126px;object-fit:contain}
+  .agency{
+    margin:0 0 18px;
+    font-size:13px;
+    line-height:1.45;
+    color:#d6e2ed;
+    letter-spacing:.2px;
+  }
+  .cn{
+    max-width:720px;
+    margin:0 auto;
+    padding-top:14px;
+    border-top:1px solid rgba(255,255,255,.18);
+  }
+  .cn-title{
+    margin:0 0 8px;
+    font-size:19px;
+    line-height:1.4;
+    font-weight:700;
+    color:#fff;
+  }
+  .reason{
+    margin:0 auto 15px;
+    font-size:14px;
+    line-height:1.65;
+    color:#dbe6ef;
+  }
+  .links{margin:0;font-size:14.5px;line-height:1.6}
+  .links a{color:#eaf3fb;text-decoration:underline;text-underline-offset:3px}
+  .links a:hover{color:#fff}
+  .links span{margin:0 11px;color:rgba(255,255,255,.4)}
+  footer{
+    display:flex;
+    justify-content:space-between;
+    gap:8px 20px;
+    flex-wrap:wrap;
+    padding:11px 18px 13px;
+    border-top:1px solid rgba(255,255,255,.15);
+    background:rgba(0,0,0,.18);
+    font-size:12.5px;
+    line-height:1.5;
+    color:#cfdce8;
+  }
+  footer a{color:#dce9f4;text-decoration:underline;text-underline-offset:2px}
+  @media (max-width:560px){
+    main{padding:20px 16px 16px}
+    .notice{font-size:14.5px}
+    .seals{gap:22px;margin:16px 0 8px}
+    .seals img{width:96px;height:96px}
+    .cn-title{font-size:17px}
+    .reason{font-size:13.5px}
+    footer{justify-content:center;text-align:center;font-size:12px;padding:10px 14px 12px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="seized-bar">THIS WEBSITE HAS BEEN SEIZED</div>
+  <main>
+    <p class="notice">This domain has been seized by the Federal Bureau of Investigation in accordance with a seizure warrant issued pursuant to 18 U.S.C. § 1030 and 18 U.S.C. § 981 by the United States District Court for the District of Alaska as part of a coordinated law enforcement action.</p>
+    <p class="notice">This action has been taken in coordination with the United States Attorney’s Office and the Department of Justice Computer Crime and Intellectual Property Section.</p>
+    <div class="seals">
+      <img src="assets/disabled/doj-seal.webp" width="420" height="420" alt="United States Department of Justice seal">
+      <img src="assets/disabled/fbi-seal.webp" width="408" height="420" alt="Federal Bureau of Investigation seal">
+    </div>
+    <p class="agency">United States Department of Justice<br>Federal Bureau of Investigation</p>
+    <div class="cn">
+      <p class="cn-title"><span id="siteName">LZC</span> 已被FBI下架</p>
+      <p class="reason"><strong>下架原因：</strong>该站点涉嫌违反《美国联邦法典》第 18 编第 1030 条（计算机欺诈与滥用法）。依据联邦法院签发的查封令，域名已被暂扣并停止解析。</p>
+      <p class="links">
+        <a id="backPage" href="/lzc.html?ture">返回原页面</a><span>|</span><a href="/">返回首页</a>
+      </p>
+    </div>
+  </main>
+  <footer>
+    <span>For more information, visit <a href="https://www.justice.gov" target="_blank" rel="noopener">www.justice.gov</a></span>
+    <span>Report cybercrime at <a href="https://www.ic3.gov" target="_blank" rel="noopener">www.ic3.gov</a></span>
+  </footer>
+</div>
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var code = params.get("code") || "lzc";
+  var name = code.toUpperCase();
+  var page = "/" + encodeURIComponent(code) + ".html";
+  document.getElementById("siteName").textContent = name;
+  document.title = name + " 已被FBI下架";
+  document.getElementById("backPage").href = page + "?ture";
+  if (params.has("ture")) location.replace(page + "?ture");
+})();
+</script>
+</body>
+</html>
