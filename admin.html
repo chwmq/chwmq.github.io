@@ -114,6 +114,16 @@
     .dev-kv { color: #334155; word-break: break-all; }
     .dev-kv b { font-family: var(--mono); font-weight: 700; color: var(--ink); }
     .dev-ua { margin-top: 4px; color: #64748b; word-break: break-all; font-size: 11px; }
+    .dev-summary { color: #334155; font-size: 12px; line-height: 1.55; word-break: break-all; }
+    .dev-actions { margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+    .dev-detail-btn { padding: 5px 10px; font-size: 12px; }
+    .dev-detail { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 8px; }
+    .dev-detail[hidden] { display: none; }
+    .dev-detail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+    .dev-detail-list li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 12px; line-height: 1.55; }
+    .dev-detail-list li:last-child { border-bottom: none; }
+    .dev-detail-list li b { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--sub); word-break: break-word; }
+    .dev-detail-list li span { color: #334155; word-break: break-all; }
     .dev-empty { padding: 24px 0; text-align: center; color: var(--sub); }
     .pv-left { min-width: 0; }
     .pv-label { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--ink); }
@@ -626,110 +636,82 @@
                 list.innerHTML = '<li class="dev-empty">暂无设备记录</li>';
                 return;
             }
+            var labels = {
+                time: "记录时间", tz: "时区", tzOff: "时区偏移(分钟)", platform: "平台", platformRaw: "原始平台",
+                lang: "语言", langs: "语言列表", screen: "屏幕", avail: "可用屏幕", vp: "视口", depth: "色深",
+                orient: "屏幕方向", dpr: "像素比 DPR", touch: "触控点数", cpu: "CPU 核心", mem: "内存档",
+                online: "在线", cookie: "Cookie", pdf: "PDF", dnt: "DNT", wd: "自动化标记", plugins: "插件/MIME",
+                ptr: "指针类型", hover: "悬停能力", scheme: "主题", motion: "动效偏好", gamut: "色域",
+                hdr: "动态范围", forced: "强制色", net: "网络类型", connType: "连接类型", dl: "下行 Mbps",
+                rtt: "延迟 ms", save: "省流模式", ip: "IP 地址", ipCountry: "国家", ipCc: "国家代码",
+                ipCont: "大洲", ipRegion: "地区", ipCity: "城市", isp: "运营商", asOrg: "组织", asn: "ASN",
+                ipDomain: "运营商域名", ipType: "网络归属类型", ipRir: "RIR", ipTz: "IP 时区",
+                uaBrands: "UA 品牌", uaMobile: "UA 移动端", uaArch: "UA 架构", uaBits: "UA 位数",
+                uaPlatVer: "UA 平台版本", uaFullVer: "UA 完整版本", uaModel: "UA 机型", uaForm: "UA 形态",
+                uaWow: "WOW64", gpuV: "GPU 厂商", gpuR: "GPU 渲染器", glVer: "WebGL 版本", glsl: "GLSL 版本",
+                glExt: "WebGL 扩展数", fonts: "字体", ua: "UA", bat: "电池", stg: "存储(MB)", audio: "音频签名",
+                canvas: "画布签名", sigv: "信号版本", cal: "历法", hourCycle: "时制"
+            };
+            var order = ["time","platform","platformRaw","screen","avail","vp","depth","orient","dpr","lang","langs","tz","tzOff","cal","hourCycle","touch","cpu","mem","online","cookie","pdf","dnt","wd","plugins","ptr","hover","scheme","motion","gamut","hdr","forced","net","connType","dl","rtt","save","ip","ipCountry","ipCc","ipCont","ipRegion","ipCity","isp","asOrg","asn","ipDomain","ipType","ipRir","ipTz","uaBrands","uaMobile","uaArch","uaBits","uaPlatVer","uaFullVer","uaModel","uaForm","uaWow","gpuV","gpuR","glVer","glsl","glExt","fonts","ua","bat","stg","audio","canvas","sigv"];
             var html = "";
             ids.slice().reverse().forEach(function (id, idx) {
                 var m = (metas[id] && typeof metas[id] === "object") ? metas[id] : null;
                 var fp = fps[id] || (id.charAt(0) === "d" && id.length === 17 ? id : "");
                 var isNew = id.indexOf("-") !== -1 || id.charAt(0) !== "d";
+                var summary = [];
+                if (m) {
+                    if (m.platform) summary.push(m.platform);
+                    if (m.screen) summary.push(m.screen);
+                    if (m.lang) summary.push(m.lang);
+                    if (m.tz) summary.push(m.tz);
+                }
                 html += '<li class="dev-item">' +
                     '<div class="dev-item-head"><span class="dev-index">#' + (idx + 1) + '</span>' +
-                    '<span class="dev-badge ' + (isNew ? "new" : "") + '">' + (isNew ? "随机 UUID" : "旧版指纹") + '</span>' +
+                    '<span class="dev-badge ' + (isNew ? "new" : "") + '">' + (isNew ? "新设备" : "旧版指纹") + '</span>' +
                     '<span class="dev-index">' + (m ? "记录于 " + escapeHtml(fmtDeviceTime(m.time)) : "无附加信息") + '</span>' +
                     '</div>' +
-                    '<div class="dev-kv"><b>设备编号</b> ' + escapeHtml(id) + '</div>' +
-                    '<div class="dev-kv"><b>指纹 ID</b> ' + escapeHtml(fp || "未记录") + '</div>';
+                    '<div class="dev-summary">' + (m ? escapeHtml(summary.join(" · ") || "已记录设备") : "没有记录附加设备信息") + '</div>' +
+                    '<div class="dev-actions"><button class="btn dev-detail-btn" type="button" aria-expanded="false">点击获取详情</button></div>' +
+                    '<div class="dev-detail" hidden><ul class="dev-detail-list">';
+                html += '<li><b>设备编号</b><span>' + escapeHtml(isNew ? "已隐藏" : id) + '</span></li>';
+                html += '<li><b>指纹 ID</b><span>' + escapeHtml(fp || "未记录") + '</span></li>';
                 if (m) {
-                    var kv = function (label, value) {
-                        if (value === undefined || value === null || value === "") return "";
-                        return '<div class="dev-kv"><b>' + label + '</b> ' + escapeHtml(String(value)) + '</div>';
+                    var used = {};
+                    var fmt = function (val) {
+                        if (val === true) return "是";
+                        if (val === false) return "否";
+                        return String(val);
                     };
-                    var bits = [];
-                    if (m.platform) bits.push("平台 " + m.platform);
-                    if (m.screen) bits.push("屏幕 " + m.screen);
-                    if (m.lang) bits.push("语言 " + m.lang);
-                    if (m.tz) bits.push("时区 " + m.tz);
-                    if (m.dpr) bits.push("DPR " + m.dpr);
-                    if (m.touch !== undefined) bits.push("触控 " + m.touch);
-                    if (m.cpu) bits.push("CPU " + m.cpu + " 核");
-                    if (m.mem) bits.push("内存档 " + m.mem + "GB");
-                    if (bits.length) html += '<div class="dev-kv"><b>设备信息</b> ' + escapeHtml(bits.join(" · ")) + '</div>';
-                    var ipBits = [];
-                    if (m.ip) ipBits.push("IP " + m.ip);
-                    if (m.ipCountry || m.ipCc) ipBits.push((m.ipCountry || "") + (m.ipCc ? " (" + m.ipCc + ")" : ""));
-                    if (m.ipRegion) ipBits.push("地区 " + m.ipRegion);
-                    if (m.ipCity) ipBits.push("城市 " + m.ipCity);
-                    if (m.ipCont) ipBits.push("大洲 " + m.ipCont);
-                    if (ipBits.length) html += kv("IP归属", ipBits.join(" · "));
-                    var carrierBits = [];
-                    if (m.isp) carrierBits.push("运营商 " + m.isp);
-                    if (m.asOrg && m.asOrg !== m.isp) carrierBits.push("组织 " + m.asOrg);
-                    if (m.asn) carrierBits.push("ASN " + m.asn);
-                    if (m.ipDomain) carrierBits.push("域名 " + m.ipDomain);
-                    if (m.ipType) carrierBits.push("类型 " + m.ipType);
-                    if (m.ipRir) carrierBits.push("RIR " + m.ipRir);
-                    if (m.ipTz) carrierBits.push("IP时区 " + m.ipTz);
-                    if (carrierBits.length) html += kv("运营商", carrierBits.join(" · "));
-                    var netBits = [];
-                    if (m.net) netBits.push("网络 " + m.net);
-                    if (m.connType) netBits.push("连接 " + m.connType);
-                    if (m.dl !== undefined) netBits.push("下行 " + m.dl + " Mbps");
-                    if (m.rtt !== undefined) netBits.push("延迟 " + m.rtt + " ms");
-                    if (m.save !== undefined) netBits.push("省流 " + m.save);
-                    if (m.online !== undefined) netBits.push("在线 " + m.online);
-                    if (netBits.length) html += kv("网络", netBits.join(" · "));
-                    var dispBits = [];
-                    if (m.avail) dispBits.push("可用 " + m.avail);
-                    if (m.vp) dispBits.push("视口 " + m.vp);
-                    if (m.depth) dispBits.push("色深 " + m.depth);
-                    if (m.orient) dispBits.push("方向 " + m.orient);
-                    if (m.tzOff !== undefined) dispBits.push("时区偏移 " + m.tzOff + " 分钟");
-                    if (m.cal) dispBits.push("历法 " + m.cal);
-                    if (m.hourCycle) dispBits.push("时制 " + m.hourCycle);
-                    if (dispBits.length) html += kv("显示与时区", dispBits.join(" · "));
-                    var uaBits = [];
-                    if (m.uaBrands) uaBits.push(m.uaBrands);
-                    if (m.uaMobile !== undefined) uaBits.push("移动端 " + m.uaMobile);
-                    if (m.uaArch) uaBits.push("架构 " + m.uaArch + (m.uaBits ? "/" + m.uaBits : ""));
-                    if (m.uaPlatVer) uaBits.push("平台版本 " + m.uaPlatVer);
-                    if (m.uaFullVer) uaBits.push("完整版本 " + m.uaFullVer);
-                    if (m.uaModel) uaBits.push("机型 " + m.uaModel);
-                    if (m.uaForm) uaBits.push("形态 " + m.uaForm);
-                    if (m.uaWow !== undefined) uaBits.push("WOW64 " + m.uaWow);
-                    if (uaBits.length) html += kv("UA-CH", uaBits.join(" · "));
-                    var gpuBits = [];
-                    if (m.gpuV) gpuBits.push("厂商 " + m.gpuV);
-                    if (m.gpuR) gpuBits.push("渲染器 " + m.gpuR);
-                    if (m.glVer) gpuBits.push("WebGL " + m.glVer);
-                    if (m.glsl) gpuBits.push("GLSL " + m.glsl);
-                    if (m.glExt !== undefined) gpuBits.push("扩展 " + m.glExt + " 个");
-                    if (gpuBits.length) html += kv("图形", gpuBits.join(" · "));
-                    var featBits = [];
-                    if (m.scheme) featBits.push("主题 " + m.scheme);
-                    if (m.motion) featBits.push("动效 " + m.motion);
-                    if (m.gamut) featBits.push("色域 " + m.gamut);
-                    if (m.hdr) featBits.push("HDR " + m.hdr);
-                    if (m.forced) featBits.push("强制色 " + m.forced);
-                    if (m.ptr) featBits.push("指针 " + m.ptr);
-                    if (m.hover) featBits.push("悬停 " + m.hover);
-                    if (m.plugins) featBits.push("插件/MIME " + m.plugins);
-                    if (m.pdf !== undefined) featBits.push("PDF " + m.pdf);
-                    if (m.cookie !== undefined) featBits.push("Cookie " + m.cookie);
-                    if (m.dnt) featBits.push("DNT " + m.dnt);
-                    if (m.wd !== undefined) featBits.push("自动化 " + m.wd);
-                    if (m.bat) featBits.push("电池 " + m.bat);
-                    if (m.stg) featBits.push("存储 " + m.stg + " MB");
-                    if (m.audio) featBits.push("音频签名 " + m.audio);
-                    if (m.canvas) featBits.push("画布签名 " + m.canvas);
-                    if (featBits.length) html += kv("特性与指纹", featBits.join(" · "));
-                    if (m.fonts) html += kv("字体", m.fonts);
-                    if (m.ua) html += '<div class="dev-ua"><b>UA</b> ' + escapeHtml(m.ua) + '</div>';
-                    html += '<div class="dev-kv"><b>信号数量</b> ' + escapeHtml(String(Object.keys(m).length)) + ' 项</div>';
+                    var pushRow = function (key) {
+                        var v = m[key];
+                        if (v === undefined || v === null || v === "") return;
+                        used[key] = true;
+                        var show = key === "time" ? fmtDeviceTime(v) : fmt(v);
+                        html += '<li><b>' + escapeHtml(labels[key] || key) + '</b><span>' + escapeHtml(show) + '</span></li>';
+                    };
+                    order.forEach(function (key) { pushRow(key); });
+                    Object.keys(m).forEach(function (key) { if (!used[key]) pushRow(key); });
                 } else {
-                    html += '<div class="dev-ua">没有记录附加设备信息（仅保存了设备编号和指纹）。</div>';
+                    html += '<li><b>附加信息</b><span>没有记录附加设备信息</span></li>';
                 }
-                html += '</li>';
+                html += '</ul></div></li>';
             });
             list.innerHTML = html;
+            if (!list.__devDetailBound) {
+                list.__devDetailBound = true;
+                list.addEventListener("click", function (ev) {
+                    var t = ev.target;
+                    var btn = t && t.closest ? t.closest(".dev-detail-btn") : null;
+                    if (!btn || !list.contains(btn)) return;
+                    var item = btn.closest(".dev-item");
+                    var box = item ? item.querySelector(".dev-detail") : null;
+                    if (!box) return;
+                    var willOpen = box.hasAttribute("hidden");
+                    if (willOpen) box.removeAttribute("hidden"); else box.setAttribute("hidden", "");
+                    btn.textContent = willOpen ? "收起详情" : "点击获取详情";
+                    btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+                });
+            }
         } catch (e) {
             metaEl.textContent = "读取失败 · 点「详情」重试";
             list.innerHTML = '<li class="dev-empty">设备详情读取失败</li>';
