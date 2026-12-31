@@ -61,6 +61,7 @@ html[data-theme="night"] .coffee-link:hover,html[data-theme="night"] .contributo
 
 /* ===== 模块切换与文章导航 ===== */
 .articles{padding-top:10px;scroll-margin-top:0}
+.hero{touch-action:pan-x}
 .module-nav{position:sticky;top:10px;z-index:40;align-self:center;display:flex;align-items:center;justify-content:center;gap:2px;max-width:100%;padding:5px 7px;border-radius:999px;background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.92);box-shadow:0 8px 24px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background .2s ease,border-color .2s ease,box-shadow .2s ease}
 .module-nav a{display:inline-flex;align-items:center;justify-content:center;padding:7px 11px;border-radius:999px;color:#334155;font-size:13.5px;line-height:1;text-decoration:none;white-space:nowrap;transition:background .18s ease,color .18s ease}
 .module-nav a:hover{background:rgba(15,23,42,.06);color:#0f172a}
@@ -127,7 +128,7 @@ html[data-theme="night"] .old-version-btn:hover{background:rgba(30,41,59,.82);co
 </g>
 </svg>
 </div>
-<div class=bg-cloudsea aria-hidden=true></div><main class=page><section class=hero><h1 class=title><span class=title-link id=titleLink aria-label=CHWMQ><span class=letter>C</span><span class=letter>H</span><span class=letter>W</span><span class=letter>M</span><span class=letter>Q</span></span></h1><div class=search-block><div class=search-wrap><div class=mini-poop id=miniPoop aria-hidden=true><svg class=poop-limbs viewBox="0 0 120 124" preserveAspectRatio=none><g class="limb arm-l"><path d="M26 80 Q12 85 6 71" fill=none stroke=#1E293B stroke-width=6 stroke-linecap=round /><circle cx=5.5 cy=69.5 r=5.2 fill=#1E293B /></g><g class="limb arm-r"><path d="M94 80 Q108 85 114 71" fill=none stroke=#1E293B stroke-width=6 stroke-linecap=round /><circle cx=114.5 cy=69.5 r=5.2 fill=#1E293B /></g><g class="limb leg-l"><line x1=46 y1=102 x2=46 y2=113 stroke=#1E293B stroke-width=6 stroke-linecap=round /><ellipse cx=42 cy=116.5 rx=9.5 ry=4.6 fill=#1E293B /></g><g class="limb leg-r"><line x1=74 y1=102 x2=74 y2=113 stroke=#1E293B stroke-width=6 stroke-linecap=round /><ellipse cx=78 cy=116.5 rx=9.5 ry=4.6 fill=#1E293B /></g></svg> <span class=poop-emoji>💩</span></div><input class=search-input id=searchInput type=text placeholder=:( autocomplete=off spellcheck=false> <button class=arrow-btn id=searchBtn type=button title="" aria-label=""><svg viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"></path></svg></button></div><div class=file-hint id=fileHint></div><div class=lyric-wrap><div class="lyric-line prompt" id=lyricLine><div class="play-stage"><button type="button" class="play-btn" aria-label="播放园游会"><span class="play-eq play-eq-left" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="play-disc" aria-hidden="true"><svg class="play-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="play-eq play-eq-right" aria-hidden="true"><span></span><span></span><span></span><span></span></span></button></div></div><div class="intro-beads" id=introBeads aria-hidden=true></div><div class=lyric-bar aria-hidden=true><span class=lyric-bar-fill id=lyricBarFill></span></div></div></div><a class=scroll-hint href=#articles aria-label="向下滚动查看文章"><svg class=hint-chevron viewBox="0 0 32 10" aria-hidden=true><polyline points="4,2 16,8 28,2"/></svg> <svg class="hint-chevron hint-chevron-2" viewBox="0 0 32 10" aria-hidden=true><polyline points="4,2 16,8 28,2"/></svg></a></section><section class=articles id=articles><nav class="module-nav" id="moduleNav" aria-label="页面导航"><a href="#" data-go="home">首页</a><a href="https://github.com/chwmq?tab=repositories" target="_blank" rel="noopener">项目</a><a href="#articles" data-go="articles" class="is-active" aria-current="page">文章</a><a href="chat.html">留言</a><a href="support.html">赞赏</a></nav><div class=articles-list id=articlesList></div><div class=pagination id=pagination aria-label="分页"><svg class=cloud-bg viewBox="15 0 210 110" aria-hidden=true><defs><linearGradient id=cloudGrad gradientUnits=userSpaceOnUse x1=0 y1=6 x2=0 y2=98><stop offset=0% stop-color=#FFFFFF /><stop offset=55% stop-color=#F7FBFF /><stop offset=100% stop-color=#DCE9F7 /></linearGradient></defs><g fill=url(#cloudGrad)><rect x=30 y=52 width=180 height=44 rx=22 /><circle cx=64 cy=56 r=29 /><circle cx=104 cy=42 r=35 /><circle cx=150 cy=45 r=31 /><circle cx=182 cy=61 r=25 /></g><ellipse cx=100 cy=25 rx=20 ry=7 fill=#FFFFFF opacity=0.85 /><ellipse cx=150 cy=34 rx=13 ry=5 fill=#FFFFFF opacity=0.7 /><ellipse cx=60 cy=45 rx=9 ry=4.5 fill=#FFFFFF opacity=0.6 /></svg><div class=cloud-controls id=paginationControls></div></div></section><footer class=footer-info><div class=coffee-heart><a href=coffee.html class=coffee-link><svg class=heart-svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> COFFEE</a></div><button id=themeToggle class=theme-toggle type=button aria-label="切换到黑夜" title="切换到黑夜"><svg class="ico-moon" viewBox="0 0 24 24" aria-hidden=true><path fill="currentColor" d="M21 14.5A8.5 8.5 0 0 1 9.5 3A8.5 8.5 0 1 0 21 14.5Z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" aria-hidden=true><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></g></svg></button><p id=ageLine>CHWMQ年龄：--</p><p id=runLine>本站年龄：--</p></footer><!-- 暂时关闭返回旧版入口（恢复时取消注释即可）：<div class="old-version-wrap"><a class="old-version-btn" href="old.html">返回旧版</a></div> --></main><script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<div class=bg-cloudsea aria-hidden=true></div><main class=page><section class=hero><h1 class=title><span class=title-link id=titleLink aria-label=CHWMQ><span class=letter>C</span><span class=letter>H</span><span class=letter>W</span><span class=letter>M</span><span class=letter>Q</span></span></h1><div class=search-block><div class=search-wrap><div class=mini-poop id=miniPoop aria-hidden=true><svg class=poop-limbs viewBox="0 0 120 124" preserveAspectRatio=none><g class="limb arm-l"><path d="M26 80 Q12 85 6 71" fill=none stroke=#1E293B stroke-width=6 stroke-linecap=round /><circle cx=5.5 cy=69.5 r=5.2 fill=#1E293B /></g><g class="limb arm-r"><path d="M94 80 Q108 85 114 71" fill=none stroke=#1E293B stroke-width=6 stroke-linecap=round /><circle cx=114.5 cy=69.5 r=5.2 fill=#1E293B /></g><g class="limb leg-l"><line x1=46 y1=102 x2=46 y2=113 stroke=#1E293B stroke-width=6 stroke-linecap=round /><ellipse cx=42 cy=116.5 rx=9.5 ry=4.6 fill=#1E293B /></g><g class="limb leg-r"><line x1=74 y1=102 x2=74 y2=113 stroke=#1E293B stroke-width=6 stroke-linecap=round /><ellipse cx=78 cy=116.5 rx=9.5 ry=4.6 fill=#1E293B /></g></svg> <span class=poop-emoji>💩</span></div><input class=search-input id=searchInput type=text placeholder=:( autocomplete=off spellcheck=false> <button class=arrow-btn id=searchBtn type=button title="" aria-label=""><svg viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"></path></svg></button></div><div class=file-hint id=fileHint></div><div class=lyric-wrap><div class="lyric-line prompt" id=lyricLine><div class="play-stage"><button type="button" class="play-btn" aria-label="播放园游会"><span class="play-eq play-eq-left" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="play-disc" aria-hidden="true"><svg class="play-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="play-eq play-eq-right" aria-hidden="true"><span></span><span></span><span></span><span></span></span></button></div></div><div class="intro-beads" id=introBeads aria-hidden=true></div><div class=lyric-bar aria-hidden=true><span class=lyric-bar-fill id=lyricBarFill></span></div></div></div><a class=scroll-hint href=#articles aria-label="向下滚动查看文章"><svg class=hint-chevron viewBox="0 0 32 10" aria-hidden=true><polyline points="4,2 16,8 28,2"/></svg> <svg class="hint-chevron hint-chevron-2" viewBox="0 0 32 10" aria-hidden=true><polyline points="4,2 16,8 28,2"/></svg></a></section><section class=articles id=articles><nav class="module-nav" id="moduleNav" aria-label="页面导航"><a href="https://github.com/chwmq?tab=repositories" target="_blank" rel="noopener">项目</a><a href="#articles" data-go="articles" class="is-active" aria-current="page">文章</a><a href="chat.html">留言</a><a href="support.html">赞赏</a></nav><div class=articles-list id=articlesList></div><div class=pagination id=pagination aria-label="分页"><svg class=cloud-bg viewBox="15 0 210 110" aria-hidden=true><defs><linearGradient id=cloudGrad gradientUnits=userSpaceOnUse x1=0 y1=6 x2=0 y2=98><stop offset=0% stop-color=#FFFFFF /><stop offset=55% stop-color=#F7FBFF /><stop offset=100% stop-color=#DCE9F7 /></linearGradient></defs><g fill=url(#cloudGrad)><rect x=30 y=52 width=180 height=44 rx=22 /><circle cx=64 cy=56 r=29 /><circle cx=104 cy=42 r=35 /><circle cx=150 cy=45 r=31 /><circle cx=182 cy=61 r=25 /></g><ellipse cx=100 cy=25 rx=20 ry=7 fill=#FFFFFF opacity=0.85 /><ellipse cx=150 cy=34 rx=13 ry=5 fill=#FFFFFF opacity=0.7 /><ellipse cx=60 cy=45 rx=9 ry=4.5 fill=#FFFFFF opacity=0.6 /></svg><div class=cloud-controls id=paginationControls></div></div></section><footer class=footer-info><div class=coffee-heart><a href=coffee.html class=coffee-link><svg class=heart-svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> COFFEE</a></div><button id=themeToggle class=theme-toggle type=button aria-label="切换到黑夜" title="切换到黑夜"><svg class="ico-moon" viewBox="0 0 24 24" aria-hidden=true><path fill="currentColor" d="M21 14.5A8.5 8.5 0 0 1 9.5 3A8.5 8.5 0 1 0 21 14.5Z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" aria-hidden=true><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></g></svg></button><p id=ageLine>CHWMQ年龄：--</p><p id=runLine>本站年龄：--</p></footer><!-- 暂时关闭返回旧版入口（恢复时取消注释即可）：<div class="old-version-wrap"><a class="old-version-btn" href="old.html">返回旧版</a></div> --></main><script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 <script>document.addEventListener("gesturestart",function(t){t.preventDefault()}),document.addEventListener("gesturechange",function(t){t.preventDefault()}),document.addEventListener("touchmove",function(t){t.touches&&t.touches.length>1&&t.preventDefault()},{passive:!1}),document.addEventListener("touchstart",function(t){t.touches&&t.touches.length>1&&t.preventDefault()},{passive:!1});var THEME_KEY="chwmq_theme_override";function currentTheme(){return document.documentElement.getAttribute("data-theme")==="night"?"night":"day"}function updateThemeBtn(){var b=document.getElementById("themeToggle");if(!b)return;var n=currentTheme()==="night";b.classList.toggle("is-night",n);b.setAttribute("aria-label",n?"切换到白天":"切换到黑夜");b.setAttribute("title",n?"切换到白天":"切换到黑夜")}function applyTimeTheme(){var o=null;try{o=localStorage.getItem(THEME_KEY)}catch(e){}document.documentElement.setAttribute("data-theme",o==="night"?"night":"day");updateThemeBtn()}applyTimeTheme();(function(){var b=document.getElementById("themeToggle");if(!b)return;b.addEventListener("click",function(){var next=currentTheme()==="night"?"day":"night";try{localStorage.setItem(THEME_KEY,next)}catch(e){}document.documentElement.setAttribute("data-theme",next);updateThemeBtn();b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");track("theme-toggle")})})();const input=document.querySelector("#searchInput"),btn=document.querySelector("#searchBtn"),hint=document.querySelector("#fileHint");function buildFileName(t){let e=(t||"").trim().replace(/\\/g,"/");return e=e.replace(/^\.\//,"").replace(/^\/+/m,"").replace(/\/+$/,""),e?(/\.html?$/i.test(e)||(e+=".html"),e):""}let leaving=!1,probing=!1;function goWithFade(u){if(leaving)return;leaving=!0,document.body.classList.add("is-leaving"),setTimeout(function(){window.location.href=u},140)}function poopSay(text,kind,dur){window.dispatchEvent(new CustomEvent("poop-say",{detail:{text:text,kind:kind,dur:dur}}))}
 var CLICK_NS="chwmq-site";
 function track(name){ if(!name)return; try{fetch("https://abacus.jasoncameron.dev/hit/"+CLICK_NS+"/"+encodeURIComponent(name),{mode:"cors",cache:"no-store",keepalive:!0}).catch(function(){})}catch(e){} }
@@ -492,12 +493,40 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
 (function(){
   var articles=document.getElementById('articles');
   if(!articles) return;
-  var lockUntil=0;
-  function articlesTop(){return Math.round(articles.getBoundingClientRect().top+window.pageYOffset)}
-  function go(y){lockUntil=performance.now()+850;window.scrollTo({top:y,behavior:'smooth'})}
+  var root=document.documentElement;
+  var nativeBehavior=root.style.scrollBehavior;
+  var lockUntil=0,rafId=0;
+  function articlesTop(){return Math.max(0,Math.round(articles.getBoundingClientRect().top+window.pageYOffset))}
+  function near(a,b){return Math.abs(a-b)<=4}
+  function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+  function stopAnim(){
+    if(rafId){cancelAnimationFrame(rafId);rafId=0}
+    root.style.scrollBehavior=nativeBehavior;
+  }
+  function go(y){
+    var startY=window.pageYOffset;
+    var dist=y-startY;
+    if(Math.abs(dist)<1) return;
+    stopAnim();
+    root.style.scrollBehavior='auto';
+    var dur=Math.min(1050,Math.max(680,600+Math.abs(dist)*.34));
+    var start=performance.now();
+    lockUntil=start+dur+150;
+    function step(now){
+      var p=Math.min(1,Math.max(0,(now-start)/dur));
+      window.scrollTo(0,startY+dist*ease(p));
+      if(p<1){rafId=requestAnimationFrame(step)}
+      else{
+        rafId=0;
+        root.style.scrollBehavior=nativeBehavior;
+        window.scrollTo(0,y);
+        lockUntil=performance.now()+150;
+      }
+    }
+    rafId=requestAnimationFrame(step);
+  }
   function goArticles(){go(articlesTop())}
   function goHome(){go(0)}
-  function near(a,b){return Math.abs(a-b)<=4}
   var hint=document.querySelector('.scroll-hint');
   if(hint) hint.addEventListener('click',function(e){e.preventDefault();goArticles()});
   document.querySelectorAll('[data-go]').forEach(function(a){
@@ -512,7 +541,7 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
     if(now<lockUntil){e.preventDefault();return}
     if(Math.abs(e.deltaY)<1) return;
     var y=window.pageYOffset, top=articlesTop();
-    if(y<=2&&e.deltaY>0){e.preventDefault();goArticles()}
+    if(y<top-2&&e.deltaY>0){e.preventDefault();goArticles()}
     else if(near(y,top)&&e.deltaY<0){e.preventDefault();goHome()}
   },{passive:false});
   var touchStartY=null;
@@ -525,9 +554,9 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
     if(performance.now()<lockUntil){e.preventDefault();return}
     if(touchStartY===null) return;
     var dy=touchStartY-e.touches[0].clientY;
-    if(Math.abs(dy)<10) return;
+    if(Math.abs(dy)<8) return;
     var y=window.pageYOffset, top=articlesTop();
-    if(y<=2&&dy>0){e.preventDefault();touchStartY=null;goArticles()}
+    if(y<top-2&&dy>0){e.preventDefault();touchStartY=null;goArticles()}
     else if(near(y,top)&&dy<0){e.preventDefault();touchStartY=null;goHome()}
   },{passive:false});
 })();
