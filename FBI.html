@@ -124,7 +124,7 @@
       <p class="cn-title"><span id="siteName">LZC</span> 已被FBI下架</p>
       <p class="reason"><strong>下架原因：</strong>该站点涉嫌违反《美国联邦法典》第 18 编第 1030 条（计算机欺诈与滥用法）。依据联邦法院签发的查封令，域名已被暂扣并停止解析。</p>
       <p class="links">
-        <a id="backPage" href="/lzc.html?ture">返回原页面</a><span>|</span><a href="/">返回首页</a>
+        <a id="backPage" href="/C/lzc.html?ture">返回原页面</a><span>|</span><a href="/">返回首页</a>
       </p>
     </div>
   </main>
@@ -138,7 +138,7 @@
   var params = new URLSearchParams(location.search);
   var code = params.get("code") || "lzc";
   var name = code.toUpperCase();
-  var page = "/" + encodeURIComponent(code) + ".html";
+  var page = "/C/" + encodeURIComponent(code) + ".html";
   document.getElementById("siteName").textContent = name;
   document.title = name + " 已被FBI下架";
   document.getElementById("backPage").href = page + "?ture";

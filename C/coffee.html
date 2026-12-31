@@ -203,9 +203,9 @@
   <canvas id="fw"></canvas>
 
   <div class="wrap">
-    <img class="cup" id="cup" src="assets/coffee.webp" alt="咖啡杯">
+    <img class="cup" id="cup" src="../assets/coffee.webp" alt="咖啡杯">
     <!-- 喝完的咖啡杯：assets/coffee-512x512 喝完.png，赞赏后显示 -->
-    <img class="cup" id="cupEmpty" src="assets/coffee-512x512%20%E5%96%9D%E5%AE%8C.png" alt="喝完的咖啡杯" style="display:none">
+    <img class="cup" id="cupEmpty" src="../assets/coffee-512x512%20%E5%96%9D%E5%AE%8C.png" alt="喝完的咖啡杯" style="display:none">
     <div class="title" id="title">感谢你的支持</div>
     <div class="sub" id="sub">感谢你的支持</div>
     <button class="btn" id="donateBtn">赞赏</button>
@@ -215,7 +215,7 @@
   <div class="mask" id="mask">
     <div class="modal">
       <button class="close" id="closeBtn" aria-label="关闭">&times;</button>
-      <img class="qrcode" id="payImg" src="pay.png" alt="付款码" onerror="onPayMissing()">
+      <img class="qrcode" id="payImg" src="../pay.png" alt="付款码" onerror="onPayMissing()">
       <div class="pay-missing" id="payMissing" style="display:none;">
         IMG
       </div>
@@ -349,7 +349,7 @@
     /* 大黑按钮：第一次点触发赞赏；之后它变成“首页”，再点就回首页 */
     donateBtn.addEventListener('click', function () {
       if (donateBtn.dataset.home === '1') {
-        window.location.href = 'index.html';
+        window.location.href = '../index.html';
         return;
       }
       donateBtn.dataset.home = '1';
