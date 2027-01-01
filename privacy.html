@@ -21,7 +21,6 @@
     -webkit-font-smoothing: antialiased;
     padding: 32px 24px;
   }
-  body.modal-open { overflow: hidden; }
   .wrap {
     width: 100%;
     max-width: 640px;
@@ -55,7 +54,7 @@
   .btn:hover { transform: translateY(-2px); opacity: .88; }
   .btn:active { transform: translateY(0); }
   .btn:disabled { opacity: .55; cursor: default; transform: none; }
-  .btn:focus-visible, .link-btn:focus-visible { outline: 2px solid rgba(0,0,0,.35); outline-offset: 4px; }
+  .btn:focus-visible { outline: 2px solid rgba(0,0,0,.35); outline-offset: 4px; }
   .status {
     min-height: 22px;
     margin-top: 16px;
@@ -65,64 +64,6 @@
     color: var(--muted);
   }
   .status.ok { color: var(--text); }
-  .mask {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, .55);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    z-index: 99;
-  }
-  .mask[hidden] { display: none; }
-  .modal {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 28px 24px 24px;
-    width: 340px;
-    max-width: 100%;
-    animation: pop .2s ease;
-  }
-  @keyframes pop {
-    from { transform: scale(.94); opacity: 0; }
-    to   { transform: scale(1); opacity: 1; }
-  }
-  .modal-notice {
-    font-size: clamp(19px, 5.2vw, 23px);
-    font-weight: 600;
-    letter-spacing: .5px;
-    line-height: 1.6;
-  }
-  .modal-sub {
-    margin-top: 10px;
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--muted);
-  }
-  .modal-actions {
-    margin-top: 22px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-  .link-btn {
-    background: transparent;
-    color: #000000;
-    border: 1.5px solid #000000;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 15px;
-    letter-spacing: 2px;
-    padding: 10px 40px;
-    cursor: pointer;
-    transition: transform .15s ease, background .15s ease, color .15s ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .link-btn[hidden] { display: none; }
-  .link-btn:hover { transform: translateY(-2px); background: #000000; color: #ffffff; }
-  .link-btn:active { transform: translateY(0); }
   @media (max-width: 420px) {
     .wrap { padding: 24px 18px; }
     .notice { margin-bottom: 30px; }
@@ -131,38 +72,18 @@
 </head>
 <body>
 <main class="wrap">
-  <h1 class="notice">为保护该页面涉及人员的隐私，请完成验证后继续访问。</h1>
+  <h1 class="notice">为保护该命案涉及人员的隐私，请确认你当前位于潮州市。</h1>
   <button class="btn" id="verifyBtn" type="button">验证位置</button>
-  <div class="status" id="status" role="status" aria-live="polite">正在检查网络位置…</div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
 </main>
-
-<div class="mask" id="mask" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalNotice">
-    <div class="modal-notice" id="modalNotice">为保护该页面涉及人员的隐私，请完成验证后继续访问。</div>
-    <div class="modal-sub" id="modalSub"></div>
-    <div class="modal-actions">
-      <button class="btn" id="modalPrimary" type="button">重新检测</button>
-      <button class="link-btn" id="modalGps" type="button" hidden>仍要验证位置</button>
-    </div>
-  </div>
-</div>
 
 <script>
 (function () {
   "use strict";
 
   var PRIVACY_API = "https://mantledb.sh/v2/chwmq-site-v2-privacy/records";
-
   var verifyBtn = document.getElementById("verifyBtn");
   var statusEl = document.getElementById("status");
-  var mask = document.getElementById("mask");
-  var modalSub = document.getElementById("modalSub");
-  var modalPrimary = document.getElementById("modalPrimary");
-  var modalGps = document.getElementById("modalGps");
-
-  var ipState = "checking";
-  var ipInfo = null;
-  var ipPromise = null;
   var busy = false;
   var passed = false;
   var nextUrl = getNextUrl();
@@ -182,7 +103,6 @@
     }
   }
 
-
   function setStatus(text, ok) {
     statusEl.textContent = text || "";
     statusEl.className = "status" + (ok ? " ok" : "");
@@ -191,155 +111,6 @@
   function setBtn(text, disabled) {
     verifyBtn.textContent = text;
     verifyBtn.disabled = !!disabled;
-  }
-
-  function fetchJson(url, ms) {
-    return new Promise(function (resolve, reject) {
-      var ctl = null;
-      try { if (window.AbortController) ctl = new AbortController(); } catch (e) {}
-      var done = false;
-      var timer = setTimeout(function () {
-        if (done) return; done = true;
-        try { ctl && ctl.abort(); } catch (e) {}
-        reject(new Error("timeout"));
-      }, ms || 3000);
-      try {
-        fetch(url, { cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined })
-          .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-          .then(function (j) { if (done) return; done = true; clearTimeout(timer); resolve(j); })
-          .catch(function (e) { if (done) return; done = true; clearTimeout(timer); reject(e); });
-      } catch (e) {
-        if (!done) { done = true; clearTimeout(timer); reject(e); }
-      }
-    });
-  }
-
-  function isChaozhouName(info) {
-    return /潮州|chaozhou|chaochow|chaochou/i.test(String((info && info.city) || ""));
-  }
-
-  function isGuangdongName(info) {
-    return /广东|guangdong/i.test(String((info && info.region) || "")) || isChaozhouName(info);
-  }
-
-  function parseIpWho(j) {
-    if (!j || j.success === false) return null;
-    var c = j.connection || {};
-    return {
-      ip: j.ip || "",
-      countryCode: String(j.country_code || "").toUpperCase(),
-      country: j.country || "",
-      region: j.region || "",
-      city: j.city || "",
-      isp: c.isp || c.org || "",
-      asn: c.asn ? String(c.asn) : ""
-    };
-  }
-
-  function parseIpInfo(j) {
-    if (!j || j.error) return null;
-    return {
-      ip: j.ip || "",
-      countryCode: String(j.country || "").toUpperCase(),
-      country: j.country || "",
-      region: j.region || "",
-      city: j.city || "",
-      isp: j.org || "",
-      asn: ""
-    };
-  }
-
-  function parseIpSb(j) {
-    if (!j || j.error) return null;
-    return {
-      ip: j.ip || "",
-      countryCode: String(j.country_code || "").toUpperCase(),
-      country: j.country || "",
-      region: j.region || "",
-      city: j.city || "",
-      isp: j.isp || j.organization || "",
-      asn: j.asn ? String(j.asn) : ""
-    };
-  }
-
-  function fetchPconline(ms) {
-    return new Promise(function (resolve) {
-      var done = false;
-      var cb = "__ipGeo" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-      var script = document.createElement("script");
-      var timer = setTimeout(function () { finish(null); }, ms || 2500);
-      function finish(val) {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        try { delete window[cb]; } catch (e) { window[cb] = undefined; }
-        try { if (script.parentNode) script.parentNode.removeChild(script); } catch (e) {}
-        resolve(val);
-      }
-      window[cb] = function (j) {
-        if (!j || j.err || (!j.pro && !j.city)) { finish(null); return; }
-        finish({
-          ip: j.ip || "",
-          countryCode: "CN",
-          country: "中国",
-          region: String(j.pro || "").replace(/省$/, "").replace(/市$/, ""),
-          city: String(j.city || "").replace(/市$/, ""),
-          isp: j.addr || "",
-          asn: ""
-        });
-      };
-      script.charset = "gbk";
-      script.async = true;
-      script.onerror = function () { finish(null); };
-      script.src = "https://whois.pconline.com.cn/ipJson.jsp?callback=" + encodeURIComponent(cb) + "&t=" + Date.now();
-      (document.head || document.documentElement).appendChild(script);
-    });
-  }
-
-  function lookupIp() {
-    var tasks = [
-      fetchJson("https://ipwho.is/", 2500).then(parseIpWho, function () { return null; }),
-      fetchJson("https://ipinfo.io/json", 2500).then(parseIpInfo, function () { return null; }),
-      fetchJson("https://api.ip.sb/geoip", 2500).then(parseIpSb, function () { return null; }),
-      fetchPconline(2500)
-    ];
-    return Promise.all(tasks).then(function (list) {
-      var valid = list.filter(function (x) {
-        return x && (x.ip || x.countryCode || x.region || x.city);
-      });
-      if (!valid.length) {
-        return { ip: "", countryCode: "", country: "", region: "", city: "", isp: "", asn: "", sources: 0, all: [] };
-      }
-      var pick = valid.filter(isChaozhouName)[0] ||
-        valid.filter(isGuangdongName)[0] ||
-        valid.filter(function (x) { return x.city; })[0] ||
-        valid[0];
-      return Object.assign({}, pick, { sources: valid.length, all: valid });
-    });
-  }
-
-  function classifyIp(info) {
-    if (!info || !info.all || !info.all.length) return "unknown";
-    var list = info.all;
-    if (list.some(isChaozhouName)) return "in";
-    if (list.some(isGuangdongName)) return "guangdong";
-    var cn = list.filter(function (x) { return String(x.countryCode || "").toUpperCase() === "CN"; });
-    if (cn.length) return "out";
-    var foreign = list.filter(function (x) {
-      var cc = String(x.countryCode || "").toUpperCase();
-      return cc && cc !== "CN";
-    });
-    if (foreign.length) return "out";
-    return "unknown";
-  }
-
-  function ipPlaceLabel(info) {
-    if (!info) return "";
-    var parts = [];
-    if (info.city) parts.push(info.city);
-    if (info.region) parts.push(info.region);
-    if (info.country) parts.push(info.country);
-    return parts.join(" · ");
   }
 
   function newId() {
@@ -352,20 +123,12 @@
   }
 
   function baseRecord() {
-    var info = ipInfo || {};
     return {
       id: newId(),
       time: Date.now(),
       page: location.pathname + location.search,
       next: nextUrl,
-      ua: String(navigator.userAgent || "").slice(0, 300),
-      ip: info.ip || "",
-      country: info.country || "",
-      countryCode: info.countryCode || "",
-      region: info.region || "",
-      city: info.city || "",
-      isp: info.isp || "",
-      asn: info.asn || ""
+      ua: String(navigator.userAgent || "").slice(0, 300)
     };
   }
 
@@ -401,61 +164,6 @@
     return p;
   }
 
-  function hideModal() {
-    mask.hidden = true;
-    document.body.classList.remove("modal-open");
-  }
-
-  function showModal(cfg) {
-    modalSub.textContent = cfg.sub || "";
-    modalPrimary.textContent = cfg.primaryText || "重新检测";
-    modalPrimary.disabled = false;
-    modalPrimary.onclick = cfg.onPrimary || null;
-    if (cfg.secondaryText && cfg.onSecondary) {
-      modalGps.hidden = false;
-      modalGps.textContent = cfg.secondaryText;
-      modalGps.onclick = cfg.onSecondary;
-    } else {
-      modalGps.hidden = true;
-      modalGps.onclick = null;
-    }
-    mask.hidden = false;
-    document.body.classList.add("modal-open");
-  }
-
-  function showIpWarningModal() {
-    var place = ipPlaceLabel(ipInfo);
-    showModal({
-      sub: (place ? "网络位置显示：" + place + "。" : "") + "运营商 IP 可能与实际位置不符，请继续验证浏览器位置。",
-      primaryText: "继续验证位置",
-      onPrimary: function () { hideModal(); startGps(); },
-      secondaryText: "重新检测",
-      onSecondary: function () { hideModal(); precheck(); }
-    });
-  }
-
-  function precheck() {
-    ipState = "checking";
-    setStatus("正在检查网络位置…");
-    ipPromise = lookupIp().then(function (info) {
-      ipInfo = info;
-      ipState = classifyIp(info);
-      if (ipState === "out") {
-        setStatus("网络位置疑似不在潮州市，请以浏览器定位为准。");
-        showIpWarningModal();
-      } else if (ipState === "in") {
-        setStatus("网络位置显示在潮州市，请点击按钮验证位置。");
-      } else if (ipState === "guangdong") {
-        var place = ipPlaceLabel(info);
-        setStatus("网络位置显示在" + (place || "广东省内") + "（运营商 IP 可能有偏差），请点击按钮验证位置。");
-      } else {
-        setStatus("请点击按钮，允许浏览器获取位置以完成验证。");
-      }
-      return ipState;
-    });
-    return ipPromise;
-  }
-
   function isMobileUa() {
     return /Android|iPhone|iPad|iPod|Mobile/i.test(String(navigator.userAgent || ""));
   }
@@ -488,14 +196,13 @@
     setBtn("验证中…", true);
     var mobile = isMobileUa();
     var attempts = mobile ? [
-      { opts: { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }, high: true, label: "正在精确定位，请走到窗边或室外…" },
-      { opts: { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }, high: false, label: "正在尝试普通定位…" }
+      { opts: { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }, label: "正在获取位置…" },
+      { opts: { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }, label: "正在尝试获取位置…" }
     ] : [
-      { opts: { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }, high: false, label: "正在获取浏览器位置…" },
-      { opts: { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }, high: true, label: "正在尝试精确定位…" }
+      { opts: { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }, label: "正在获取位置…" },
+      { opts: { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }, label: "正在尝试精确定位…" }
     ];
     var attemptIndex = 0;
-    var highTried = false;
     var finished = false;
 
     function finishError(err) {
@@ -538,8 +245,7 @@
     function attempt() {
       if (finished) return;
       var item = attempts[attemptIndex];
-      if (item.high) highTried = true;
-      setStatus(item.label || "正在获取浏览器位置…");
+      setStatus(item.label || "正在获取位置…");
       try {
         navigator.geolocation.getCurrentPosition(function (pos) {
           finishPosition(pos);
@@ -573,21 +279,8 @@
       return;
     }
     if (busy) return;
-    busy = true;
-    setBtn("检查中…", true);
-    ipPromise.then(function (state) {
-      if (state === "out") {
-        busy = false;
-        setBtn("验证位置", false);
-        if (mask.hidden) showIpWarningModal();
-        return;
-      }
-      busy = false;
-      startGps();
-    });
+    startGps();
   });
-
-  precheck();
 })();
 </script>
 <script src="/visit.js"></script>
