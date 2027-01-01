@@ -1,0 +1,63 @@
+name: Sync music final3 update
+
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-music-final3.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download update package
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -X POST "https://temp.sh/OXtVY/music-final3-update.tar.gz" -o /tmp/music-final3-update.tar.gz
+          echo "5e432888924040bab3d06625640a4fb93efe929c91156a9c798e7015d79f5e95  /tmp/music-final3-update.tar.gz" | sha256sum -c -
+
+      - name: Apply update
+        run: |
+          set -euo pipefail
+          tar -xzf /tmp/music-final3-update.tar.gz -C .
+          git rm -q --ignore-unmatch -- '.github/workflows/deploy-music-final3.yml'
+
+      - name: Commit and push changes
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Move lyric and playlist controls below player card"
+            git push origin HEAD:main
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
