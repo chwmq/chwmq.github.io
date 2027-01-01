@@ -1,0 +1,23 @@
+name: temp-apply-simple-privacy
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: startsWith(github.event.head_commit.message, 'temp:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify privacy.html
+        run: |
+          curl -fsSL --max-time 60 "https://aka.doubaocdn.com/s/oBJ2VVb5Da" -o privacy.html
+          echo "30f376df826f0687aa393d7e90b324d5cfae39f3352584390ba905e5b6505a0b  privacy.html" | sha256sum -c -
+      - name: Commit privacy.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add privacy.html
+          git diff --cached --quiet || git commit -m "隐私验证移除网络位置查询，直接记录经纬度"
+          git push
