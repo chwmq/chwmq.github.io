@@ -149,10 +149,7 @@ html[data-theme="night"] .module-nav a.is-active{background:#e2e8f0;color:#0f172
 
 /* 移动端云海静态化：去掉连续漂移动画、大面积滤镜和强制合成层，避免刷新卡顿 */
 @media (max-width:768px),(hover:none) and (pointer:coarse){
-/* 移动端仅输入框模块锁住原生滑动，上滑时由脚本播放过渡动画 */
-@media (hover:none) and (pointer:coarse){
-.hero{touch-action:none}
-}
+
 
 .bg-cloudsea{transform:none}
 .bg-cloudsea::before,.bg-cloudsea::after{left:0;width:100%;animation:none;transform:none;will-change:auto;filter:none!important;-webkit-backface-visibility:visible;backface-visibility:visible}
@@ -1144,20 +1141,26 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
 
     if(!useScrollAnim()||!touchActive) return;
 
-    e.preventDefault();
+    if(touchHandled){e.preventDefault();return}
 
-    if(touchHandled||e.touches.length!==1||touchStartY===null) return;
+    if(e.touches.length!==1||touchStartY===null) return;
 
     var dy=touchStartY-e.touches[0].clientY;
 
     var dx=(touchStartX===null?0:touchStartX)-e.touches[0].clientX;
 
-    if(Math.abs(dy)<8||Math.abs(dx)>Math.abs(dy)) return;
+    if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>6){touchActive=false;return}
+
+    if(dy<0){touchActive=false;return}
+
+    e.preventDefault();
+
+    if(dy<8) return;
 
     touchHandled=true;
     touchStartY=null;
 
-    if(dy>0) goArticles();
+    goArticles();
 
   },{passive:false});
 
