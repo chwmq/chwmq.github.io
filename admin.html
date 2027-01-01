@@ -805,7 +805,6 @@
                 var status = rec.status || "";
                 var label = statusLabels[status] || status || "未知";
                 var cls = status === "pass" ? "pass" : (status === "block" || status === "ip_block") ? "block" : "deny";
-                var place = [rec.city, rec.region, rec.country].filter(Boolean).join(" · ");
                 var coords = (rec.lat !== undefined && rec.lat !== null && rec.lng !== undefined && rec.lng !== null)
                     ? Number(rec.lat).toFixed(5) + ", " + Number(rec.lng).toFixed(5)
                     : "未获取";
@@ -813,7 +812,7 @@
                     '<div class="dev-item-head"><span class="dev-index">#' + (idx + 1) + '</span>' +
                     '<span class="dev-badge ' + cls + '">' + escapeHtml(label) + '</span>' +
                     '<span class="dev-index">' + escapeHtml(fmtDeviceTime(rec.time)) + '</span></div>' +
-                    '<div class="dev-summary">' + escapeHtml(rec.reason || "无说明") + (place ? ' · ' + escapeHtml(place) : '') + '</div>' +
+                    '<div class="dev-summary">' + escapeHtml(rec.reason || "无说明") + '</div>' +
                     '<ul class="dev-detail-list" style="margin-top:8px">';
                 var rows = [
                     ["结果", label + (rec.allowed ? "（放行）" : "（拦截）")],
@@ -821,9 +820,6 @@
                     ["位置来源", rec.source === "gps" ? "浏览器定位" : rec.source === "ip" ? "IP 预检" : (rec.source || "")],
                     ["纬度 / 经度", coords],
                     ["定位精度", (rec.acc !== undefined && rec.acc !== null) ? rec.acc + " 米" : ""],
-                    ["网络位置", place],
-                    ["IP", rec.ip || ""],
-                    ["运营商", [rec.isp, rec.asn ? ("AS" + String(rec.asn).replace(/^AS/i, "")) : ""].filter(Boolean).join(" · ")],
                     ["访问页面", rec.page || ""],
                     ["继续访问", rec.next || ""],
                     ["设备", rec.ua || ""],
