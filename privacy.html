@@ -64,15 +64,23 @@
     color: var(--muted);
   }
   .status.ok { color: var(--text); }
-  @media (max-width: 420px) {
-    .wrap { padding: 24px 18px; }
-    .notice { margin-bottom: 30px; }
+  @media (max-width: 480px) {
+    body { padding: 24px 14px; }
+    .wrap { padding: 24px 0; }
+    .notice {
+      width: 100%;
+      font-size: clamp(18px, 5.4vw, 28px);
+      letter-spacing: .5px;
+      line-height: 1.7;
+      margin-bottom: 30px;
+    }
+    .btn { font-size: 17px; }
   }
 </style>
 </head>
 <body>
 <main class="wrap">
-  <h1 class="notice">为保护该页面涉及人员的隐私，请确认你的位置为潮州市。</h1>
+  <h1 class="notice">为保护该页面涉及人员的隐私，<br>请确认你的位置为潮州市。</h1>
   <button class="btn" id="verifyBtn" type="button">验证位置</button>
   <div class="status" id="status" role="status" aria-live="polite"></div>
 </main>
@@ -86,6 +94,7 @@
   var statusEl = document.getElementById("status");
   var busy = false;
   var passed = false;
+  var manualLeaving = false;
   var nextUrl = getNextUrl();
 
   function getNextUrl() {
@@ -111,6 +120,25 @@
   function setBtn(text, disabled) {
     verifyBtn.textContent = text;
     verifyBtn.disabled = !!disabled;
+  }
+
+  function goNext(manual) {
+    if (manual) {
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = "正在前往…";
+    }
+    Promise.race([
+      Promise.all(pendingLogs),
+      new Promise(function (resolve) { setTimeout(resolve, 700); })
+    ]).then(function () {
+      try { location.href = nextUrl; } catch (e) {}
+      if (manual) {
+        setTimeout(function () {
+          verifyBtn.disabled = false;
+          verifyBtn.textContent = "继续访问";
+        }, 1200);
+      }
+    });
   }
 
   function newId() {
@@ -240,6 +268,9 @@
         lng: round5(lng),
         acc: isFinite(acc) ? Math.round(acc) : null
       }));
+      setTimeout(function () {
+        if (passed && !manualLeaving) goNext(false);
+      }, 500);
     }
 
     function attempt() {
@@ -270,12 +301,8 @@
 
   verifyBtn.addEventListener("click", function () {
     if (passed) {
-      verifyBtn.disabled = true;
-      verifyBtn.textContent = "正在前往…";
-      Promise.race([
-        Promise.all(pendingLogs),
-        new Promise(function (resolve) { setTimeout(resolve, 700); })
-      ]).then(function () { location.href = nextUrl; });
+      manualLeaving = true;
+      goNext(true);
       return;
     }
     if (busy) return;
