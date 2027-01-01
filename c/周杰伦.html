@@ -96,7 +96,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px;b
 
 /* 控制按钮：播放按钮严格居中，两侧按钮按中心对称排布 */
 .console{position:relative;display:flex;align-items:center;justify-content:center;min-height:72px;padding:14px 16px 18px;border-top:1px solid #f2f2f2}
-.console > #prevBtn{position:absolute;right:calc(50% + 70px);top:0;bottom:0;margin:auto 0}
+.console-left{position:absolute;right:calc(50% + 70px);top:0;bottom:0;display:flex;align-items:center;gap:14px}
 .console-right{position:absolute;left:calc(50% + 70px);top:0;bottom:0;display:flex;align-items:center;gap:14px}
 .ctrl{
   width:40px;height:40px;border-radius:50%;flex:none;
@@ -152,7 +152,10 @@ body.is-playing .play-disc .ico-pause{display:block}
 
 /* 歌词：默认显示，当前行逐字跳动彩蛋与首页一致 */
 .lyrics-panel{padding:4px 18px 10px;border-top:1px solid #f2f2f2}
-.lyrics{position:relative;height:calc(var(--lyric-row) * 5);overflow:visible}
+.lyrics{position:relative;height:calc(var(--lyric-row) * 5);overflow:visible;transition:height .22s var(--ease)}
+.lyrics-panel.single .lyrics{height:var(--lyric-row)}
+.lyrics-panel.single .lyric-line{display:none}
+.lyrics-panel.single .lyric-line.active,.lyrics-panel.single .lyric-line.peek{display:block}
 .lyric-line{
   position:relative;display:block;height:var(--lyric-row);line-height:var(--lyric-row);
   margin:0;padding:0 4px;max-width:100%;
@@ -264,7 +267,7 @@ body.drawer-open{overflow:hidden}
   .lyric-line{font-size:15px}
   .lyric-line.active{font-size:17px}
   .console{min-height:66px;padding:12px 8px 14px}
-  .console > #prevBtn{right:calc(50% + 51px)}
+  .console-left{right:calc(50% + 51px);gap:8px}
   .console-right{left:calc(50% + 51px);gap:8px}
   .ctrl,.lyric-toggle{width:36px;height:36px}
   .console .icon-btn{width:34px;height:34px}
@@ -276,20 +279,15 @@ body.drawer-open{overflow:hidden}
 }
 @media (max-width:360px){
   .console{min-height:62px;padding:12px 6px 14px}
-  .console > #prevBtn{right:calc(50% + 49px)}
+  .console-left{right:calc(50% + 49px);gap:6px}
   .console-right{left:calc(50% + 49px);gap:6px}
   .ctrl,.lyric-toggle{width:34px;height:34px}
   .lyric-toggle{font-size:12px}
   .console .icon-btn{width:32px;height:32px}
 }
-@media (max-width:340px){
-  .console{min-height:58px;padding:12px 4px 14px}
-  .console > #prevBtn{right:calc(50% + 31px)}
-  .console-right{left:calc(50% + 31px)}
-  .play-eq{display:none}
-}
 @media (prefers-reduced-motion:reduce){
   .ly-char.now{animation:none}
+  .lyrics{transition:none}
   .playlist-drawer,.drawer-backdrop{transition:none}
 }
 </style>
@@ -332,9 +330,12 @@ body.drawer-open{overflow:hidden}
       </div>
 
       <div class="console">
-        <button class="ctrl" id="prevBtn" type="button" aria-label="上一首" title="上一首">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 20L9 12l10-8v16z" fill="currentColor" stroke="none"/><path d="M5 19V5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        </button>
+        <div class="console-left">
+          <button class="ctrl lyric-toggle" id="lyricToggle" type="button" aria-expanded="true" aria-controls="lyricsPanel" aria-label="显示一句歌词" title="显示一句歌词">词</button>
+          <button class="ctrl" id="prevBtn" type="button" aria-label="上一首" title="上一首">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 20L9 12l10-8v16z" fill="currentColor" stroke="none"/><path d="M5 19V5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
         <div class="play-stage">
           <button id="playBtn" class="play-btn" type="button" title="播放 / 暂停" aria-label="播放">
             <span class="play-eq play-eq-left" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
@@ -349,7 +350,6 @@ body.drawer-open{overflow:hidden}
           <button class="ctrl" id="nextBtn" type="button" aria-label="下一首" title="下一首">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8V4z" fill="currentColor" stroke="none"/><path d="M19 5v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
           </button>
-          <button class="ctrl lyric-toggle" id="lyricToggle" type="button" aria-expanded="true" aria-controls="lyricsPanel" aria-label="收起歌词" title="收起歌词">词</button>
           <button class="icon-btn" id="drawerOpenBtn" type="button" aria-label="打开歌曲列表" title="歌曲列表" aria-expanded="false" aria-controls="playlistDrawer">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
           </button>
@@ -406,7 +406,8 @@ body.drawer-open{overflow:hidden}
 
   var current = 0;
   var playing = false;
-  var lyricsVisible = true;
+  var LYRIC_OFF = 0, LYRIC_ONE = 1, LYRIC_FULL = 2;
+  var lyricMode = LYRIC_FULL;
   var drawerOpen = false;
 
   var lyricData = [];
@@ -609,6 +610,13 @@ body.drawer-open{overflow:hidden}
       node.classList.toggle('active', isActive);
       node.classList.toggle('near', activeLyric >= 0 && Math.abs(i - activeLyric) === 1);
     });
+    syncSingleRow();
+  }
+
+  function syncSingleRow(){
+    lyricRowEls.forEach(function(node, idx){
+      node.classList.toggle('peek', lyricMode === LYRIC_ONE && activeLyric < 0 && idx === 0);
+    });
   }
 
   function activeRow(){
@@ -703,19 +711,33 @@ body.drawer-open{overflow:hidden}
     if(ans >= 0) updateCharProgress(t);
   }
 
-  function setLyricsVisible(show){
-    lyricsVisible = !!show;
-    lyricsPanel.hidden = !lyricsVisible;
-    lyricToggle.setAttribute('aria-expanded', String(lyricsVisible));
-    lyricToggle.setAttribute('aria-label', lyricsVisible ? '收起歌词' : '显示歌词');
-    lyricToggle.title = lyricsVisible ? '收起歌词' : '显示歌词';
-    if(lyricsVisible){
+  function lyricModeName(mode){
+    return mode === LYRIC_OFF ? 'off' : (mode === LYRIC_ONE ? 'single' : 'full');
+  }
+  function nextLyricMode(mode){
+    return mode === LYRIC_FULL ? LYRIC_ONE : (mode === LYRIC_ONE ? LYRIC_OFF : LYRIC_FULL);
+  }
+  function setLyricMode(mode){
+    lyricMode = mode;
+    var off = mode === LYRIC_OFF;
+    lyricsPanel.hidden = off;
+    lyricsPanel.classList.toggle('single', mode === LYRIC_ONE);
+    lyricToggle.setAttribute('aria-expanded', String(!off));
+    lyricToggle.setAttribute('data-mode', lyricModeName(mode));
+    var next = nextLyricMode(mode);
+    var nextLabel = next === LYRIC_OFF ? '关闭歌词' : (next === LYRIC_ONE ? '显示一句歌词' : '显示歌词');
+    lyricToggle.setAttribute('aria-label', nextLabel);
+    lyricToggle.title = nextLabel;
+    syncSingleRow();
+    if(!off){
       layoutActiveGradient();
       updateCharProgress(audio.currentTime || 0);
       measureBars();
     }
   }
-  lyricToggle.addEventListener('click', function(){ setLyricsVisible(!lyricsVisible); });
+  lyricToggle.addEventListener('click', function(){
+    setLyricMode(nextLyricMode(lyricMode));
+  });
 
   /* 进度条拖拽 */
   function measureBars(){
@@ -889,7 +911,7 @@ body.drawer-open{overflow:hidden}
 
   if(TRACKS.length){
     loadTrack(0, false);
-    setLyricsVisible(true);
+    setLyricMode(LYRIC_FULL);
   }else{
     trackTitleEl.textContent = '暂无歌曲';
     playlistEl.innerHTML = '<div style="padding:16px 2px;font-size:13px;color:#999">歌曲数据为空</div>';
