@@ -82,39 +82,28 @@ html{scrollbar-color:#d4d4d4 #fff;scrollbar-width:thin}
   box-shadow:0 4px 18px rgba(15,23,42,.04);
 }
 .player-card{padding:8px;overflow:hidden}
-.player-top{display:flex;align-items:center;gap:22px;padding:14px}
-.cover-wrap{
-  position:relative;flex:0 0 auto;width:180px;height:180px;
-  border-radius:14px;overflow:hidden;background:#fff;
-  border:1px solid #ececec;
-  box-shadow:0 8px 24px rgba(15,23,42,.10);
-}
-.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s var(--ease)}
-.cover.loaded{opacity:1}
-.cover.fallback{
-  opacity:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:6px;padding:14px;text-align:center;
-  background:#fff;
-}
-.cover.fallback .fb-note{font-size:28px;line-height:1;color:#111}
-.cover.fallback .fb-title{
-  font-size:14px;font-weight:700;line-height:1.35;
-  color:transparent;-webkit-text-fill-color:transparent;
-  background-image:var(--rainbow-text);
-  -webkit-background-clip:text;background-clip:text;
-}
-.cover.fallback .fb-album{font-size:11px;color:var(--muted);line-height:1.3}
-
-.meta{flex:1;min-width:0;padding-right:8px}
+.player-main{padding:16px 16px 6px}
+.meta{min-width:0}
+.eyebrow-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .eyebrow{
   display:flex;align-items:center;gap:7px;
   font-size:11px;font-weight:600;letter-spacing:1.2px;
-  color:var(--muted);text-transform:uppercase;margin-bottom:9px;
+  color:var(--muted);text-transform:uppercase;
 }
 .eyebrow::before{
   content:"";width:18px;height:3px;border-radius:999px;flex:0 0 auto;
   background-image:var(--rainbow-text);
 }
+.lyric-toggle{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:6px 12px;border-radius:999px;border:1px solid #111;
+  background:#fff;color:#111;font-size:12px;font-weight:600;line-height:1;
+  cursor:pointer;white-space:nowrap;flex:0 0 auto;
+  transition:transform .16s var(--ease);
+}
+.lyric-toggle:hover{background:#111;color:#fff}
+.lyric-toggle:active{transform:scale(.97)}
+.lyric-toggle[aria-expanded="true"]{background:#111;color:#fff}
 .track-title{
   margin:0 0 7px;
   font-size:clamp(23px,3.1vw,31px);
@@ -233,7 +222,10 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
 .volume-bar .progress-fill::after{width:10px;height:10px}
 
 /* ===== 歌词（逐字跳动彩蛋，与首页一致） ===== */
-.lyrics-card{padding:18px 20px 12px;overflow:hidden}
+.lyrics-panel{margin:4px 10px 0;padding:14px 4px 2px;border-top:1px solid #f2f2f2}
+.lyrics-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 8px 2px}
+.lyrics-head span:first-child{font-size:12px;font-weight:700;color:#111;letter-spacing:.2px}
+.lyrics-head span:last-child{font-size:11px;color:#9ca3af;white-space:nowrap}
 .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px}
 .card-head h2{margin:0;font-size:14px;font-weight:700;color:#111;letter-spacing:.2px}
 .card-head span{font-size:11px;color:#9ca3af;white-space:nowrap}
@@ -290,26 +282,17 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
 .playlist-card{padding:18px 22px 10px}
 .playlist{display:flex;flex-direction:column;gap:0;padding:0}
 .track{
-  width:100%;display:grid;grid-template-columns:26px 44px minmax(0,1fr) auto 14px;
+  width:100%;display:grid;grid-template-columns:26px minmax(0,1fr) auto 14px;
   align-items:center;gap:12px;
-  padding:8px 4px;margin:0;border:0;border-bottom:1px solid #f0f0f0;border-radius:0;
+  padding:10px 6px;margin:0;border:0;border-bottom:1px solid #f0f0f0;border-radius:0;
   background:#fff;text-align:left;cursor:pointer;
   transition:background .15s var(--ease);
 }
 .track:last-child{border-bottom:0}
 .track:hover{background:#fafafa}
 .track.active{background:#f7f7f7;box-shadow:inset 2px 0 0 #111}
-.track .num{font-size:11px;font-variant-numeric:tabular-nums;color:#9ca3af;text-align:right;line-height:1}
+.track .num{font-size:11px;font-variant-numeric:tabular-nums;color:#9ca3af;text-align:left;line-height:1}
 .track.active .num{color:#111;font-weight:700}
-.track .thumb{
-  position:relative;width:44px;height:44px;border-radius:7px;overflow:hidden;
-  background:#f5f5f5;border:1px solid #ececec;flex:0 0 auto;
-}
-.track .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.track .thumb-fb{
-  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:11px;font-weight:700;color:#111;background:#f5f5f5;
-}
 .track .t-info{min-width:0;display:flex;flex-direction:column;gap:3px}
 .track .t-title{
   font-size:14px;font-weight:600;color:#111;line-height:1.25;
@@ -335,8 +318,7 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
   .app{padding:16px 14px 42px}
   .topbar{margin-bottom:14px}
   .brand{font-size:14px}
-  .cover-wrap{width:148px;height:148px}
-  .player-top{gap:15px;padding:12px}
+  .player-main{padding:12px 10px 4px}
   .eyebrow{font-size:10px;margin-bottom:7px}
   .track-title{font-size:22px;margin-bottom:5px}
   .track-sub{font-size:12px;margin-bottom:12px}
@@ -350,18 +332,17 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
   .volume{flex:0 1 118px;min-width:84px;gap:6px}
   .volume .ctrl{width:30px;height:30px}
   .volume-bar{max-width:72px}
-  .lyrics-card{padding:14px 10px 8px}
+  .lyrics-panel{margin:4px 4px 0;padding:12px 2px 2px}
   .lyrics{padding:0 4px}
   .lyric-line{font-size:15px;padding:0 2px}
   .lyric-line.active{font-size:17px}
   .playlist-card{padding:14px 14px 6px}
-  .track{grid-template-columns:22px 40px minmax(0,1fr) auto 14px;gap:10px;padding:7px 2px}
-  .track .thumb{width:40px;height:40px}
+  .track{grid-template-columns:22px minmax(0,1fr) auto 14px;gap:10px;padding:9px 4px}
   .track .t-title{font-size:13.5px}
 }
 @media (max-width:420px){
-  .player-top{padding:10px 8px;gap:12px}
-  .cover-wrap{width:116px;height:116px}
+  .player-main{padding:10px 8px 2px}
+  .lyric-toggle{font-size:11px;padding:5px 10px}
   .track-title{font-size:19px}
   .track-sub{gap:3px 7px;font-size:11px}
   .track-album::before{margin-right:6px}
@@ -416,17 +397,12 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
 
   <main class="layout">
     <section class="player-card card" aria-label="播放器">
-      <div class="player-top">
-        <div class="cover-wrap">
-          <img class="cover" id="coverImg" alt="" decoding="async">
-          <div class="cover fallback" id="coverFallback" hidden>
-            <div class="fb-note">♪</div>
-            <div class="fb-title" id="fbTitle"></div>
-            <div class="fb-album" id="fbAlbum"></div>
-          </div>
-        </div>
+      <div class="player-main">
         <div class="meta">
-          <div class="eyebrow"><span id="trackIndex">01 / 18</span></div>
+          <div class="eyebrow-row">
+            <div class="eyebrow"><span id="trackIndex">01 / 18</span></div>
+            <button class="lyric-toggle" id="lyricToggle" type="button" aria-expanded="false" aria-controls="lyricsPanel">歌词</button>
+          </div>
           <h1 class="track-title" id="trackTitle">加载中</h1>
           <div class="track-sub">
             <span class="track-artist" id="trackArtist">周杰伦</span>
@@ -441,6 +417,11 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
             <span class="time total" id="timeTotal">0:00</span>
           </div>
         </div>
+      </div>
+
+      <div class="lyrics-panel" id="lyricsPanel" hidden>
+        <div class="lyrics-head"><span>歌词</span><span>点击歌词跳转播放</span></div>
+        <div class="lyrics" id="lyrics"></div>
       </div>
 
       <div class="console">
@@ -486,14 +467,6 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
       </div>
     </section>
 
-    <section class="lyrics-card card" aria-label="歌词">
-      <div class="card-head">
-        <h2>歌词</h2>
-        <span>点击歌词跳转播放</span>
-      </div>
-      <div class="lyrics" id="lyrics"></div>
-    </section>
-
     <section class="playlist-card card" aria-label="歌曲列表">
       <div class="card-head">
         <h2>歌曲列表</h2>
@@ -516,10 +489,6 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
 
   var audio = new Audio();
   audio.preload = 'metadata';
-  var coverImg = $('coverImg');
-  var coverFallback = $('coverFallback');
-  var fbTitle = $('fbTitle');
-  var fbAlbum = $('fbAlbum');
   var trackIndexEl = $('trackIndex');
   var trackTitleEl = $('trackTitle');
   var trackArtistEl = $('trackArtist');
@@ -540,6 +509,8 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
   var volumeBar = $('volumeBar');
   var volumeFill = $('volumeFill');
   var lyricsEl = $('lyrics');
+  var lyricsPanel = $('lyricsPanel');
+  var lyricToggle = $('lyricToggle');
   var playlistEl = $('playlist');
   var playlistMeta = $('playlistMeta');
 
@@ -549,6 +520,7 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
   var repeatOn = false;
   var volume = 1;
   var muted = false;
+  var lyricsVisible = false;
 
   var lyricData = [];
   var lyricRowEls = [];
@@ -583,8 +555,6 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
     trackArtistEl.textContent = tr.artist || '周杰伦';
     trackAlbumEl.textContent = tr.album || '';
     trackAlbumEl.style.display = tr.album ? '' : 'none';
-    fbTitle.textContent = tr.title || '未知歌曲';
-    fbAlbum.textContent = tr.album || '周杰伦';
     timeCurrentEl.textContent = '0:00';
     timeTotalEl.textContent = '0:00';
     progressFill.style.width = '0%';
@@ -592,18 +562,6 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
     audioStatus.textContent = '就绪';
     dragging = false;
     progressBar.classList.remove('dragging');
-
-    coverImg.classList.remove('loaded');
-    coverImg.alt = (tr.title || '') + ' 封面';
-    coverFallback.hidden = true;
-    coverImg.style.display = '';
-    if(tr.cover){
-      coverImg.onload = function(){ coverImg.classList.add('loaded'); coverFallback.hidden = true; };
-      coverImg.onerror = function(){ showCoverFallback(tr); };
-      coverImg.src = tr.cover;
-    }else{
-      showCoverFallback(tr);
-    }
 
     buildLyrics(tr);
     audio.src = tr.src;
@@ -624,15 +582,6 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
     }
   }
 
-  function showCoverFallback(tr){
-    coverImg.classList.remove('loaded');
-    coverImg.style.display = 'none';
-    coverImg.removeAttribute('src');
-    coverFallback.hidden = false;
-    fbTitle.textContent = tr.title || '未知歌曲';
-    fbAlbum.textContent = tr.album || '周杰伦';
-  }
-
   function renderPlaylist(){
     if(!TRACKS.length){ playlistEl.innerHTML = '<div style="padding:18px 4px;font-size:13px;color:#9ca3af">歌曲加载失败</div>'; return; }
     var frag = document.createDocumentFragment();
@@ -642,12 +591,9 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
       btn.className = 'track' + (i === current ? ' active' : '');
       btn.setAttribute('role', 'listitem');
       btn.setAttribute('aria-current', i === current ? 'true' : 'false');
-      var thumbInner = '<span class="num">' + pad2(i + 1) + '</span><span class="thumb">';
-      if(tr.cover) thumbInner += '<img src="' + tr.cover + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><span class="thumb-fb" style="display:none">' + (i + 1) + '</span>';
-      else thumbInner += '<span class="thumb-fb">' + (i + 1) + '</span>';
-      thumbInner += '</span><span class="t-info"><span class="t-title">' + escapeHtml(tr.title || '') + '</span><span class="t-album">' + escapeHtml(tr.album || tr.artist || '') + '</span></span>';
+      var info = '<span class="num">' + pad2(i + 1) + '</span><span class="t-info"><span class="t-title">' + escapeHtml(tr.title || '') + '</span><span class="t-album">' + escapeHtml(tr.album || tr.artist || '') + '</span></span>';
       var dur = i === current && playing ? fmtTime(audio.currentTime) : (tr.duration ? fmtTime(tr.duration) : '');
-      btn.innerHTML = thumbInner +
+      btn.innerHTML = info +
         '<span class="t-dur">' + dur + '</span>' +
         '<span class="eq" aria-hidden="true"><span></span><span></span><span></span></span>';
       btn.addEventListener('click', function(){
@@ -666,8 +612,6 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
-
-  function setCoverFallback(show){ coverFallback.hidden = !show; }
 
   /* ===== 歌词：固定 5 句 + 当前行逐字彩蛋（与首页一致） ===== */
   function buildLyrics(tr){
@@ -988,6 +932,19 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
     if(audio.currentTime > 3){ audio.currentTime = 0; timeCurrentEl.textContent = '0:00'; progressFill.style.width = '0%'; updateLyricByTime(0); return; }
     loadTrack(nextIndex(-1), true);
   }
+
+  function setLyricsVisible(show){
+    lyricsVisible = !!show;
+    lyricsPanel.hidden = !lyricsVisible;
+    lyricToggle.setAttribute('aria-expanded', String(lyricsVisible));
+    lyricToggle.textContent = lyricsVisible ? '收起歌词' : '歌词';
+    if(lyricsVisible){
+      layoutActiveGradient();
+      updateCharProgress(audio.currentTime || 0);
+      measureBars();
+    }
+  }
+  lyricToggle.addEventListener('click', function(){ setLyricsVisible(!lyricsVisible); });
 
   playBtn.addEventListener('click', playPause);
   prevBtn.addEventListener('click', prevTrack);
