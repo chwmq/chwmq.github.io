@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>【入管庁】審査完了に関するお知らせ | 出入国在留管理庁</title>
+<link rel="icon" href="../favicon.ico">
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --sub:#555e69;
+    --blue:#0b4f8a;
+    --navy:#123a63;
+    --line:#cfd8e3;
+    --soft:#f5f8fb;
+    --white:#ffffff;
+    --gothic:"Noto Sans JP","Yu Gothic","Hiragino Kaku Gothic ProN","Hiragino Sans","Meiryo","Noto Sans SC","Microsoft YaHei",sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    padding-bottom:36px;
+    background:var(--white);
+    color:var(--ink);
+    font-family:var(--gothic);
+    font-size:14px;
+    line-height:1.8;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+
+  .wrap{
+    width:100%;
+    max-width:900px;
+    margin:0 auto;
+    padding:0 20px;
+  }
+
+  /* 官方站点页眉 */
+  .site-header{
+    background:var(--white);
+    border-bottom:3px solid var(--blue);
+  }
+  .header-inner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding-top:14px;
+    padding-bottom:13px;
+  }
+  .brand-jp{
+    margin:0;
+    font-size:19px;
+    line-height:1.35;
+    font-weight:700;
+    letter-spacing:.08em;
+    color:var(--navy);
+  }
+  .brand-en{
+    margin:2px 0 0;
+    font-size:9.5px;
+    line-height:1.4;
+    letter-spacing:.09em;
+    color:var(--sub);
+  }
+  .header-mark{
+    flex:none;
+    padding:4px 10px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    font-size:10px;
+    line-height:1.5;
+    letter-spacing:.06em;
+    color:var(--sub);
+    white-space:nowrap;
+  }
+
+  .backbar{
+    padding-top:12px;
+  }
+  .back{
+    display:inline-block;
+    padding:1px 0;
+    font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei","Noto Sans JP",sans-serif;
+    font-size:13px;
+    line-height:1.4;
+    color:#33404e;
+    text-decoration:none;
+    border-bottom:1px solid transparent;
+    transition:border-color .2s ease,color .2s ease;
+  }
+  .back:hover,.back:focus-visible{color:var(--blue);border-color:var(--blue);outline:none;}
+
+  .notice{
+    padding-top:12px;
+    padding-bottom:44px;
+  }
+  .crumbs{
+    margin:0 0 18px;
+    font-size:10.5px;
+    line-height:1.7;
+    color:#68737f;
+    letter-spacing:.01em;
+  }
+  .crumbs span{white-space:nowrap;}
+  .crumbs i{
+    font-style:normal;
+    margin:0 5px;
+    color:#98a3af;
+  }
+
+  h1{
+    margin:0 0 16px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--line);
+    font-size:clamp(21px,3.2vw,27px);
+    line-height:1.45;
+    font-weight:700;
+    letter-spacing:.025em;
+    color:#111111;
+  }
+
+  .lead{
+    margin:0 0 20px;
+    font-size:13.5px;
+    line-height:1.95;
+    color:#222222;
+  }
+  .lead p{margin:0 0 9px;}
+  .lead p:last-child{margin-bottom:0;}
+  .lead .en{
+    font-size:12px;
+    line-height:1.8;
+    color:var(--sub);
+  }
+
+  /* 官方邮件 / 在线通知正文 */
+  .mail{
+    border:1px solid var(--line);
+    border-radius:2px;
+    background:var(--white);
+    box-shadow:0 1px 3px rgba(18,58,99,.07);
+    overflow:hidden;
+  }
+  .mail-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    padding:10px 20px;
+    background:#eef3f8;
+    border-bottom:1px solid var(--line);
+  }
+  .mail-badge{
+    font-size:12px;
+    line-height:1.5;
+    font-weight:700;
+    letter-spacing:.04em;
+    color:var(--blue);
+  }
+  .mail-meta{
+    font-size:10.5px;
+    line-height:1.5;
+    color:#5d6b7a;
+  }
+  .mail-body{
+    padding:22px 24px 24px;
+  }
+  .mail-body > p{
+    margin:0 0 12px;
+    font-size:13px;
+    line-height:1.9;
+  }
+  .mail-body .to{
+    margin:0 0 10px;
+    font-size:15px;
+    line-height:1.6;
+    font-weight:700;
+    color:#111111;
+  }
+
+  .info{
+    width:100%;
+    margin:14px 0 16px;
+    border-collapse:collapse;
+    table-layout:fixed;
+  }
+  .info th,.info td{
+    border:1px solid var(--line);
+    vertical-align:middle;
+    text-align:left;
+    word-break:break-word;
+  }
+  .info th{
+    width:43%;
+    padding:8px 10px;
+    background:#f7f9fb;
+    font-size:11.5px;
+    line-height:1.5;
+    font-weight:600;
+    color:#27384a;
+  }
+  .info th span{
+    display:block;
+    margin-top:1px;
+    font-size:9.5px;
+    line-height:1.4;
+    font-weight:400;
+    color:#667587;
+  }
+  .info td{
+    padding:8px 10px;
+    font-size:13px;
+    line-height:1.6;
+    color:#111111;
+  }
+  .info td.num{
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:.01em;
+  }
+  .info tr.result td strong{
+    color:var(--blue);
+    font-size:14px;
+    letter-spacing:.04em;
+  }
+
+  .decision{
+    margin:0 0 20px;
+    padding:12px 15px 13px;
+    border-left:3px solid var(--blue);
+    background:var(--soft);
+  }
+  .decision p{
+    margin:0 0 5px;
+    font-size:13px;
+    line-height:1.85;
+  }
+  .decision p:last-child{margin-bottom:0;}
+  .decision .en{
+    font-size:11.5px;
+    line-height:1.75;
+    color:var(--sub);
+  }
+  .decision .effective{
+    margin-top:8px;
+    font-size:12.5px;
+    font-weight:700;
+    color:#16283a;
+  }
+
+  .section{
+    margin-top:20px;
+  }
+  .section h2{
+    margin:0 0 8px;
+    padding-bottom:6px;
+    border-bottom:1px solid #dde5ee;
+    font-size:12.5px;
+    line-height:1.6;
+    font-weight:700;
+    letter-spacing:.03em;
+    color:var(--navy);
+  }
+  .notes ul{
+    margin:0;
+    padding:0;
+    list-style:none;
+  }
+  .notes li{
+    margin:0 0 4px;
+    font-size:12px;
+    line-height:1.85;
+    color:#333333;
+    text-align:justify;
+  }
+  .contact p{
+    margin:0 0 2px;
+    font-size:12px;
+    line-height:1.8;
+    color:#333333;
+  }
+
+  .mail-foot{
+    margin-top:22px;
+    padding-top:12px;
+    border-top:1px solid #dde5ee;
+    font-size:11px;
+    line-height:1.75;
+    color:#63717f;
+  }
+  .mail-foot p{margin:0;}
+  .mail-foot p:first-child{
+    font-size:12px;
+    font-weight:700;
+    color:var(--navy);
+    letter-spacing:.04em;
+  }
+
+  @media (max-width:600px){
+    .wrap{padding:0 12px;}
+    .header-inner{padding-top:12px;padding-bottom:11px;}
+    .brand-jp{font-size:16px;letter-spacing:.05em;}
+    .brand-en{font-size:8.5px;}
+    .header-mark{display:none;}
+    .notice{padding-top:12px;padding-bottom:30px;}
+    .crumbs{font-size:9.5px;margin-bottom:14px;}
+    h1{font-size:19px;margin-bottom:13px;padding-bottom:12px;}
+    .lead{font-size:12.5px;line-height:1.9;}
+    .lead .en{font-size:11px;}
+    .mail-head{padding:9px 12px;}
+    .mail-badge{font-size:11.5px;}
+    .mail-meta{font-size:9.5px;}
+    .mail-body{padding:16px 12px 18px;}
+    .mail-body > p{font-size:12.5px;}
+    .mail-body .to{font-size:14px;}
+    .info{margin:12px 0 14px;}
+    .info th{width:44%;padding:7px 8px;font-size:10.5px;}
+    .info th span{font-size:8.5px;}
+    .info td{padding:7px 8px;font-size:12px;}
+    .info td.num{font-size:11px;}
+    .info tr.result td strong{font-size:12.5px;}
+    .decision{padding:10px 11px 11px;}
+    .decision p{font-size:12px;}
+    .decision .en{font-size:10.5px;}
+    .decision .effective{font-size:11.5px;}
+    .notes li,.contact p{font-size:11.5px;}
+    .mail-foot{font-size:10.5px;}
+  }
+</style>
+<style id="scroll-reveal-css">
+html{scroll-behavior:smooth}
+html.sr-ready .sr-item{opacity:0;transform:translateY(18px);transition:opacity .62s cubic-bezier(.22,.61,.36,1),transform .62s cubic-bezier(.22,.61,.36,1);will-change:opacity,transform}
+html.sr-ready .sr-item.sr-in{opacity:1;transform:none}
+@media print{html.sr-ready .sr-item{opacity:1!important;transform:none!important}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <p class="brand-jp">出入国在留管理庁</p>
+      <p class="brand-en">Immigration Services Agency of Japan</p>
+    </div>
+    <span class="header-mark">在留手続 / オンライン手続</span>
+  </div>
+</header>
+
+<div class="wrap backbar">
+  <a class="back" href="../c/51.html">返回</a>
+</div>
+
+<main class="wrap notice">
+  <p class="crumbs">
+    <span>トップページ</span><i>＞</i><span>在留手続</span><i>＞</i><span>オンライン手続</span><i>＞</i><span>在留申請のオンライン手続</span><i>＞</i><span>【入管庁】審査完了に関するお知らせ</span>
+  </p>
+
+  <h1>【入管庁】審査完了に関するお知らせ</h1>
+
+  <div class="lead">
+    <p>このメールは、審査が完了したことをお知らせするメールです。<br>希望している在留カード等の受領方法をご確認ください。</p>
+    <p class="en">This email is to notify you that the review of your application has been completed.<br>Please confirm your preferred method of receiving your Residence Card and/or Certificate of Authorized Employment.</p>
+  </div>
+
+  <section class="mail" aria-label="入管庁からの通知">
+    <div class="mail-head">
+      <span class="mail-badge">入管庁からのお知らせ</span>
+      <span class="mail-meta">オンライン通知／審査結果のお知らせ</span>
+    </div>
+
+    <div class="mail-body">
+      <p class="to">木木犬逸郎 様</p>
+      <p>国籍変更申請について、審査が完了しましたので、以下のとおりお知らせします。</p>
+
+      <table class="info">
+        <tbody>
+          <tr>
+            <th>申請人氏名<span>Applicant's name</span></th>
+            <td>木木犬逸郎 様</td>
+          </tr>
+          <tr>
+            <th>申請受付日<span>Application acceptance date</span></th>
+            <td class="num">2026/12/18</td>
+          </tr>
+          <tr>
+            <th>申請受付番号<span>Application acceptance no.</span></th>
+            <td class="num">東オンCV26-51-1230</td>
+          </tr>
+          <tr>
+            <th>申請人の在留カード等番号<span>Number of the applicant's residence card, etc.</span></th>
+            <td class="num">AB51-2026-1230</td>
+          </tr>
+          <tr>
+            <th>申請人の在留期限<span>Date of expiration</span></th>
+            <td class="num">2027/10/18</td>
+          </tr>
+          <tr>
+            <th>変更前の国籍<span>Nationality before change</span></th>
+            <td>日本国</td>
+          </tr>
+          <tr>
+            <th>変更後の国籍<span>Nationality after change</span></th>
+            <td>槟榔国</td>
+          </tr>
+          <tr class="result">
+            <th>審査結果<span>Result of examination</span></th>
+            <td><strong>許可（Approved）</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="decision">
+        <p>審査の結果、日本国籍から槟榔国国籍への変更を許可します。</p>
+        <p class="en">Your application for change of nationality from Japan to 槟榔国 has been approved.</p>
+        <p class="effective">効力発生日（Effective date）：2026年12月30日</p>
+      </div>
+
+      <section class="section notes">
+        <h2>‐注意（重要・必ずお読みください）‐</h2>
+        <ul>
+          <li>※申請内容が、申請時点から変更されたとき（氏名、国籍、住居地等に変更が生じた場合など）は、申請受付先の地方出入国在留管理局に速やかにその旨を連絡してください。</li>
+          <li>※連絡なく許可を受けたときは、許可が取り消される場合もありますので、ご注意ください。</li>
+          <li>※本通知の内容について不明な点がある場合は、申請受付先の地方出入国在留管理局までお問い合わせください。</li>
+        </ul>
+      </section>
+
+      <section class="section contact">
+        <h2>お問い合わせ先</h2>
+        <p>東京出入国在留管理局　オンライン審査第二部門</p>
+        <p>〒135-0064　東京都江東区青海2-7-11　東京港湾合同庁舎 9階</p>
+      </section>
+
+      <div class="mail-foot">
+        <p>出入国在留管理庁</p>
+        <p>Immigration Services Agency of Japan</p>
+        <p>〒100-8978　東京都千代田区霞が関1-1-1</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/visit.js"></script>
+<script id="scroll-reveal-js">
+(function(){
+  var root=document.documentElement;
+  if(!('IntersectionObserver' in window)||!document.querySelectorAll) return;
+  var scope=document.querySelector('main')||document.body;
+  var sel='h1,h2,h3,h4,p,figure,blockquote,table,ul,ol,hr,.toc,.abstract,.byline,.kicker,.lead,.section,.mail-head,.mail-foot,.sign,.doc-meta,.item,.event,.response,.table-wrap,.doc-footer,.footer,.topbar,.backbar,.diary>.date-line,.paper>div,.paper>section';
+  var all=[].slice.call(scope.querySelectorAll(sel)).filter(function(el){
+    if(el.closest('script,style,noscript')) return false;
+    if(!el.textContent.trim() && !el.querySelector('img,svg,canvas,hr') && el.tagName!=='HR') return false;
+    return true;
+  });
+  var nodes=all.filter(function(el){
+    for(var i=0;i<all.length;i++){ var other=all[i]; if(other!==el && el.contains(other)) return false; }
+    return true;
+  });
+  if(!nodes.length) return;
+  root.classList.add('sr-ready');
+  function reveal(el,delay){
+    if(el.classList.contains('sr-in')) return;
+    if(delay) el.style.transitionDelay=delay+'ms';
+    el.classList.add('sr-in');
+    if(delay) setTimeout(function(){el.style.transitionDelay=''},delay+760);
+  }
+  var io=new IntersectionObserver(function(entries){
+    var shown=0;
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        reveal(en.target, Math.min(shown,4)*58);
+        shown++;
+        io.unobserve(en.target);
+      }
+    });
+  },{rootMargin:'0px 0px -6% 0px',threshold:0.06});
+  nodes.forEach(function(el){ el.classList.add('sr-item'); io.observe(el); });
+  setTimeout(function(){
+    nodes.forEach(function(el){
+      if(el.classList.contains('sr-item')&&!el.classList.contains('sr-in')){
+        var r=el.getBoundingClientRect();
+        if(r.top < (window.innerHeight||document.documentElement.clientHeight)+140) reveal(el,0);
+      }
+    });
+  },700);
+  setTimeout(function(){ nodes.forEach(function(el){ reveal(el,0); }); },4200);
+})();
+</script>
+</body>
+</html>

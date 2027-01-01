@@ -13,9 +13,14 @@
   var seg = "";
   try { seg = decodeURIComponent((location.pathname.split("/").pop() || "")); } catch (e) { seg = ""; }
   var moved = ["lzc.html", "log.html", "support.html", "51.html", "vs.html", "%E5%91%A8%E6%9D%B0%E4%BC%A6.html", "周杰伦.html", "ls.html", "chat.html", "love.html", "coffee.html", "45.html"];
+  var arts = ["bug.html", "bug2.html", "51-1.html", "51-2.html", "林某权历史.html", "林*权历史.html", "联合国教科文组织确认.html", "高市早苗公开报道中的争议事件编年（1994—2026）.html"];
   var errs = ["400.html", "401.html", "403.html", "404.html", "500.html", "502.html", "503.html", "504.html"];
   if (moved.indexOf(seg) !== -1) {
-    location.replace("/C/" + encodeURIComponent(seg) + location.search + location.hash);
+    location.replace("/c/" + encodeURIComponent(seg) + location.search + location.hash);
+    return;
+  }
+  if (arts.indexOf(seg) !== -1) {
+    location.replace("/a/" + encodeURIComponent(seg) + location.search + location.hash);
     return;
   }
   if (errs.indexOf(seg) !== -1) {
