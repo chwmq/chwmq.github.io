@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>地图定位</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root { --text: #111111; --muted: #8a8a8a; --field: #f3f3f3; --accent: #000000; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { height: 100%; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px;
+    background: #ffffff;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: 100%; max-width: 360px; text-align: center; }
+  h1 {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .sub {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-bottom: 26px;
+  }
+  .field { text-align: left; margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: #555555;
+    margin: 0 0 7px 4px;
+    letter-spacing: .5px;
+  }
+  .field input {
+    width: 100%;
+    height: 50px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 14px;
+    background: var(--field);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    text-align: center;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field input:focus { background: #eaeaea; }
+  .field input::placeholder { color: #a3a3a3; }
+  .btn {
+    width: 100%;
+    height: 50px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 17px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity .15s ease;
+  }
+  .btn:active { opacity: .82; }
+  .btn:focus-visible { outline: 2px solid rgba(0,0,0,.35); outline-offset: 4px; }
+  .status {
+    min-height: 20px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .status:empty { display: none; }
+  .status.err { color: #c62828; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>地图定位</h1>
+  <p class="sub">输入经纬度，打开高德地图上的对应位置</p>
+  <form id="mapForm" novalidate>
+    <div class="field">
+      <label for="lat">纬度</label>
+      <input id="lat" name="lat" type="text" inputmode="decimal" placeholder="例如 23.656" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="lng">经度</label>
+      <input id="lng" name="lng" type="text" inputmode="decimal" placeholder="例如 116.623" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <button class="btn" type="submit">打开地图</button>
+  </form>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var form = document.getElementById("mapForm");
+  var latEl = document.getElementById("lat");
+  var lngEl = document.getElementById("lng");
+  var statusEl = document.getElementById("status");
+
+  function parseCoord(v) {
+    var s = String(v == null ? "" : v).trim();
+    if (!/^[-+]?\d+(\.\d+)?$/.test(s)) return NaN;
+    return Number(s);
+  }
+
+  function setStatus(text, isErr) {
+    statusEl.textContent = text || "";
+    statusEl.className = "status" + (isErr ? " err" : "");
+  }
+
+  // 支持直接粘贴“纬度, 经度”
+  latEl.addEventListener("input", function () {
+    var m = latEl.value.trim().match(/^([-+]?\d+(?:\.\d+)?)\s*[,，\s]\s*([-+]?\d+(?:\.\d+)?)$/);
+    if (m && !lngEl.value.trim()) {
+      latEl.value = m[1];
+      lngEl.value = m[2];
+    }
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var lat = parseCoord(latEl.value);
+    var lng = parseCoord(lngEl.value);
+    if (!isFinite(lat) || lat < -90 || lat > 90) {
+      setStatus("请输入正确的纬度（-90 到 90）。", true);
+      latEl.focus();
+      return;
+    }
+    if (!isFinite(lng) || lng < -180 || lng > 180) {
+      setStatus("请输入正确的经度（-180 到 180）。", true);
+      lngEl.focus();
+      return;
+    }
+    setStatus("正在打开地图…", false);
+    var url = "https://uri.amap.com/marker?position=" + lng + "," + lat +
+      "&name=" + encodeURIComponent("位置") +
+      "&coordinate=wgs84&callnative=1&src=chwmq";
+    try {
+      location.href = url;
+    } catch (err) {
+      setStatus("无法打开地图，请检查浏览器设置后重试。", true);
+    }
+  });
+})();
+</script>
+<script src="/visit.js"></script>
+</body>
+</html>

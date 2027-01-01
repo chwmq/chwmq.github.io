@@ -8,10 +8,12 @@
 <style>
   :root { --text: #1f2329; --muted: #8a919c; --accent: #000000; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { min-height: 100%; }
+  html { height: 100%; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
       "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
     background: #ffffff;
     color: var(--text);
     display: flex;
@@ -64,6 +66,7 @@
     color: var(--muted);
   }
   .status.ok { color: var(--text); }
+  .status:empty { display: none; }
   @media (max-width: 480px) {
     body { padding: 24px 14px; }
     .wrap { padding: 24px 0; }
@@ -94,8 +97,9 @@
   var statusEl = document.getElementById("status");
   var busy = false;
   var passed = false;
-  var manualLeaving = false;
   var nextUrl = getNextUrl();
+  var recordsCache = null;
+  var prefetchFailed = false;
 
   function getNextUrl() {
     var raw = "";
@@ -122,23 +126,75 @@
     verifyBtn.disabled = !!disabled;
   }
 
-  function goNext(manual) {
-    if (manual) {
-      verifyBtn.disabled = true;
-      verifyBtn.textContent = "正在前往…";
+  function loadRecords(attempt) {
+    return fetch(PRIVACY_API + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) {
+        if (r.status === 404) return { records: [] };
+        if (!r.ok) throw new Error("read");
+        return r.json();
+      })
+      .then(function (doc) {
+        recordsCache = doc && Array.isArray(doc.records) ? doc.records.slice() : [];
+      })
+      .catch(function () {
+        if (attempt < 1) {
+          return new Promise(function (resolve) { setTimeout(resolve, 400); })
+            .then(function () { return loadRecords(attempt + 1); });
+        }
+        prefetchFailed = true;
+      });
+  }
+  var prefetchDone = loadRecords(0);
+
+  function postAndGo(rec) {
+    var records = recordsCache.concat([rec]);
+    if (records.length > 200) records = records.slice(records.length - 200);
+    var now = Date.now();
+    var body = JSON.stringify({ records: records, updated: now });
+    // keepalive 请求体上限约 64KB，超出时只保留最近的记录以确保请求能发出
+    while (records.length > 1 && new Blob([body]).size > 60000) {
+      records.shift();
+      body = JSON.stringify({ records: records, updated: now });
     }
-    Promise.race([
-      Promise.all(pendingLogs),
-      new Promise(function (resolve) { setTimeout(resolve, 700); })
-    ]).then(function () {
+    recordsCache = records;
+    try {
+      fetch(PRIVACY_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: body,
+        cache: "no-store",
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+    try { location.href = nextUrl; } catch (e) {}
+  }
+
+  function saveAndGo(rec) {
+    if (recordsCache) {
+      postAndGo(rec);
+      return;
+    }
+    if (prefetchFailed) {
       try { location.href = nextUrl; } catch (e) {}
-      if (manual) {
-        setTimeout(function () {
-          verifyBtn.disabled = false;
-          verifyBtn.textContent = "继续访问";
-        }, 1200);
-      }
+      return;
+    }
+    var moved = false;
+    var timer = setTimeout(function () {
+      if (moved) return;
+      moved = true;
+      try { location.href = nextUrl; } catch (e) {}
+    }, 1500);
+    prefetchDone.then(function () {
+      if (moved) return;
+      moved = true;
+      clearTimeout(timer);
+      if (recordsCache) postAndGo(rec);
+      else { try { location.href = nextUrl; } catch (e) {} }
     });
+  }
+
+  function manualGo() {
+    try { location.href = nextUrl; } catch (e) {}
   }
 
   function newId() {
@@ -158,38 +214,6 @@
       next: nextUrl,
       ua: String(navigator.userAgent || "").slice(0, 300)
     };
-  }
-
-  var pendingLogs = [];
-  function logRecord(rec) {
-    var p = (async function () {
-      for (var attempt = 0; attempt < 2; attempt++) {
-        try {
-          var r = await fetch(PRIVACY_API + "?t=" + Date.now(), { cache: "no-store" });
-          var doc = { records: [] };
-          if (r.status !== 404) {
-            if (!r.ok) throw new Error("read");
-            doc = (await r.json()) || doc;
-          }
-          var records = Array.isArray(doc.records) ? doc.records.slice() : [];
-          records.push(rec);
-          if (records.length > 200) records = records.slice(records.length - 200);
-          var res = await fetch(PRIVACY_API, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ records: records, updated: Date.now() }),
-            cache: "no-store",
-            keepalive: true
-          });
-          if (res.ok) return true;
-        } catch (e) {}
-        await new Promise(function (resolve) { setTimeout(resolve, 350); });
-      }
-      return false;
-    })();
-    pendingLogs.push(p);
-    if (pendingLogs.length > 8) pendingLogs = pendingLogs.slice(-8);
-    return p;
   }
 
   function isMobileUa() {
@@ -215,9 +239,6 @@
     if (!navigator.geolocation) {
       setStatus("当前浏览器不支持定位，无法完成验证。");
       setBtn("重新验证", false);
-      logRecord(Object.assign(baseRecord(), {
-        status: "error", allowed: false, source: "gps", reason: "浏览器不支持定位"
-      }));
       return;
     }
     busy = true;
@@ -241,12 +262,6 @@
       var msg = gpsErrorMessage(code);
       setStatus(msg);
       setBtn("重新验证", false);
-      logRecord(Object.assign(baseRecord(), {
-        status: code === 1 ? "deny" : "error",
-        allowed: false,
-        source: "gps",
-        reason: (code === 1 ? "用户拒绝位置权限" : msg) + (code ? "（错误码 " + code + "）" : "")
-      }));
     }
 
     function finishPosition(pos) {
@@ -259,7 +274,7 @@
       passed = true;
       setStatus("验证通过，请继续访问。", true);
       setBtn("继续访问", false);
-      logRecord(Object.assign(baseRecord(), {
+      saveAndGo(Object.assign(baseRecord(), {
         status: "pass",
         allowed: true,
         source: "gps",
@@ -268,9 +283,6 @@
         lng: round5(lng),
         acc: isFinite(acc) ? Math.round(acc) : null
       }));
-      setTimeout(function () {
-        if (passed && !manualLeaving) goNext(false);
-      }, 500);
     }
 
     function attempt() {
@@ -301,8 +313,7 @@
 
   verifyBtn.addEventListener("click", function () {
     if (passed) {
-      manualLeaving = true;
-      goNext(true);
+      manualGo();
       return;
     }
     if (busy) return;
