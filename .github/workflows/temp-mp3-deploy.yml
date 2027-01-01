@@ -1,0 +1,42 @@
+name: temp-mp3-deploy
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: startsWith(github.event.head_commit.message, 'temp:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Download and verify files
+        env:
+          MANIFEST_URL: https://aka.doubaocdn.com/s/zXUwH3vibW
+        run: |
+          curl -fsSL --retry 6 --retry-delay 2 "https://aka.doubaocdn.com/s/oOcLUyrivR" -o /tmp/sync_mp3.py
+          python3 /tmp/sync_mp3.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config core.quotepath false
+          git add mp3 assets/music/tracks.js map.html
+          git status --short | head -n 30
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "feat: replace player tracks with 70 mp3 songs"
+            git push origin HEAD:main
+          fi
