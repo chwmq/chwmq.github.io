@@ -1,0 +1,28 @@
+name: Temp apply homepage fix
+
+on:
+  push:
+    paths:
+      - '.github/workflows/temp-apply-index.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: "${{ startsWith(github.event.head_commit.message, 'temp:') }}"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply optimized index.html
+        run: |
+          set -euo pipefail
+          curl -fsSL 'https://aka.doubaocdn.com/s/x5rUDfq4kn' -o "$RUNNER_TEMP/index-opt.html"
+          echo "6e14de8bdad250f880782c2a88e1179e711be3b7703373cf7fc85f71767356e6  $RUNNER_TEMP/index-opt.html" | sha256sum -c -
+          cp "$RUNNER_TEMP/index-opt.html" index.html
+          git config user.name 'CHWMQ'
+          git config user.email 'chwmqwork@outlook.com'
+          git add index.html
+          if git diff --cached --quiet; then echo 'no change'; exit 0; fi
+          git commit -m 'perf: 移动端云海背景静态化优化并撤销拖动改动'
+          git push
