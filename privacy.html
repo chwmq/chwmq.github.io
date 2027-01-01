@@ -239,48 +239,122 @@
     });
   }
 
-  function lookupIp() {
-    return fetchJson("https://ipwho.is/", 3000).then(function (j) {
-      if (!j || j.success === false) throw new Error("bad");
-      var c = j.connection || {};
-      return {
-        ip: j.ip || "",
-        countryCode: String(j.country_code || "").toUpperCase(),
-        country: j.country || "",
-        region: j.region || "",
-        city: j.city || "",
-        isp: c.isp || c.org || "",
-        asn: c.asn ? String(c.asn) : ""
-      };
-    }).catch(function () {
-      return fetchJson("https://ipinfo.io/json", 3000).then(function (j) {
-        if (!j || j.error) throw new Error("bad");
-        return {
+  function isChaozhouName(info) {
+    return /潮州|chaozhou|chaochow|chaochou/i.test(String((info && info.city) || ""));
+  }
+
+  function isGuangdongName(info) {
+    return /广东|guangdong/i.test(String((info && info.region) || "")) || isChaozhouName(info);
+  }
+
+  function parseIpWho(j) {
+    if (!j || j.success === false) return null;
+    var c = j.connection || {};
+    return {
+      ip: j.ip || "",
+      countryCode: String(j.country_code || "").toUpperCase(),
+      country: j.country || "",
+      region: j.region || "",
+      city: j.city || "",
+      isp: c.isp || c.org || "",
+      asn: c.asn ? String(c.asn) : ""
+    };
+  }
+
+  function parseIpInfo(j) {
+    if (!j || j.error) return null;
+    return {
+      ip: j.ip || "",
+      countryCode: String(j.country || "").toUpperCase(),
+      country: j.country || "",
+      region: j.region || "",
+      city: j.city || "",
+      isp: j.org || "",
+      asn: ""
+    };
+  }
+
+  function parseIpSb(j) {
+    if (!j || j.error) return null;
+    return {
+      ip: j.ip || "",
+      countryCode: String(j.country_code || "").toUpperCase(),
+      country: j.country || "",
+      region: j.region || "",
+      city: j.city || "",
+      isp: j.isp || j.organization || "",
+      asn: j.asn ? String(j.asn) : ""
+    };
+  }
+
+  function fetchPconline(ms) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var cb = "__ipGeo" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      var script = document.createElement("script");
+      var timer = setTimeout(function () { finish(null); }, ms || 2500);
+      function finish(val) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+        try { if (script.parentNode) script.parentNode.removeChild(script); } catch (e) {}
+        resolve(val);
+      }
+      window[cb] = function (j) {
+        if (!j || j.err || (!j.pro && !j.city)) { finish(null); return; }
+        finish({
           ip: j.ip || "",
-          countryCode: String(j.country || "").toUpperCase(),
-          country: j.country || "",
-          region: j.region || "",
-          city: j.city || "",
-          isp: j.org || "",
+          countryCode: "CN",
+          country: "中国",
+          region: String(j.pro || "").replace(/省$/, "").replace(/市$/, ""),
+          city: String(j.city || "").replace(/市$/, ""),
+          isp: j.addr || "",
           asn: ""
-        };
+        });
+      };
+      script.charset = "gbk";
+      script.async = true;
+      script.onerror = function () { finish(null); };
+      script.src = "https://whois.pconline.com.cn/ipJson.jsp?callback=" + encodeURIComponent(cb) + "&t=" + Date.now();
+      (document.head || document.documentElement).appendChild(script);
+    });
+  }
+
+  function lookupIp() {
+    var tasks = [
+      fetchJson("https://ipwho.is/", 2500).then(parseIpWho, function () { return null; }),
+      fetchJson("https://ipinfo.io/json", 2500).then(parseIpInfo, function () { return null; }),
+      fetchJson("https://api.ip.sb/geoip", 2500).then(parseIpSb, function () { return null; }),
+      fetchPconline(2500)
+    ];
+    return Promise.all(tasks).then(function (list) {
+      var valid = list.filter(function (x) {
+        return x && (x.ip || x.countryCode || x.region || x.city);
       });
-    }).catch(function () {
-      return { ip: "", countryCode: "", country: "", region: "", city: "", isp: "", asn: "" };
+      if (!valid.length) {
+        return { ip: "", countryCode: "", country: "", region: "", city: "", isp: "", asn: "", sources: 0, all: [] };
+      }
+      var pick = valid.filter(isChaozhouName)[0] ||
+        valid.filter(isGuangdongName)[0] ||
+        valid.filter(function (x) { return x.city; })[0] ||
+        valid[0];
+      return Object.assign({}, pick, { sources: valid.length, all: valid });
     });
   }
 
   function classifyIp(info) {
-    if (!info) return "unknown";
-    var cc = String(info.countryCode || "").toUpperCase();
-    var region = String(info.region || "").toLowerCase();
-    var city = String(info.city || "").toLowerCase();
-    if (cc && cc !== "CN") return "out";
-    if (city && /潮州|chaozhou|chaochow|chaochou/.test(city)) return "in";
-    if (city) return "out";
-    if (region && /广东|guangdong/.test(region)) return "unknown";
-    if (region) return "out";
-    if (cc === "CN") return "unknown";
+    if (!info || !info.all || !info.all.length) return "unknown";
+    var list = info.all;
+    if (list.some(isChaozhouName)) return "in";
+    if (list.some(isGuangdongName)) return "guangdong";
+    var cn = list.filter(function (x) { return String(x.countryCode || "").toUpperCase() === "CN"; });
+    if (cn.length) return "out";
+    var foreign = list.filter(function (x) {
+      var cc = String(x.countryCode || "").toUpperCase();
+      return cc && cc !== "CN";
+    });
+    if (foreign.length) return "out";
     return "unknown";
   }
 
@@ -374,15 +448,14 @@
     document.body.classList.add("modal-open");
   }
 
-  function showIpBlockedModal() {
+  function showIpWarningModal() {
     var place = ipPlaceLabel(ipInfo);
-    setStatus("当前网络位置不在潮州市");
     showModal({
-      sub: (place ? "当前网络位置：" + place + "。" : "") + "已提前拦截，无需申请浏览器定位权限。",
-      primaryText: "重新检测",
-      onPrimary: function () { hideModal(); precheck(); },
-      secondaryText: "仍要验证位置",
-      onSecondary: function () { hideModal(); startGps(); }
+      sub: (place ? "网络位置显示：" + place + "。" : "") + "运营商 IP 可能与实际位置不符，请继续验证浏览器位置。",
+      primaryText: "继续验证位置",
+      onPrimary: function () { hideModal(); startGps(); },
+      secondaryText: "重新检测",
+      onSecondary: function () { hideModal(); precheck(); }
     });
   }
 
@@ -393,15 +466,13 @@
       ipInfo = info;
       ipState = classifyIp(info);
       if (ipState === "out") {
-        logRecord(Object.assign(baseRecord(), {
-          status: "ip_block",
-          allowed: false,
-          source: "ip",
-          reason: "网络位置不在潮州市"
-        }));
-        showIpBlockedModal();
+        setStatus("网络位置疑似不在潮州市，请以浏览器定位为准。");
+        showIpWarningModal();
       } else if (ipState === "in") {
         setStatus("网络位置显示在潮州市，请点击按钮验证位置。");
+      } else if (ipState === "guangdong") {
+        var place = ipPlaceLabel(info);
+        setStatus("网络位置显示在" + (place || "广东省内") + "（运营商 IP 可能有偏差），请点击按钮验证位置。");
       } else {
         setStatus("请点击按钮，允许浏览器获取位置以完成验证。");
       }
@@ -487,7 +558,7 @@
       if (state === "out") {
         busy = false;
         setBtn("验证位置", false);
-        if (mask.hidden) showIpBlockedModal();
+        if (mask.hidden) showIpWarningModal();
         return;
       }
       busy = false;
