@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>登录 · CHWMQ</title>
+<style>
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit}
+.page{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,4vw,44px);border-bottom:1px solid #ececec}
+.brand{font-size:15px;font-weight:700;letter-spacing:.12em;text-decoration:none;color:#111}
+.back{font-size:13px;color:#666;text-decoration:none}
+.back:hover{color:#111}
+.main{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 18px}
+.card{width:100%;max-width:380px;border:1px solid #e6e6e6;border-radius:10px;padding:32px 28px 28px;background:#fff}
+.card h1{margin:0 0 8px;font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+.lead{margin:0 0 26px;font-size:13.5px;line-height:1.7;color:#777}
+.gitee-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:46px;border:1px solid #111;border-radius:6px;background:#111;color:#fff;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;transition:background .15s ease,border-color .15s ease}
+.gitee-btn:hover{background:#2b2b2b;border-color:#2b2b2b}
+.gitee-btn:active{transform:translateY(1px)}
+.gitee-btn[disabled]{opacity:.55;cursor:default}
+.gitee-btn svg{width:18px;height:18px;display:block;fill:currentColor;flex:none}
+.note{margin:16px 0 0;font-size:12px;line-height:1.7;color:#999}
+.note a{color:#555;text-decoration:underline;text-underline-offset:2px}
+.status{min-height:20px;margin:14px 0 0;font-size:12.5px;line-height:1.6;color:#b42318}
+.profile{display:none}
+.profile.show{display:block}
+.user{display:flex;align-items:center;gap:14px;padding-bottom:22px;border-bottom:1px solid #eee}
+.avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;border:1px solid #e5e5e5;background:#f2f2f2;flex:none}
+.user-info{min-width:0}
+.user-name{font-size:16px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-login{font-size:12.5px;color:#888;margin-top:2px}
+.user-bio{margin:14px 0 0;font-size:13px;line-height:1.7;color:#666;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:6px;border:1px solid #d6d6d6;background:#fff;color:#222;font-size:13px;text-decoration:none;cursor:pointer;flex:1}
+.btn:hover{border-color:#111}
+.btn.primary{background:#111;border-color:#111;color:#fff}
+.btn.primary:hover{background:#2b2b2b;border-color:#2b2b2b}
+.foot{padding:16px 18px 22px;text-align:center;font-size:11.5px;color:#aaa}
+@media (max-width:480px){
+  .topbar{padding:16px 16px}
+  .card{padding:26px 20px 22px}
+  .card h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <a class="brand" href="./index.html">CHWMQ</a>
+    <a class="back" href="./index.html">返回首页</a>
+  </header>
+  <main class="main">
+    <section class="card" aria-labelledby="loginTitle">
+      <div id="loginView">
+        <h1 id="loginTitle">登录</h1>
+        <p class="lead">使用 Gitee 账号登录 CHWMQ，授权后会自动返回本站。</p>
+        <button id="giteeLogin" class="gitee-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.5 6.6a1 1 0 0 1 1.7 1.1l-2.2 3.4h-2.2l1.1-1.8H9.2a2.2 2.2 0 0 0-2.2 2.2v1.7a1 1 0 0 0 1 1h3.7a1 1 0 0 0 .9-.6l.5-1.1h1.9l-.7 1.7a2.9 2.9 0 0 1-2.6 1.9H8a2.9 2.9 0 0 1-2.9-2.9v-1.7A4.1 4.1 0 0 1 9.2 10h6.1l1.2-1.4Z"/></svg>
+          <span>使用 Gitee 登录</span>
+        </button>
+        <p class="note">登录通过 Gitee OAuth 官方授权完成，本站不会接触或保存你的 Gitee 密码。</p>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </div>
+      <div id="profileView" class="profile">
+        <div class="user">
+          <img id="avatar" class="avatar" alt="头像" referrerpolicy="no-referrer">
+          <div class="user-info">
+            <div id="userName" class="user-name"></div>
+            <div id="userLogin" class="user-login"></div>
+          </div>
+        </div>
+        <p id="userBio" class="user-bio"></p>
+        <div class="actions">
+          <a class="btn primary" href="./index.html">返回首页</a>
+          <button id="logoutBtn" class="btn" type="button">退出登录</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">CHWMQ</footer>
+</div>
+<script src="./assets/gitee-auth-config.js"></script>
+<script>
+(function(){
+  var cfg = window.CHWMQ_GITEE_AUTH || {};
+  var USER_KEY = 'chwmq_gitee_user';
+  var STATE_KEY = 'chwmq_gitee_state';
+  var loginBtn = document.getElementById('giteeLogin');
+  var statusEl = document.getElementById('status');
+  var loginView = document.getElementById('loginView');
+  var profileView = document.getElementById('profileView');
+
+  function randomState(){
+    var bytes = new Uint8Array(16);
+    if(window.crypto && crypto.getRandomValues){ crypto.getRandomValues(bytes); }
+    else { for(var i=0;i<bytes.length;i++) bytes[i] = Math.floor(Math.random()*256); }
+    return Array.prototype.map.call(bytes, function(b){ return ('0'+b.toString(16)).slice(-2); }).join('');
+  }
+
+  function getSavedUser(){
+    try{
+      var raw = localStorage.getItem(USER_KEY);
+      if(!raw) return null;
+      var user = JSON.parse(raw);
+      return user && user.login ? user : null;
+    }catch(e){ return null; }
+  }
+
+  function renderUser(user){
+    if(!user){
+      profileView.classList.remove('show');
+      loginView.style.display = '';
+      return;
+    }
+    loginView.style.display = 'none';
+    profileView.classList.add('show');
+    var avatar = document.getElementById('avatar');
+    if(user.avatar_url){ avatar.src = user.avatar_url; avatar.style.visibility = 'visible'; }
+    else { avatar.removeAttribute('src'); avatar.style.visibility = 'hidden'; }
+    document.getElementById('userName').textContent = user.name || user.login || 'Gitee 用户';
+    document.getElementById('userLogin').textContent = '@' + (user.login || '');
+    var bio = document.getElementById('userBio');
+    if(user.bio){ bio.textContent = user.bio; bio.style.display = ''; }
+    else { bio.style.display = 'none'; }
+  }
+
+  loginBtn.addEventListener('click', function(){
+    if(!cfg.clientId || !cfg.redirectUri || !cfg.authorizeEndpoint){
+      statusEl.textContent = '登录配置不完整，请稍后再试。';
+      return;
+    }
+    statusEl.textContent = '';
+    var state = randomState();
+    try{
+      localStorage.setItem(STATE_KEY, JSON.stringify({state: state, time: Date.now(), next: './index.html'}));
+    }catch(e){}
+    var url = cfg.authorizeEndpoint
+      + '?client_id=' + encodeURIComponent(cfg.clientId)
+      + '&redirect_uri=' + encodeURIComponent(cfg.redirectUri)
+      + '&response_type=code'
+      + '&scope=' + encodeURIComponent(cfg.scope || 'user_info')
+      + '&state=' + encodeURIComponent(state);
+    window.location.href = url;
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', function(){
+    try{ localStorage.removeItem(USER_KEY); }catch(e){}
+    renderUser(null);
+    statusEl.textContent = '';
+  });
+
+  renderUser(getSavedUser());
+})();
+</script>
+</body>
+</html>

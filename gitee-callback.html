@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow">
+<title>Gitee 登录回调 · CHWMQ</title>
+<style>
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit}
+.page{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,4vw,44px);border-bottom:1px solid #ececec}
+.brand{font-size:15px;font-weight:700;letter-spacing:.12em;text-decoration:none;color:#111}
+.back{font-size:13px;color:#666;text-decoration:none}
+.back:hover{color:#111}
+.main{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 18px}
+.card{width:100%;max-width:400px;border:1px solid #e6e6e6;border-radius:10px;padding:32px 28px 28px;background:#fff}
+.card h1{margin:0 0 10px;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-.01em}
+.text{margin:0;font-size:13.5px;line-height:1.75;color:#777;overflow-wrap:anywhere}
+.text.error{color:#b42318}
+.profile{display:none}
+.profile.show{display:block}
+.user{display:flex;align-items:center;gap:14px;padding:4px 0 22px;border-bottom:1px solid #eee}
+.avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:1px solid #e5e5e5;background:#f2f2f2;flex:none}
+.user-info{min-width:0}
+.user-name{font-size:16px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-login{font-size:12.5px;color:#888;margin-top:2px}
+.user-bio{margin:14px 0 0;font-size:13px;line-height:1.7;color:#666;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:6px;border:1px solid #d6d6d6;background:#fff;color:#222;font-size:13px;text-decoration:none;cursor:pointer;flex:1}
+.btn:hover{border-color:#111}
+.btn.primary{background:#111;border-color:#111;color:#fff}
+.btn.primary:hover{background:#2b2b2b;border-color:#2b2b2b}
+.spinner{display:inline-block;width:12px;height:12px;margin-right:8px;border:1.5px solid #ccc;border-top-color:#111;border-radius:50%;vertical-align:-1px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.foot{padding:16px 18px 22px;text-align:center;font-size:11.5px;color:#aaa}
+@media (max-width:480px){
+  .topbar{padding:16px 16px}
+  .card{padding:26px 20px 22px}
+  .card h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <a class="brand" href="./index.html">CHWMQ</a>
+    <a class="back" href="./login.html">返回登录</a>
+  </header>
+  <main class="main">
+    <section class="card" aria-live="polite">
+      <div id="loadingView">
+        <h1>正在验证登录</h1>
+        <p class="text"><span class="spinner" aria-hidden="true"></span>正在向 Gitee 确认授权信息…</p>
+      </div>
+      <div id="errorView" hidden>
+        <h1>登录失败</h1>
+        <p id="errorText" class="text error"></p>
+        <div class="actions">
+          <a class="btn primary" href="./login.html">重新登录</a>
+          <a class="btn" href="./index.html">返回首页</a>
+        </div>
+      </div>
+      <div id="profileView" class="profile">
+        <h1>登录成功</h1>
+        <div class="user">
+          <img id="avatar" class="avatar" alt="头像" referrerpolicy="no-referrer">
+          <div class="user-info">
+            <div id="userName" class="user-name"></div>
+            <div id="userLogin" class="user-login"></div>
+          </div>
+        </div>
+        <p id="userBio" class="user-bio"></p>
+        <div class="actions">
+          <a class="btn primary" href="./index.html">返回首页</a>
+          <a class="btn" href="./login.html">登录页</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">CHWMQ</footer>
+</div>
+<script src="./assets/gitee-auth-config.js"></script>
+<script>
+(function(){
+  var cfg = window.CHWMQ_GITEE_AUTH || {};
+  var USER_KEY = 'chwmq_gitee_user';
+  var STATE_KEY = 'chwmq_gitee_state';
+  var loadingView = document.getElementById('loadingView');
+  var errorView = document.getElementById('errorView');
+  var profileView = document.getElementById('profileView');
+
+  function showError(message){
+    loadingView.hidden = true;
+    profileView.classList.remove('show');
+    errorView.hidden = false;
+    document.getElementById('errorText').textContent = message || '登录遇到问题，请重新尝试。';
+  }
+
+  function renderUser(user){
+    loadingView.hidden = true;
+    errorView.hidden = true;
+    profileView.classList.add('show');
+    var avatar = document.getElementById('avatar');
+    if(user.avatar_url){ avatar.src = user.avatar_url; avatar.style.visibility = 'visible'; }
+    else { avatar.removeAttribute('src'); avatar.style.visibility = 'hidden'; }
+    document.getElementById('userName').textContent = user.name || user.login || 'Gitee 用户';
+    document.getElementById('userLogin').textContent = '@' + (user.login || '');
+    var bio = document.getElementById('userBio');
+    if(user.bio){ bio.textContent = user.bio; bio.style.display = ''; }
+    else { bio.style.display = 'none'; }
+  }
+
+  var params = new URLSearchParams(location.search);
+  var error = params.get('error');
+  var errorDescription = params.get('error_description');
+  var code = params.get('code');
+  var state = params.get('state');
+
+  if(error){
+    if(error === 'access_denied') showError('你已取消 Gitee 授权。');
+    else showError(errorDescription || 'Gitee 授权失败，请重新尝试。');
+    return;
+  }
+  if(!code){
+    showError('缺少授权码，请从登录页重新发起 Gitee 登录。');
+    return;
+  }
+
+  var saved = null;
+  try{ saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); }catch(e){}
+  try{ localStorage.removeItem(STATE_KEY); }catch(e){}
+  if(!saved || !saved.state || saved.state !== state || (Date.now() - (saved.time || 0)) > 10 * 60 * 1000){
+    showError('登录状态已失效，请重新登录。');
+    return;
+  }
+
+  var apiBase = (cfg.apiBase || '').replace(/\/+$/, '');
+  if(!apiBase){
+    showError('登录服务暂不可用，请稍后再试。');
+    return;
+  }
+
+  fetch(apiBase + '/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code: code, redirect_uri: cfg.redirectUri })
+  }).then(function(res){
+    return res.json().catch(function(){ return {}; }).then(function(data){
+      if(!res.ok || !data.user) throw new Error(data.message || data.error || 'token exchange failed');
+      return data.user;
+    });
+  }).then(function(user){
+    try{ localStorage.setItem(USER_KEY, JSON.stringify(user)); }catch(e){}
+    try{ history.replaceState({}, document.title, location.pathname); }catch(e){}
+    renderUser(user);
+  }).catch(function(err){
+    console.error('Gitee login exchange failed:', err);
+    showError('Gitee 登录验证失败，请重新登录。');
+  });
+})();
+</script>
+</body>
+</html>
