@@ -2,25 +2,17 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<!-- 暗号禁用开关：取消下一行注释即可禁用本暗号；带 ?ture 参数可放行 -->
-<script>
-// if(!new URLSearchParams(location.search).has("ture")){window.__CODE_DISABLED__=true;location.replace("/disabled.html?code=周杰伦")}
-</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#cfe4fb">
-<title>周杰伦 · 音乐</title>
+<meta name="theme-color" content="#ffffff">
+<title>周杰伦 · CHWMQ Music</title>
 <style>
 *{box-sizing:border-box}
 :root{
-  --ink:#0f172a;
-  --ink-2:#334155;
-  --muted:#64748b;
-  --dim:#94a3b8;
-  --line:rgba(15,23,42,.10);
-  --line-soft:rgba(15,23,42,.06);
-  --card-bg:linear-gradient(135deg,rgba(255,255,255,.92),rgba(255,255,255,.80));
-  --card-border:rgba(255,255,255,.88);
-  --card-shadow:0 10px 30px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.4);
+  --ink:#111;
+  --ink-2:#333;
+  --muted:#6b7280;
+  --line:#ececec;
+  --soft:#f5f5f5;
   --rainbow-text:linear-gradient(90deg,#e11d48 0,#f97316 16.67%,#eab308 33.33%,#22c55e 50%,#0ea5e9 66.67%,#6366f1 83.33%,#a855f7 100%);
   --lyric-row:56px;
   --ease:cubic-bezier(.22,.61,.36,1);
@@ -29,159 +21,175 @@ html,body{min-height:100%}
 body{
   margin:0;
   color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  background:#cfe4fb;
-  -webkit-font-smoothing:antialiased;
-  -moz-osx-font-smoothing:grayscale;
-  text-rendering:optimizeLegibility;
+  font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:#fff;
   overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
 }
-button{font:inherit;color:inherit}
-a{color:inherit}
-::selection{background:rgba(125,211,252,.45);color:var(--ink)}
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-track{background:rgba(255,255,255,.28);border-radius:999px}
-::-webkit-scrollbar-thumb{border-radius:999px;border:2px solid rgba(255,255,255,.75);background:linear-gradient(180deg,#ffb8c2 0,#ffd49a 16.67%,#fff2a8 33.33%,#b4efc4 50%,#a4d2ff 66.67%,#c7b3ff 83.33%,#ffb3e2 100%)}
-::-webkit-scrollbar-corner{background:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px;border-radius:999px}
+a{color:inherit;text-decoration:none}
+::selection{background:rgba(17,17,17,.12);color:#111}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#fff}
+::-webkit-scrollbar-thumb{background:#d4d4d4;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:#b5b5b5}
+html{scrollbar-color:#d4d4d4 #fff;scrollbar-width:thin}
 
-/* 与首页一致的云海背景 */
-.bg-cloudsea{
-  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
-  background:linear-gradient(180deg,#b4d2f0 0,#cbe2f8 28%,#e4f0fc 50%,#c8dff6 72%,#aac9e9 100%);
+.app{
+  max-width:800px;
+  margin:0 auto;
+  padding:22px 18px 52px;
+  position:relative;
+  z-index:1;
 }
-.bg-cloudsea::before,.bg-cloudsea::after{
-  content:"";position:absolute;left:-20%;width:140%;background-repeat:no-repeat;
-  will-change:transform;pointer-events:none;
-}
-.bg-cloudsea::before{
-  top:6%;height:50%;opacity:.82;
-  filter:saturate(1.18) brightness(.965) contrast(1.02);
-  background:
-    radial-gradient(22% 36% at 18% 55%,#fff 0,rgba(255,255,255,.85) 35%,rgba(255,255,255,0) 70%),
-    radial-gradient(24% 40% at 48% 40%,#fff 0,rgba(255,255,255,.8) 38%,rgba(255,255,255,0) 72%),
-    radial-gradient(20% 34% at 78% 58%,#fff 0,rgba(255,255,255,.85) 35%,rgba(255,255,255,0) 70%);
-  animation:cloud-drift-far 34s ease-in-out infinite alternate;
-}
-.bg-cloudsea::after{
-  bottom:-10%;height:68%;opacity:1;
-  filter:saturate(1.2) brightness(.94) contrast(1.03);
-  background:
-    radial-gradient(26% 42% at 10% 42%,#fff 0,rgba(255,255,255,.95) 45%,rgba(255,255,255,0) 74%),
-    radial-gradient(30% 48% at 34% 34%,#fff 0,rgba(255,255,255,.95) 42%,rgba(255,255,255,.4) 68%,rgba(255,255,255,0) 80%),
-    radial-gradient(28% 46% at 62% 48%,#fff 0,rgba(255,255,255,.95) 45%,rgba(255,255,255,0) 76%),
-    radial-gradient(24% 40% at 88% 36%,#fff 0,rgba(255,255,255,.9) 40%,rgba(255,255,255,0) 74%);
-  animation:cloud-drift-near 24s ease-in-out infinite alternate;
-}
-@keyframes cloud-drift-far{0%{transform:translateX(-3%)}100%{transform:translateX(3%)}}
-@keyframes cloud-drift-near{0%{transform:translateX(-2.5%) translateY(0)}100%{transform:translateX(2.5%) translateY(-2%)}}
 
-.app{position:relative;z-index:1;max-width:800px;margin:0 auto;padding:22px clamp(14px,3vw,28px) 36px}
-.topbar{display:flex;align-items:center;gap:12px;min-height:42px;padding-bottom:16px;margin-bottom:18px}
+/* ===== 顶栏 ===== */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
 .back{
-  display:inline-flex;align-items:center;padding:7px 14px;border-radius:999px;
-  border:1px solid rgba(15,23,42,.14);background:rgba(255,255,255,.72);color:var(--ink-2);text-decoration:none;font-size:13px;line-height:1.2;
-  box-shadow:0 4px 14px rgba(30,64,120,.08);
-  transition:background .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),transform .18s var(--ease);
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 12px;border-radius:999px;
+  border:1px solid #111;background:#111;color:#fff;
+  font-size:13px;font-weight:600;line-height:1;
+  transition:background .18s var(--ease),border-color .18s var(--ease),transform .18s var(--ease);
 }
-.back:hover{background:#fff;border-color:rgba(15,23,42,.32);color:var(--ink);transform:translateY(-1px)}
-.brand{min-width:0;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em;font-weight:600}
+.back:hover{background:#2b2b2b;border-color:#2b2b2b}
+.back:active{transform:scale(.97)}
+.back svg{width:14px;height:14px;display:block}
+.brand{
+  font-size:15px;font-weight:700;letter-spacing:.5px;color:#111;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
 .ghost-btn{
-  margin-left:auto;flex:none;padding:7px 14px;border-radius:999px;cursor:pointer;
-  border:1px solid rgba(15,23,42,.14);background:rgba(255,255,255,.72);color:var(--ink-2);font-size:13px;line-height:1.2;
-  box-shadow:0 4px 14px rgba(30,64,120,.08);
-  transition:background .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),transform .18s var(--ease);
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 13px;border-radius:999px;
+  border:1px solid #111;background:#111;color:#fff;
+  font-size:13px;font-weight:600;line-height:1;cursor:pointer;
+  transition:background .18s var(--ease),transform .18s var(--ease);
 }
-.ghost-btn:hover{background:#fff;border-color:rgba(15,23,42,.32);color:var(--ink);transform:translateY(-1px)}
+.ghost-btn:hover{background:#2b2b2b}
+.ghost-btn:active{transform:scale(.97)}
+.ghost-btn svg{width:14px;height:14px;display:block}
 
-.layout{display:flex;flex-direction:column;gap:18px}
+/* ===== 卡片 ===== */
+.layout{display:flex;flex-direction:column;gap:14px}
 .card{
-  background:var(--card-bg);
-  border:1px solid var(--card-border);
+  background:#fff;
+  border:1px solid var(--line);
   border-radius:16px;
-  box-shadow:var(--card-shadow);
+  box-shadow:0 4px 18px rgba(15,23,42,.04);
 }
-
-/* ===== 播放器：音乐平台式布局 ===== */
-.player-card{padding:clamp(18px,3vw,26px)}
-.player-top{display:grid;grid-template-columns:clamp(180px,24vw,236px) minmax(0,1fr);gap:clamp(20px,3.4vw,34px);align-items:center}
+.player-card{padding:8px;overflow:hidden}
+.player-top{display:flex;align-items:center;gap:22px;padding:14px}
 .cover-wrap{
-  position:relative;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
-  background:#fff;border:1px solid rgba(255,255,255,.95);
-  box-shadow:0 14px 34px rgba(30,64,120,.18);
+  position:relative;flex:0 0 auto;width:180px;height:180px;
+  border-radius:14px;overflow:hidden;background:#fff;
+  border:1px solid #ececec;
+  box-shadow:0 8px 24px rgba(15,23,42,.10);
 }
-.cover{display:block;width:100%;height:100%;object-fit:cover;border-radius:13px;background:#f1f5f9}
-.cover[hidden]{display:none}
+.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s var(--ease)}
+.cover.loaded{opacity:1}
 .cover.fallback{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  background:linear-gradient(135deg,#fff 0,#e8f3ff 55%,#f4ecff 100%);
-  text-align:center;padding:16px;
+  opacity:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;padding:14px;text-align:center;
+  background:#fff;
 }
-.cover.fallback[hidden]{display:none}
-.cover.fallback .fb-note{font-size:clamp(28px,5vw,44px);line-height:1;color:#6366f1}
+.cover.fallback .fb-note{font-size:28px;line-height:1;color:#111}
 .cover.fallback .fb-title{
-  font-size:clamp(20px,3.2vw,28px);font-weight:800;letter-spacing:.08em;
+  font-size:14px;font-weight:700;line-height:1.35;
   color:transparent;-webkit-text-fill-color:transparent;
-  background-image:var(--rainbow-text);-webkit-background-clip:text;background-clip:text;
+  background-image:var(--rainbow-text);
+  -webkit-background-clip:text;background-clip:text;
 }
-.cover.fallback .fb-album{font-size:12px;color:var(--muted);letter-spacing:.08em}
-.meta{min-width:0}
-.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.06em;color:var(--muted);margin-bottom:10px;font-variant-numeric:tabular-nums}
-.eyebrow::before{content:"";width:18px;height:4px;border-radius:999px;background:linear-gradient(90deg,#ff4d6d 0,#ff8a3d 16.67%,#ffd93d 33.33%,#4ade80 50%,#38bdf8 66.67%,#6366f1 83.33%,#c084fc 100%);box-shadow:0 0 8px rgba(99,102,241,.25);flex:none}
-.title-row{display:flex;align-items:flex-start;gap:10px;justify-content:flex-start}
-#trackTitle{margin:0;font-size:clamp(30px,4vw,42px);line-height:1.12;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere;color:var(--ink)}
-.sub{margin:10px 0 0;font-size:14px;color:#475569;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.dotsep{color:#94a3b8}
-.audio-status{min-height:18px;margin-top:8px;font-size:12px;color:var(--muted)}
+.cover.fallback .fb-album{font-size:11px;color:var(--muted);line-height:1.3}
 
-/* 与首页一模一样的彩虹进度条 */
-@property --play-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
-.progress-row{display:flex;align-items:center;gap:12px;margin-top:16px}
-.time{flex:none;min-width:38px;font-size:12px;line-height:1.2;color:var(--muted);font-variant-numeric:tabular-nums}
-.time.right{text-align:right}
+.meta{flex:1;min-width:0;padding-right:8px}
+.eyebrow{
+  display:flex;align-items:center;gap:7px;
+  font-size:11px;font-weight:600;letter-spacing:1.2px;
+  color:var(--muted);text-transform:uppercase;margin-bottom:9px;
+}
+.eyebrow::before{
+  content:"";width:18px;height:3px;border-radius:999px;flex:0 0 auto;
+  background-image:var(--rainbow-text);
+}
+.track-title{
+  margin:0 0 7px;
+  font-size:clamp(23px,3.1vw,31px);
+  line-height:1.18;font-weight:800;letter-spacing:-.4px;color:#111;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.track-sub{
+  display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;
+  font-size:13px;color:#555;margin-bottom:16px;min-height:18px;
+}
+.track-artist{font-weight:600;color:#222}
+.track-album{color:var(--muted)}
+.track-album::before{content:"·";margin-right:8px;color:#bbb}
+.audio-status{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.audio-status .dot{width:6px;height:6px;border-radius:50%;background:#c9c9c9;flex:0 0 auto}
+body.is-playing .audio-status .dot{background:#111;animation:status-pulse 1.2s ease-in-out infinite}
+@keyframes status-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.7);opacity:.4}}
+
+/* ===== 进度条（彩虹填充与首页同款） ===== */
+.progress-row{display:flex;align-items:center;gap:10px}
+.time{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:34px;line-height:1}
+.time.total{text-align:right}
 .progress-bar{
-  position:relative;flex:1 1 auto;width:100%;height:6px;border-radius:999px;overflow:visible;
-  background:rgba(255,255,255,.62);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.82),0 2px 6px rgba(30,64,120,.14);
-  cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
+  position:relative;flex:1;height:6px;min-width:0;border-radius:999px;
+  background:rgba(17,17,17,.10);
+  box-shadow:inset 0 0 0 1px rgba(17,17,17,.04);
+  cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
 }
 .progress-bar::before{content:"";position:absolute;left:-4px;right:-4px;top:-11px;bottom:-11px}
-.progress-bar.dragging{cursor:grabbing}
 .progress-fill{
   position:relative;display:block;width:100%;height:100%;border-radius:inherit;
   background-image:linear-gradient(90deg,#ff4d6d 0,#ff8a3d 16.67%,#ffd93d 33.33%,#4ade80 50%,#38bdf8 66.67%,#6366f1 83.33%,#c084fc 100%);
   background-size:var(--bar-w,100%) 100%;background-position:left center;background-repeat:no-repeat;
   transition:width .1s linear;will-change:width;pointer-events:none;
 }
+.progress-bar.dragging{cursor:grabbing}
 .progress-bar.dragging .progress-fill{transition:none}
+.progress-bar:focus-visible{outline:2px solid #111;outline-offset:5px}
 .progress-fill::after{
-  content:"";position:absolute;right:0;top:50%;width:12px;height:12px;border-radius:50%;
-  transform:translate(50%,-50%);
+  content:"";position:absolute;right:0;top:50%;
+  width:12px;height:12px;border-radius:50%;transform:translate(50%,-50%);
   background:radial-gradient(circle at 34% 30%,#fff 0 40%,#e0f2fe 72%,#fff 100%);
   border:1.5px solid rgba(255,255,255,.95);
-  box-shadow:0 0 10px 3px rgba(255,255,255,.95),0 0 18px 5px rgba(168,85,247,.55),0 0 26px 8px rgba(56,189,248,.32);
+  box-shadow:0 0 10px 3px rgba(255,255,255,.95),0 0 18px 5px rgba(168,85,247,.55),0 0 26px 8px rgba(56,189,248,.35);
   pointer-events:none;
 }
-.progress-bar:focus-visible{outline:2px solid rgba(37,99,235,.45);outline-offset:5px}
 
+/* ===== 控制区（黑色按钮 + 首页同款彩虹播放按钮） ===== */
 .console{
-  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
-  margin-top:22px;padding-top:18px;border-top:1px solid rgba(15,23,42,.07);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 14px 10px;border-top:1px solid #f2f2f2;margin-top:2px;
 }
-.console-side{display:flex;align-items:center;gap:6px;min-width:0}
+.console-side{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .console-side.right{justify-content:flex-end}
-.transport{display:flex;align-items:center;justify-content:center;gap:12px}
 .ctrl{
-  display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;flex:none;cursor:pointer;
-  border:1px solid rgba(15,23,42,.08);background:rgba(255,255,255,.64);color:#475569;
-  transition:background .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease),box-shadow .15s var(--ease);
+  width:42px;height:42px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid #111;background:#fff;color:#111;cursor:pointer;flex:0 0 auto;
+  transition:background .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease),transform .16s var(--ease);
 }
-.ctrl svg{width:18px;height:18px;display:block;fill:currentColor}
-.ctrl:hover{background:#fff;border-color:rgba(15,23,42,.16);color:var(--ink);box-shadow:0 4px 12px rgba(30,64,120,.10)}
-.ctrl:active{transform:scale(.95)}
+.ctrl:hover{background:#111;color:#fff;border-color:#111}
+.ctrl:active{transform:scale(.94)}
 .ctrl.small{width:36px;height:36px}
-.ctrl.small svg{width:16px;height:16px}
-.ctrl.is-on{color:#fff;background:var(--ink);border-color:var(--ink)}
-.ctrl.is-on:hover{color:#fff;background:#1e293b;border-color:#1e293b}
+.ctrl svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ctrl.small svg{width:15px;height:15px}
+.ctrl.is-on{background:#111;color:#fff;border-color:#111}
+.ctrl.is-on:hover{background:#2b2b2b;border-color:#2b2b2b}
+.transport{display:flex;align-items:center;justify-content:center;gap:12px;flex:0 1 auto}
+.transport .ctrl{background:#111;color:#fff;border-color:#111}
+.transport .ctrl:hover{background:#2b2b2b;border-color:#2b2b2b}
+.transport .ctrl svg{width:18px;height:18px}
+.volume{display:flex;align-items:center;gap:8px;flex:0 1 158px;min-width:96px;justify-content:flex-end}
+.volume .ctrl{width:34px;height:34px;background:#111;color:#fff;border-color:#111}
+.volume .ctrl:hover{background:#2b2b2b;border-color:#2b2b2b}
+.volume .ctrl svg{width:15px;height:15px}
+.volume-bar{flex:1;max-width:104px}
 
 /* 与首页一模一样的彩虹播放按钮 */
 .play-stage{display:flex;align-items:center;justify-content:center;gap:4px}
@@ -223,171 +231,230 @@ body:not(.is-playing) .play-eq span{animation-play-state:paused;opacity:.55}
 .volume-bar{flex:0 1 96px;width:96px;max-width:110px}
 .volume-bar .progress-fill::after{width:10px;height:10px}
 
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 10px}
-.card-head h2{margin:0;font-size:14px;font-weight:700;letter-spacing:.03em;color:var(--ink)}
-.card-head span{font-size:12px;color:var(--muted)}
-
-/* 歌词：固定显示 5 句 */
-.lyrics-card{padding:18px 22px 12px;overflow:hidden}
-.lyrics-card .card-head{padding-bottom:4px}
-.lyrics{position:relative;height:calc(5 * var(--lyric-row));overflow:hidden;padding:0}
+/* ===== 歌词（逐字跳动彩蛋，与首页一致） ===== */
+.lyrics-card{padding:18px 20px 12px;overflow:hidden}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px}
+.card-head h2{margin:0;font-size:14px;font-weight:700;color:#111;letter-spacing:.2px}
+.card-head span{font-size:11px;color:#9ca3af;white-space:nowrap}
+.lyrics{
+  position:relative;height:calc(var(--lyric-row) * 5);padding:0;overflow:visible;
+}
 .lyric-line{
-  display:block;height:var(--lyric-row);line-height:var(--lyric-row);margin:0;padding:0 4px;
-  font-size:clamp(15px,1.8vw,17px);font-weight:500;
-  color:rgba(51,65,85,.46);
-  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
-  cursor:pointer;transform-origin:center;will-change:transform;
-  transition:color .22s var(--ease);
+  position:relative;display:block;height:var(--lyric-row);line-height:var(--lyric-row);
+  margin:0;padding:0 4px;
+  font-size:clamp(15px,2vw,18px);font-weight:600;color:rgba(17,17,17,.36);
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:100%;cursor:pointer;
+  transition:color .18s var(--ease),font-size .18s var(--ease);
 }
-.lyric-line:hover{color:var(--ink-2)}
-.lyric-line.near{color:#475569}
+.lyric-line:hover{color:#333}
+.lyric-line.near{color:#6b7280}
 .lyric-line.active{
+  color:rgba(17,17,17,.24);
+  font-size:clamp(17px,2.2vw,21px);font-weight:800;
+  width:fit-content;max-width:100%;margin:0 auto;overflow:visible;text-overflow:clip;
+}
+.ly-char{
+  display:inline-block;color:rgba(17,17,17,.24);
+  will-change:transform;transition:color .16s ease;
+}
+.ly-char.sung{
   color:transparent;-webkit-text-fill-color:transparent;
-  background-image:var(--rainbow-text);
+  background-image:linear-gradient(90deg,#e11d48 0,#f97316 16.67%,#eab308 33.33%,#22c55e 50%,#0ea5e9 66.67%,#6366f1 83.33%,#a855f7 100%);
+  background-size:var(--bg-w,100%) 100%;
+  background-position:var(--bg-x,0) 0;
+  background-repeat:no-repeat;
   -webkit-background-clip:text;background-clip:text;
-  font-weight:800;font-size:clamp(17px,2.1vw,21px);letter-spacing:.03em;
-  width:fit-content;max-width:100%;margin:0 auto;
-  filter:drop-shadow(0 2px 8px rgba(99,102,241,.28));
+  filter:drop-shadow(0 0 5px rgba(37,99,235,.3));
 }
-.lyrics.swap .lyric-line{animation:lyric-row-in .24s var(--ease) both}
-.lyrics.swap .lyric-line.active{animation:lyric-bounce 1.12s ease-in-out infinite}
-body:not(.is-playing) .lyric-line.active{animation-play-state:paused !important}
-@keyframes lyric-row-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-@keyframes lyric-bounce{
-  0%,100%{transform:translateY(0) scale(1.02)}
-  20%{transform:translateY(-8px) scale(1.08)}
-  40%{transform:translateY(0) scale(1.02)}
-  60%{transform:translateY(-4px) scale(1.04)}
-  80%{transform:translateY(0) scale(1.02)}
+.ly-char.now{
+  color:transparent;-webkit-text-fill-color:transparent;
+  background-image:linear-gradient(90deg,#fb7185 0,#fb923c 16.67%,#fde047 33.33%,#4ade80 50%,#38bdf8 66.67%,#818cf8 83.33%,#c084fc 100%);
+  background-size:var(--bg-w,100%) 100%;
+  background-position:var(--bg-x,0) 0;
+  background-repeat:no-repeat;
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 0 6px rgba(37,99,235,.55)) drop-shadow(0 0 14px rgba(14,165,233,.4));
+  animation:char-pop .36s cubic-bezier(.2,1.6,.4,1) both;
 }
-.lyrics-empty{height:calc(5 * var(--lyric-row));display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px}
+@keyframes char-pop{
+  0%{transform:translateY(0) scale(1) rotate(0)}
+  30%{transform:translateY(-13px) scale(1.55) rotate(-8deg)}
+  62%{transform:translateY(2px) scale(1.16) rotate(4deg)}
+  82%{transform:translateY(-2px) scale(1.26) rotate(-2deg)}
+  100%{transform:translateY(0) scale(1.24) rotate(0)}
+}
 
-/* 播放列表 */
-.playlist-card{padding:18px 22px 20px}
-.playlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;padding:0;overflow:visible}
+/* ===== 歌曲列表（单列列表） ===== */
+.playlist-card{padding:18px 22px 10px}
+.playlist{display:flex;flex-direction:column;gap:0;padding:0}
 .track{
-  width:100%;display:grid;grid-template-columns:24px 42px minmax(0,1fr) auto;align-items:center;gap:10px;
-  padding:7px 8px;margin:0;border:0;border-radius:8px;background:transparent;text-align:left;cursor:pointer;
-  transition:background .15s var(--ease),box-shadow .15s var(--ease);
+  width:100%;display:grid;grid-template-columns:26px 44px minmax(0,1fr) auto 14px;
+  align-items:center;gap:12px;
+  padding:8px 4px;margin:0;border:0;border-bottom:1px solid #f0f0f0;border-radius:0;
+  background:#fff;text-align:left;cursor:pointer;
+  transition:background .15s var(--ease);
 }
-.track:hover{background:rgba(255,255,255,.58)}
-.track.active{
-  background:linear-gradient(90deg,rgba(255,77,109,.13) 0,rgba(255,217,61,.11) 34%,rgba(74,222,128,.11) 58%,rgba(56,189,248,.12) 80%,rgba(168,85,247,.14) 100%);
-  box-shadow:inset 3px 0 0 #6366f1;
+.track:last-child{border-bottom:0}
+.track:hover{background:#fafafa}
+.track.active{background:#f7f7f7;box-shadow:inset 2px 0 0 #111}
+.track .num{font-size:11px;font-variant-numeric:tabular-nums;color:#9ca3af;text-align:right;line-height:1}
+.track.active .num{color:#111;font-weight:700}
+.track .thumb{
+  position:relative;width:44px;height:44px;border-radius:7px;overflow:hidden;
+  background:#f5f5f5;border:1px solid #ececec;flex:0 0 auto;
 }
-.track .num{font-size:11.5px;color:#94a3b8;font-variant-numeric:tabular-nums;text-align:center}
-.track.active .num{color:#4f46e5;font-weight:700}
-.track .thumb{width:42px;height:42px;border-radius:6px;object-fit:cover;display:block;background:#fff;border:1px solid rgba(15,23,42,.08)}
+.track .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .track .thumb-fb{
-  width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,#fff 0,#eef6ff 100%);border:1px solid rgba(15,23,42,.08);color:#64748b;font-size:16px;
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#111;background:#f5f5f5;
 }
-.track .t-info{min-width:0;display:flex;flex-direction:column;gap:2px}
-.track .t-title{font-size:13.5px;font-weight:600;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.track.active .t-title{color:var(--ink)}
-.track .t-album{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.track .t-dur{font-size:11.5px;color:#94a3b8;font-variant-numeric:tabular-nums}
-.track.active .t-dur{display:none}
-.eq{display:none;align-items:flex-end;gap:2px;height:14px;width:16px}
-.track.active .eq{display:inline-flex}
-body:not(.is-playing) .eq span{animation-play-state:paused !important;opacity:.55}
-.eq span{display:block;width:3px;border-radius:1px;background:linear-gradient(180deg,#38bdf8 0,#6366f1 55%,#c084fc 100%);animation:mini-eq-bounce .9s ease-in-out infinite}
-.eq span:nth-child(1){height:7px;animation-delay:-.2s}
-.eq span:nth-child(2){height:13px;animation-delay:-.5s}
-.eq span:nth-child(3){height:9px;animation-delay:-.1s}
-@keyframes mini-eq-bounce{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
-.foot{margin-top:24px;padding-top:14px;border-top:1px solid var(--line-soft);text-align:center;font-size:11.5px;letter-spacing:.06em;color:#8190a4}
+.track .t-info{min-width:0;display:flex;flex-direction:column;gap:3px}
+.track .t-title{
+  font-size:14px;font-weight:600;color:#111;line-height:1.25;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.track .t-album{
+  font-size:11px;color:#9ca3af;line-height:1.25;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.track .t-dur{font-size:11px;font-variant-numeric:tabular-nums;color:#9ca3af;line-height:1}
+.track.active .t-title{font-weight:700}
+.track .eq{display:flex;align-items:flex-end;gap:2px;height:14px;width:14px;justify-content:center}
+.track .eq span{width:2.5px;border-radius:2px;background:#111;height:5px;opacity:.28;transition:opacity .2s ease}
+.track.active .eq span{opacity:1;animation:track-eq .9s ease-in-out infinite}
+.track.active .eq span:nth-child(1){animation-delay:-.2s}
+.track.active .eq span:nth-child(2){animation-delay:-.5s}
+.track.active .eq span:nth-child(3){animation-delay:-.35s}
+@keyframes track-eq{0%,100%{height:4px;transform:translateY(1px)}50%{height:13px;transform:translateY(-1px)}}
+
+.foot{margin-top:22px;text-align:center;font-size:11px;color:#b0b0b0;letter-spacing:.4px}
 
 @media (max-width:720px){
-  .playlist{grid-template-columns:1fr}
+  .app{padding:16px 14px 42px}
+  .topbar{margin-bottom:14px}
+  .brand{font-size:14px}
+  .cover-wrap{width:148px;height:148px}
+  .player-top{gap:15px;padding:12px}
+  .eyebrow{font-size:10px;margin-bottom:7px}
+  .track-title{font-size:22px;margin-bottom:5px}
+  .track-sub{font-size:12px;margin-bottom:12px}
+  .audio-status{display:none}
+  .console{padding:14px 8px 8px;gap:8px}
+  .console-side{gap:6px}
+  .transport{gap:8px}
+  .ctrl{width:38px;height:38px}
+  .ctrl.small{width:33px;height:33px}
+  .transport .ctrl{width:42px;height:42px}
+  .volume{flex:0 1 118px;min-width:84px;gap:6px}
+  .volume .ctrl{width:30px;height:30px}
+  .volume-bar{max-width:72px}
+  .lyrics-card{padding:14px 10px 8px}
+  .lyrics{padding:0 4px}
+  .lyric-line{font-size:15px;padding:0 2px}
+  .lyric-line.active{font-size:17px}
+  .playlist-card{padding:14px 14px 6px}
+  .track{grid-template-columns:22px 40px minmax(0,1fr) auto 14px;gap:10px;padding:7px 2px}
+  .track .thumb{width:40px;height:40px}
+  .track .t-title{font-size:13.5px}
+}
+@media (max-width:420px){
+  .player-top{padding:10px 8px;gap:12px}
+  .cover-wrap{width:116px;height:116px}
+  .track-title{font-size:19px}
+  .track-sub{gap:3px 7px;font-size:11px}
+  .track-album::before{margin-right:6px}
+  .console{padding:12px 4px 6px}
+  .volume{flex:0 1 96px;min-width:74px}
+  .volume-bar{max-width:54px}
+  .transport{gap:7px}
+  .transport .ctrl{width:40px;height:40px}
+  .lyric-line{font-size:14px}
+  .lyric-line.active{font-size:16px}
 }
 @media (max-width:620px){
-  :root{--lyric-row:48px}
-  .app{padding:14px 14px 26px}
-  .topbar{gap:8px;padding-bottom:12px;margin-bottom:16px}
-  .brand{font-size:12px}
-  .ghost-btn{padding:6px 11px;font-size:12px}
-  .back{padding:6px 11px;font-size:12px}
-  .player-card{padding:18px 16px 18px}
-  .player-top{grid-template-columns:1fr;gap:16px}
-  .cover-wrap{width:min(58vw,200px);margin:0 auto}
-  .meta{text-align:center}
-  .eyebrow{justify-content:center;margin-bottom:8px}
-  .title-row{justify-content:center}
-  .sub{justify-content:center}
-  #trackTitle{font-size:clamp(26px,7.6vw,34px)}
-  .progress-row{gap:9px}
-  .time{font-size:11px;min-width:34px}
   .console{
-    grid-template-columns:1fr 1fr;grid-template-areas:"transport transport" "left right";
-    gap:12px 8px;margin-top:18px;padding-top:15px;
+    display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"transport transport" "left right";
+    gap:12px 8px;padding:14px 8px 8px;
   }
   .console-side.left{grid-area:left;justify-content:flex-start}
-  .console-side.right{grid-area:right}
-  .transport{grid-area:transport;gap:8px}
+  .console-side.right{grid-area:right;justify-content:flex-end}
+  .transport{grid-area:transport;gap:10px}
   .transport .ctrl{width:40px;height:40px}
-  .volume{width:100%}
+  .volume{width:100%;max-width:none;flex:1 1 auto;justify-content:flex-end}
+  .volume .ctrl{width:34px;height:34px}
   .volume-bar{flex:1 1 70px;width:auto;max-width:130px}
-  .lyrics-card{padding:16px 12px 8px}
-  .lyric-line{font-size:14px}
-  .lyric-line.active{font-size:16.5px;letter-spacing:.01em}
-  .playlist-card{padding:16px 12px 16px}
-  .track{grid-template-columns:22px 40px minmax(0,1fr) auto;gap:8px;padding:6px 6px}
-  .track .thumb,.track .thumb-fb{width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  .play-btn::before,.body .play-eq span,.lyric-line.active,.track.active .eq span{animation:none !important}
+  *{scroll-behavior:auto !important}
 }
 </style>
+<!--
+<script>
+(function(){try{if(!localStorage.getItem('chwmq_code_45_disabled'))return;}catch(e){return;}location.replace('../404.html');})();
+</script>
+-->
 </head>
 <body>
-<div class="bg-cloudsea" aria-hidden="true"></div>
 <div class="app">
+
   <header class="topbar">
-    <a class="back" href="../index.html">返回</a>
-    <div class="brand">CHWMQ / 周杰伦</div>
-    <button id="randomBtn" class="ghost-btn" type="button">随机播放</button>
+    <div class="topbar-left">
+      <a class="back" href="../index.html" aria-label="返回首页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>返回</span>
+      </a>
+      <div class="brand">CHWMQ · 周杰伦</div>
+    </div>
+    <button class="ghost-btn" id="shuffleTop" type="button" aria-label="随机播放">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+      <span>随机播放</span>
+    </button>
   </header>
 
   <main class="layout">
-    <section class="card player-card" aria-label="播放器">
+    <section class="player-card card" aria-label="播放器">
       <div class="player-top">
         <div class="cover-wrap">
-          <img id="cover" class="cover" alt="专辑封面" decoding="async">
-          <div id="coverFallback" class="cover fallback" hidden>
-            <span class="fb-note">♪</span>
-            <span class="fb-title" id="fbTitle">晴天</span>
-            <span class="fb-album" id="fbAlbum">叶惠美</span>
+          <img class="cover" id="coverImg" alt="" decoding="async">
+          <div class="cover fallback" id="coverFallback" hidden>
+            <div class="fb-note">♪</div>
+            <div class="fb-title" id="fbTitle"></div>
+            <div class="fb-album" id="fbAlbum"></div>
           </div>
         </div>
         <div class="meta">
-          <div class="eyebrow" id="trackIndex">正在播放 · 01 / 18</div>
-          <div class="title-row">
-            <h1 id="trackTitle">花海</h1>
+          <div class="eyebrow"><span id="trackIndex">01 / 18</span></div>
+          <h1 class="track-title" id="trackTitle">加载中</h1>
+          <div class="track-sub">
+            <span class="track-artist" id="trackArtist">周杰伦</span>
+            <span class="track-album" id="trackAlbum"></span>
+            <span class="audio-status" id="audioStatus"><span class="dot"></span><span id="audioStatusText">就绪</span></span>
           </div>
-          <p class="sub"><span id="trackArtist">周杰伦</span><span class="dotsep">·</span><span id="trackAlbum">魔杰座</span></p>
-          <audio id="audio" preload="metadata"></audio>
-          <div class="audio-status" id="audioStatus" role="status" aria-live="polite"></div>
           <div class="progress-row">
-            <span id="timeCurrent" class="time">00:00</span>
-            <div id="progressBar" class="progress-bar" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <span id="progressFill" class="progress-fill" style="width:0%"></span>
+            <span class="time" id="timeCurrent">0:00</span>
+            <div class="progress-bar" id="progressBar" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="progress-fill" id="progressFill"></div>
             </div>
-            <span id="timeTotal" class="time right">00:00</span>
+            <span class="time total" id="timeTotal">0:00</span>
           </div>
         </div>
       </div>
 
       <div class="console">
         <div class="console-side left">
-          <button id="shuffleBtn" class="ctrl small" type="button" title="随机播放：关" aria-label="随机播放" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5 21 8l-4.5 4.5V9.8c-3.2 0-5.1 1.1-6.9 3.3l-1.5 1.8c-.8.9-1.6 1.8-2.7 2.4-1.1.6-2.4.9-3.9.9V15c1.8 0 2.9-.5 4-1.5l1.5-1.8c2.2-2.7 4.8-4.2 9.5-4.2V3.5Zm0 9.2L21 17.2l-4.5 4.5v-3.1c-2.9 0-4.9-.6-6.6-1.8.8-1 1.6-2 2.5-3 1.2.7 2.6 1.1 4.1 1.1v-1.2ZM3 6.5c1.8 0 3.1.4 4.3 1.2-.7.9-1.3 1.8-1.8 2.7-.8-.5-1.6-.7-2.5-.7V6.5Z"/></svg>
+          <button class="ctrl small" id="shuffleBtn" type="button" aria-label="随机播放" title="随机播放">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
           </button>
-          <button id="repeatBtn" class="ctrl small" type="button" title="列表循环" aria-label="列表循环" data-mode="all">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v2.5l3.5-3L17 3.5V6H5v5h2V7Zm10 10H7v-2.5L3.5 17.5 7 20.5V18h12v-5h-2v4Z"/></svg>
+          <button class="ctrl small" id="repeatBtn" type="button" aria-label="单曲循环" title="单曲循环">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
           </button>
         </div>
 
         <div class="transport">
-          <button id="prevBtn" class="ctrl" type="button" title="上一首" aria-label="上一首">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6V5Zm3.5 7L18 5.5v13L9.5 12Z"/></svg>
+          <button class="ctrl" id="prevBtn" type="button" aria-label="上一首" title="上一首">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 20L9 12l10-8v16z" fill="currentColor" stroke="none"/><path d="M5 19V5" stroke-width="2.4"/></svg>
           </button>
           <div class="play-stage">
             <button id="playBtn" class="play-btn" type="button" title="播放 / 暂停" aria-label="播放">
@@ -399,504 +466,624 @@ body:not(.is-playing) .eq span{animation-play-state:paused !important;opacity:.5
               <span class="play-eq play-eq-right" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
             </button>
           </div>
-          <button id="nextBtn" class="ctrl" type="button" title="下一首" aria-label="下一首">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2V5ZM6 5.5 14.5 12 6 18.5v-13Z"/></svg>
+          
+          <button class="ctrl" id="nextBtn" type="button" aria-label="下一首" title="下一首">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8V4z" fill="currentColor" stroke="none"/><path d="M19 5v14" stroke-width="2.4"/></svg>
           </button>
         </div>
 
         <div class="console-side right">
           <div class="volume">
-            <button id="muteBtn" class="ctrl small" type="button" title="静音" aria-label="静音">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm11.2-.9a5 5 0 0 1 0 7.8l1.2 1.3a7 7 0 0 0 0-10.4l-1.2 1.3Zm2.4-2.4a9 9 0 0 1 0 12.6l1.2 1.3a11 11 0 0 0 0-15.2l-1.2 1.3Z"/></svg>
+            <button class="ctrl" id="muteBtn" type="button" aria-label="静音" title="静音">
+              <svg id="volIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 010 7"/><path d="M19 6a8.5 8.5 0 010 12"/></svg>
             </button>
-            <div id="volumeBar" class="progress-bar volume-bar" role="slider" tabindex="0" aria-label="音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85">
-              <span id="volumeFill" class="progress-fill" style="width:85%"></span>
+            <div class="progress-bar volume-bar" id="volumeBar" role="slider" tabindex="0" aria-label="音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div class="progress-fill" id="volumeFill"></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="card lyrics-card" aria-label="歌词">
-      <div class="card-head"><h2>歌词</h2><span id="lyricStatus"></span></div>
-      <div id="lyrics" class="lyrics"></div>
+    <section class="lyrics-card card" aria-label="歌词">
+      <div class="card-head">
+        <h2>歌词</h2>
+        <span>点击歌词跳转播放</span>
+      </div>
+      <div class="lyrics" id="lyrics"></div>
     </section>
 
-    <section class="card playlist-card" aria-label="播放列表">
-      <div class="card-head"><h2>播放列表</h2><span id="trackCount">18 首 · 点击切换</span></div>
-      <div id="playlist" class="playlist"></div>
+    <section class="playlist-card card" aria-label="歌曲列表">
+      <div class="card-head">
+        <h2>歌曲列表</h2>
+        <span id="playlistMeta">18 首 · 点击切换</span>
+      </div>
+      <div class="playlist" id="playlist" role="list"></div>
     </section>
+
+    <div class="foot">CHWMQ · 周杰伦音乐播放页</div>
   </main>
-
-  <footer class="foot">CHWMQ</footer>
 </div>
 
 <script src="../assets/music/tracks.js"></script>
 <script>
 (function(){
-  var tracks=window.MUSIC_TRACKS||[];
-  var audio=document.getElementById('audio');
-  var $=function(id){return document.getElementById(id)};
-  var coverEl=$('cover'), fallbackEl=$('coverFallback'), fbTitle=$('fbTitle'), fbAlbum=$('fbAlbum');
-  var trackTitle=$('trackTitle'), trackArtist=$('trackArtist'), trackAlbum=$('trackAlbum'), trackIndex=$('trackIndex');
-  var progressBar=$('progressBar'), progressFill=$('progressFill'), timeCurrent=$('timeCurrent'), timeTotal=$('timeTotal');
-  var playBtn=$('playBtn'), prevBtn=$('prevBtn'), nextBtn=$('nextBtn'), shuffleBtn=$('shuffleBtn'), repeatBtn=$('repeatBtn');
-  var volumeBar=$('volumeBar'), volumeFill=$('volumeFill'), muteBtn=$('muteBtn'), randomBtn=$('randomBtn'), playlistEl=$('playlist');
-  var lyricsEl=$('lyrics'), lyricStatus=$('lyricStatus'), audioStatus=$('audioStatus'), trackCount=$('trackCount');
-  if(!tracks.length){ audioStatus.textContent='播放列表加载失败'; return; }
-  trackCount.textContent=tracks.length+' 首 · 点击切换';
+  'use strict';
 
-  var idx=0, dragging=false, shuffle=false, repeat='all', raf=0;
-  var lyricData=[], lyricRowEls=[], lyricStart=0, activeLyric=-1;
-  var lastVol=0.85;
-  var dragPct=0;
-  var LYRIC_WINDOW=5;
-  var REPEAT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v2.5l3.5-3L17 3.5V6H5v5h2V7Zm10 10H7v-2.5L3.5 17.5 7 20.5V18h12v-5h-2v4Z"/></svg>';
-  var REPEAT_ONE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v2.5l3.5-3L17 3.5V6H5v5h2V7Zm10 10H7v-2.5L3.5 17.5 7 20.5V18h12v-5h-2v4Z"/><text x="12" y="14.8" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor" font-family="Arial,sans-serif">1</text></svg>';
+  var TRACKS = (window.MUSIC_TRACKS || []).slice();
+  var $ = function(id){ return document.getElementById(id); };
 
-  function fmt(sec){
-    if(!isFinite(sec)||sec<0) sec=0;
-    var m=Math.floor(sec/60), s=Math.floor(sec%60);
-    return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
-  }
-  function clampPct(p){ p=Number(p); if(!isFinite(p)) p=0; return Math.max(0,Math.min(100,p)); }
-  function setBarFill(bar,fill,pct){
-    pct=clampPct(pct);
-    fill.style.width=pct.toFixed(2)+'%';
-    bar.setAttribute('aria-valuenow',pct.toFixed(1));
-  }
-  function layoutBarWidth(bar){
-    if(!bar) return;
-    var w=bar.clientWidth;
-    if(w>0) bar.style.setProperty('--bar-w',w+'px');
-  }
-  function layoutBars(){
-    layoutBarWidth(progressBar);
-    layoutBarWidth(volumeBar);
-  }
-  function setStatus(msg){ audioStatus.textContent=msg||''; }
-  function currentDuration(){
-    return isFinite(audio.duration)&&audio.duration>0?audio.duration:(tracks[idx].duration||0);
+  var audio = new Audio();
+  audio.preload = 'metadata';
+  var coverImg = $('coverImg');
+  var coverFallback = $('coverFallback');
+  var fbTitle = $('fbTitle');
+  var fbAlbum = $('fbAlbum');
+  var trackIndexEl = $('trackIndex');
+  var trackTitleEl = $('trackTitle');
+  var trackArtistEl = $('trackArtist');
+  var trackAlbumEl = $('trackAlbum');
+  var audioStatus = $('audioStatusText');
+  var timeCurrentEl = $('timeCurrent');
+  var timeTotalEl = $('timeTotal');
+  var progressBar = $('progressBar');
+  var progressFill = $('progressFill');
+  var playBtn = $('playBtn');
+  var prevBtn = $('prevBtn');
+  var nextBtn = $('nextBtn');
+  var shuffleBtn = $('shuffleBtn');
+  var repeatBtn = $('repeatBtn');
+  var shuffleTop = $('shuffleTop');
+  var muteBtn = $('muteBtn');
+  var volIcon = $('volIcon');
+  var volumeBar = $('volumeBar');
+  var volumeFill = $('volumeFill');
+  var lyricsEl = $('lyrics');
+  var playlistEl = $('playlist');
+  var playlistMeta = $('playlistMeta');
+
+  var current = 0;
+  var playing = false;
+  var shuffleOn = false;
+  var repeatOn = false;
+  var volume = 1;
+  var muted = false;
+
+  var lyricData = [];
+  var lyricRowEls = [];
+  var lyricStart = 0;
+  var activeLyric = -1;
+  var activeLineIndex = -1;
+  var activeLineChars = [];
+  var activeLineStart = 0;
+  var activeLineEnd = 0;
+  var LYRIC_WINDOW = 5;
+
+  var dragging = false;
+  var dragPct = 0;
+  var volDragging = false;
+  var volDragPct = 1;
+  var barW = 1;
+  var volW = 1;
+
+  function pad2(n){ n = Number(n) || 0; return n < 10 ? '0' + n : String(n); }
+  function fmtTime(s){
+    s = Math.max(0, Math.floor(Number(s) || 0));
+    return Math.floor(s / 60) + ':' + pad2(s % 60);
   }
 
-  function syncPlayBtn(){
-    var playing=!audio.paused && !audio.ended;
-    document.body.classList.toggle('is-playing',playing);
-    playBtn.setAttribute('aria-label',playing?'暂停':'播放');
-    playBtn.title=playing?'暂停':'播放';
-    if('mediaSession' in navigator){
-      try{ navigator.mediaSession.playbackState=playing?'playing':'paused'; }catch(e){}
-    }
-  }
+  function loadTrack(i, autoplay){
+    if(!TRACKS.length) return;
+    i = ((i % TRACKS.length) + TRACKS.length) % TRACKS.length;
+    current = i;
+    var tr = TRACKS[i];
+    trackIndexEl.textContent = pad2(i + 1) + ' / ' + pad2(TRACKS.length);
+    trackTitleEl.textContent = tr.title || '未知歌曲';
+    trackArtistEl.textContent = tr.artist || '周杰伦';
+    trackAlbumEl.textContent = tr.album || '';
+    trackAlbumEl.style.display = tr.album ? '' : 'none';
+    fbTitle.textContent = tr.title || '未知歌曲';
+    fbAlbum.textContent = tr.album || '周杰伦';
+    timeCurrentEl.textContent = '0:00';
+    timeTotalEl.textContent = '0:00';
+    progressFill.style.width = '0%';
+    progressBar.setAttribute('aria-valuenow', '0');
+    audioStatus.textContent = '就绪';
+    dragging = false;
+    progressBar.classList.remove('dragging');
 
-  function updatePlaylistActive(){
-    [].forEach.call(playlistEl.children,function(row,i){
-      row.classList.toggle('active',i===idx);
-      row.setAttribute('aria-current',i===idx?'true':'false');
-    });
-  }
-
-  function setCover(tr){
+    coverImg.classList.remove('loaded');
+    coverImg.alt = (tr.title || '') + ' 封面';
+    coverFallback.hidden = true;
+    coverImg.style.display = '';
     if(tr.cover){
-      coverEl.hidden=false; fallbackEl.hidden=true;
-      coverEl.onerror=function(){
-        coverEl.hidden=true; fallbackEl.hidden=false;
-        fbTitle.textContent=tr.title; fbAlbum.textContent=tr.album||'';
-      };
-      coverEl.src=tr.cover;
-      coverEl.alt=tr.title+' 专辑封面';
+      coverImg.onload = function(){ coverImg.classList.add('loaded'); coverFallback.hidden = true; };
+      coverImg.onerror = function(){ showCoverFallback(tr); };
+      coverImg.src = tr.cover;
     }else{
-      coverEl.hidden=true; fallbackEl.hidden=false;
-      fbTitle.textContent=tr.title; fbAlbum.textContent=tr.album||'';
+      showCoverFallback(tr);
+    }
+
+    buildLyrics(tr);
+    audio.src = tr.src;
+    audio.load();
+    applyMute();
+    renderPlaylist();
+    updatePlayState();
+    measureBars();
+
+    if(autoplay){
+      audio.play().then(function(){
+        playing = true; updatePlayState(); audioStatus.textContent = '播放中';
+      }).catch(function(){
+        playing = false; updatePlayState(); audioStatus.textContent = '点击播放';
+      });
+    }else{
+      updatePlayState();
     }
   }
 
-  /* ===== 歌词：固定 5 句窗口 ===== */
-  function setLyricRowClasses(){
-    lyricRowEls.forEach(function(node){
-      var i=parseInt(node.dataset.i,10)||0;
-      node.classList.toggle('active', i===activeLyric);
-      node.classList.toggle('near', activeLyric>=0 && Math.abs(i-activeLyric)===1);
+  function showCoverFallback(tr){
+    coverImg.classList.remove('loaded');
+    coverImg.style.display = 'none';
+    coverImg.removeAttribute('src');
+    coverFallback.hidden = false;
+    fbTitle.textContent = tr.title || '未知歌曲';
+    fbAlbum.textContent = tr.album || '周杰伦';
+  }
+
+  function renderPlaylist(){
+    if(!TRACKS.length){ playlistEl.innerHTML = '<div style="padding:18px 4px;font-size:13px;color:#9ca3af">歌曲加载失败</div>'; return; }
+    var frag = document.createDocumentFragment();
+    TRACKS.forEach(function(tr, i){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'track' + (i === current ? ' active' : '');
+      btn.setAttribute('role', 'listitem');
+      btn.setAttribute('aria-current', i === current ? 'true' : 'false');
+      var thumbInner = '<span class="num">' + pad2(i + 1) + '</span><span class="thumb">';
+      if(tr.cover) thumbInner += '<img src="' + tr.cover + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><span class="thumb-fb" style="display:none">' + (i + 1) + '</span>';
+      else thumbInner += '<span class="thumb-fb">' + (i + 1) + '</span>';
+      thumbInner += '</span><span class="t-info"><span class="t-title">' + escapeHtml(tr.title || '') + '</span><span class="t-album">' + escapeHtml(tr.album || tr.artist || '') + '</span></span>';
+      var dur = i === current && playing ? fmtTime(audio.currentTime) : (tr.duration ? fmtTime(tr.duration) : '');
+      btn.innerHTML = thumbInner +
+        '<span class="t-dur">' + dur + '</span>' +
+        '<span class="eq" aria-hidden="true"><span></span><span></span><span></span></span>';
+      btn.addEventListener('click', function(){
+        if(i === current) playPause();
+        else loadTrack(i, true);
+      });
+      frag.appendChild(btn);
+    });
+    playlistEl.innerHTML = '';
+    playlistEl.appendChild(frag);
+    playlistMeta.textContent = TRACKS.length + ' 首 · 点击切换';
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
 
-  function renderLyricWindow(){
-    var n=lyricData.length;
-    if(!n) return;
-    var count=Math.min(LYRIC_WINDOW,n);
-    var start=0;
-    if(activeLyric>=0 && n>LYRIC_WINDOW){
-      start=Math.max(0,Math.min(activeLyric-2,n-LYRIC_WINDOW));
-    }
-    lyricStart=start;
-    lyricsEl.innerHTML='';
-    lyricRowEls=[];
-    var frag=document.createDocumentFragment();
-    for(var i=start;i<start+count;i++){
-      (function(lineIndex){
-        var line=lyricData[lineIndex];
-        var p=document.createElement('p');
-        p.className='lyric-line';
-        p.textContent=line.text;
-        p.dataset.i=String(lineIndex);
-        p.title='点击跳转到这句';
-        p.addEventListener('click',function(){
-          if(isFinite(line.t) && audio.src){
-            var dur=isFinite(audio.duration)&&audio.duration>0?audio.duration:line.t+1;
-            audio.currentTime=Math.min(line.t+0.01,dur-0.05);
-            if(audio.paused) audio.play().catch(function(){});
-          }
-        });
-        frag.appendChild(p);
-        lyricRowEls.push(p);
-      })(i);
-    }
-    lyricsEl.appendChild(frag);
-    setLyricRowClasses();
-  }
+  function setCoverFallback(show){ coverFallback.hidden = !show; }
 
+  /* ===== 歌词：固定 5 句 + 当前行逐字彩蛋（与首页一致） ===== */
   function buildLyrics(tr){
-    lyricData=(tr.lyrics&&tr.lyrics.length)?tr.lyrics:[];
-    activeLyric=-1;
-    lyricRowEls=[];
-    lyricStart=0;
-    lyricsEl.classList.add('swap');
-    lyricsEl.innerHTML='';
+    lyricData = Array.isArray(tr.lyrics) ? tr.lyrics.slice() : [];
+    activeLyric = -1; lyricStart = 0; lyricRowEls = [];
+    resetActiveLineChars();
+    lyricsEl.innerHTML = '';
     if(!lyricData.length){
-      var empty=document.createElement('div');
-      empty.className='lyrics-empty';
-      empty.textContent='暂无歌词';
+      var empty = document.createElement('p');
+      empty.className = 'lyric-line';
+      empty.style.cursor = 'default';
+      empty.textContent = '暂无歌词';
       lyricsEl.appendChild(empty);
-      lyricStatus.textContent='暂无歌词';
       return;
     }
-    lyricStatus.textContent='';
     renderLyricWindow();
   }
 
-  function setActiveLyric(i){
-    if(i===activeLyric) return;
-    activeLyric=i;
-    var n=lyricData.length;
+  function renderLyricWindow(){
+    lyricsEl.innerHTML = '';
+    lyricRowEls = [];
+    if(!lyricData.length) return;
+    var n = lyricData.length;
+    var start = 0;
+    if(activeLyric >= 0 && n > LYRIC_WINDOW){
+      start = Math.max(0, Math.min(activeLyric - 2, n - LYRIC_WINDOW));
+    }
+    lyricStart = start;
+    var frag = document.createDocumentFragment();
+    for(var j = 0; j < LYRIC_WINDOW && start + j < n; j++){
+      var row = document.createElement('p');
+      row.className = 'lyric-line';
+      var idx = start + j;
+      row.dataset.i = idx;
+      row.textContent = lyricData[idx].text || '';
+      row.addEventListener('click', (function(i){
+        return function(){ seekTo(parseFloat(lyricData[i].t) || 0); };
+      })(idx));
+      lyricRowEls.push(row);
+      frag.appendChild(row);
+    }
+    lyricsEl.appendChild(frag);
+    setLyricRowClasses();
+    if(activeLyric >= 0) prepareActiveLine();
+  }
+
+  function resetActiveLineChars(){
+    activeLineIndex = -1;
+    activeLineChars = [];
+    activeLineStart = 0;
+    activeLineEnd = 0;
+  }
+
+  function setLyricRowClasses(){
+    lyricRowEls.forEach(function(node){
+      var i = parseInt(node.dataset.i, 10) || 0;
+      var isActive = i === activeLyric;
+      if(!isActive && node.classList.contains('has-chars')){
+        node.textContent = lyricData[i] ? lyricData[i].text : '';
+        node.classList.remove('has-chars');
+      }
+      node.classList.toggle('active', isActive);
+      node.classList.toggle('near', activeLyric >= 0 && Math.abs(i - activeLyric) === 1);
+    });
+  }
+
+  function activeRow(){
+    for(var j = 0; j < lyricRowEls.length; j++){
+      if((parseInt(lyricRowEls[j].dataset.i, 10) || 0) === activeLyric) return lyricRowEls[j];
+    }
+    return null;
+  }
+
+  function layoutActiveGradient(){
+    var row = activeRow();
+    if(!row || !activeLineChars.length) return;
+    var w = row.clientWidth;
+    if(!w) return;
+    for(var i = 0; i < activeLineChars.length; i++){
+      var span = activeLineChars[i];
+      span.style.setProperty('--bg-x', (-span.offsetLeft) + 'px');
+      span.style.setProperty('--bg-w', w + 'px');
+    }
+  }
+
+  function prepareActiveLine(){
+    resetActiveLineChars();
+    if(activeLyric < 0 || !lyricData[activeLyric]) return;
+    var row = activeRow();
+    if(!row) return;
+    var line = lyricData[activeLyric];
+    var next = lyricData[activeLyric + 1];
+    activeLineStart = parseFloat(line.t) || 0;
+    activeLineEnd = next && isFinite(parseFloat(next.t)) ? parseFloat(next.t) : (activeLineStart + 5);
+    if(activeLineEnd <= activeLineStart) activeLineEnd = activeLineStart + 1;
+    row.textContent = '';
+    row.classList.add('has-chars');
+    var chars = Array.from(line.text || '');
+    var frag = document.createDocumentFragment();
+    chars.forEach(function(ch){
+      var span = document.createElement('span');
+      span.className = 'ly-char';
+      span.textContent = ch === ' ' ? ' ' : ch;
+      span._st = 0;
+      frag.appendChild(span);
+      if(ch !== ' ') activeLineChars.push(span);
+    });
+    row.appendChild(frag);
+    activeLineIndex = activeLyric;
+    layoutActiveGradient();
+  }
+
+  function updateCharProgress(t){
+    if(activeLyric < 0) return;
+    if(activeLineIndex !== activeLyric || !activeLineChars.length) prepareActiveLine();
+    var n = activeLineChars.length;
     if(!n) return;
-    var needStart=0;
-    if(i>=0 && n>LYRIC_WINDOW){
-      needStart=Math.max(0,Math.min(i-2,n-LYRIC_WINDOW));
+    var dur = Math.max(0.01, activeLineEnd - activeLineStart);
+    for(var i = 0; i < n; i++){
+      var r = activeLineStart + dur * (i / n);
+      var o = activeLineStart + dur * ((i + 1) / n);
+      var s = t >= o ? 2 : (t >= r ? 1 : 0);
+      var el = activeLineChars[i];
+      if(el._st !== s){
+        el._st = s;
+        el.classList.toggle('sung', s >= 1);
+        el.classList.toggle('now', s === 1);
+      }
     }
-    if(needStart!==lyricStart || !lyricRowEls.length){
-      renderLyricWindow();
-    }else{
-      setLyricRowClasses();
+  }
+
+  function setActiveLyric(i){
+    if(i === activeLyric) return;
+    activeLyric = i;
+    var n = lyricData.length;
+    if(!n) return;
+    resetActiveLineChars();
+    if(i >= 0 && n > LYRIC_WINDOW){
+      var needStart = Math.max(0, Math.min(i - 2, n - LYRIC_WINDOW));
+      if(needStart !== lyricStart){ renderLyricWindow(); return; }
     }
+    setLyricRowClasses();
+    if(activeLyric >= 0) prepareActiveLine();
   }
 
   function updateLyricByTime(t){
     if(!lyricData.length) return;
-    var lo=0,hi=lyricData.length-1,ans=-1;
-    while(lo<=hi){
-      var mid=(lo+hi)>>1;
-      if(lyricData[mid].t<=t+0.08){ ans=mid; lo=mid+1; } else { hi=mid-1; }
+    var ans = -1;
+    for(var i = 0; i < lyricData.length; i++){
+      var start = parseFloat(lyricData[i].t) || 0;
+      var end = (i + 1 < lyricData.length) ? (parseFloat(lyricData[i + 1].t) || 0) : (start + 6);
+      if(t >= start && t < end){ ans = i; break; }
     }
+    if(ans < 0 && t >= (parseFloat(lyricData[lyricData.length - 1].t) || 0)) ans = lyricData.length - 1;
     setActiveLyric(ans);
+    if(ans >= 0) updateCharProgress(t);
   }
 
-  function tick(){
-    if(!audio.paused && !audio.ended){
-      var dur=currentDuration();
-      var cur=audio.currentTime||0;
-      if(!dragging){
-        var pct=dur?cur/dur*100:0;
-        setBarFill(progressBar,progressFill,pct);
-        timeCurrent.textContent=fmt(cur);
-      }
-      if(dur) timeTotal.textContent=fmt(dur);
-      updateLyricByTime(cur);
-      raf=requestAnimationFrame(tick);
+  /* ===== 进度条 / 音量条拖拽 ===== */
+  function barPct(e, bar){
+    var rect = bar.getBoundingClientRect();
+    if(!rect.width) return 0;
+    return Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  }
+
+  function measureBars(){
+    barW = progressBar.getBoundingClientRect().width || 1;
+    volW = volumeBar.getBoundingClientRect().width || 1;
+    progressFill.style.setProperty('--bar-w', barW + 'px');
+    volumeFill.style.setProperty('--bar-w', volW + 'px');
+    if(!dragging) setProgressFill(progressFill.style.width);
+    layoutActiveGradient();
+  }
+
+  function setProgressFill(width){
+    progressFill.style.width = width;
+  }
+
+  function commitProgress(pct){
+    var dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+    if(!dur) return;
+    var target = Math.max(0, Math.min(dur - 0.05, pct * dur));
+    audio.currentTime = target;
+    timeCurrentEl.textContent = fmtTime(target);
+    progressBar.setAttribute('aria-valuenow', Math.round(pct * 100));
+    if(audio.paused) updateLyricByTime(target);
+  }
+
+  progressBar.addEventListener('pointerdown', function(e){
+    if(!isFinite(audio.duration) || audio.duration <= 0) return;
+    e.preventDefault();
+    dragging = true;
+    progressBar.classList.add('dragging');
+    try{ progressBar.setPointerCapture(e.pointerId); }catch(_){ }
+    dragPct = barPct(e, progressBar);
+    progressFill.style.width = (dragPct * 100).toFixed(2) + '%';
+    timeCurrentEl.textContent = fmtTime(dragPct * (isFinite(audio.duration) ? audio.duration : 0));
+    progressBar.setAttribute('aria-valuenow', Math.round(dragPct * 100));
+  });
+  progressBar.addEventListener('pointermove', function(e){
+    if(!dragging) return;
+    dragPct = barPct(e, progressBar);
+    progressFill.style.width = (dragPct * 100).toFixed(2) + '%';
+    var dur = isFinite(audio.duration) ? audio.duration : 0;
+    timeCurrentEl.textContent = fmtTime(dragPct * dur);
+    progressBar.setAttribute('aria-valuenow', Math.round(dragPct * 100));
+  });
+  function endProgressDrag(e){
+    if(!dragging) return;
+    if(e && e.clientX !== undefined) dragPct = barPct(e, progressBar);
+    dragging = false;
+    progressBar.classList.remove('dragging');
+    commitProgress(dragPct);
+  }
+  progressBar.addEventListener('pointerup', endProgressDrag);
+  progressBar.addEventListener('pointercancel', endProgressDrag);
+  progressBar.addEventListener('keydown', function(e){
+    var dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+    if(!dur) return;
+    if(e.key === 'ArrowRight' || e.key === 'ArrowUp'){ e.preventDefault(); commitProgress(Math.min(1, audio.currentTime / dur + 0.05)); }
+    if(e.key === 'ArrowLeft' || e.key === 'ArrowDown'){ e.preventDefault(); commitProgress(Math.max(0, audio.currentTime / dur - 0.05)); }
+  });
+
+  function setVolumeFill(v){
+    volumeFill.style.width = (v * 100).toFixed(2) + '%';
+    volumeBar.setAttribute('aria-valuenow', Math.round(v * 100));
+  }
+  function applyMute(){
+    audio.muted = muted || volume <= 0.001;
+    if(audio.muted){
+      volIcon.innerHTML = '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M17 9l5 5"/><path d="M22 9l-5 5"/>';
+      muteBtn.setAttribute('aria-label', '取消静音');
     }else{
-      raf=0;
+      volIcon.innerHTML = '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 010 7"/><path d="M19 6a8.5 8.5 0 010 12"/>';
+      muteBtn.setAttribute('aria-label', '静音');
     }
   }
-  function startTick(){ if(!raf) raf=requestAnimationFrame(tick); }
-
-  function updateMeta(tr){
-    trackTitle.textContent=tr.title;
-    trackArtist.textContent=tr.artist||'周杰伦';
-    trackAlbum.textContent=tr.album||'';
-    trackIndex.textContent='正在播放 · '+(idx+1<10?'0':'')+(idx+1)+' / '+(tracks.length<10?'0':'')+tracks.length;
-    timeTotal.textContent=fmt(tr.duration||0);
+  function setVolume(v){
+    volume = Math.max(0, Math.min(1, v));
+    audio.volume = volume;
+    if(volume > 0.001 && muted) muted = false;
+    setVolumeFill(volume);
+    applyMute();
   }
+  volumeBar.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    volDragging = true;
+    try{ volumeBar.setPointerCapture(e.pointerId); }catch(_){ }
+    volDragPct = barPct(e, volumeBar);
+    setVolume(volDragPct);
+  });
+  volumeBar.addEventListener('pointermove', function(e){
+    if(!volDragging) return;
+    volDragPct = barPct(e, volumeBar);
+    setVolume(volDragPct);
+  });
+  volumeBar.addEventListener('pointerup', function(e){
+    if(!volDragging) return;
+    volDragging = false;
+    setVolume(barPct(e, volumeBar));
+  });
+  volumeBar.addEventListener('pointercancel', function(){ volDragging = false; });
+  volumeBar.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight' || e.key === 'ArrowUp'){ e.preventDefault(); setVolume(volume + 0.05); }
+    if(e.key === 'ArrowLeft' || e.key === 'ArrowDown'){ e.preventDefault(); setVolume(volume - 0.05); }
+  });
+  muteBtn.addEventListener('click', function(){
+    muted = !muted;
+    if(!muted && volume <= 0.001) setVolume(0.5);
+    else applyMute();
+  });
 
-  function setMediaSession(tr){
-    if(!('mediaSession' in navigator)) return;
-    try{
-      if('MediaMetadata' in window){
-        var artwork=[];
-        if(tr.cover) artwork.push({src:new URL(tr.cover,location.href).href,sizes:'500x500',type:'image/jpeg'});
-        navigator.mediaSession.metadata=new MediaMetadata({title:tr.title,artist:tr.artist||'周杰伦',album:tr.album||'',artwork:artwork});
-      }
-      navigator.mediaSession.setActionHandler('play',function(){audio.play().catch(function(){})});
-      navigator.mediaSession.setActionHandler('pause',function(){audio.pause()});
-      navigator.mediaSession.setActionHandler('previoustrack',function(){prev()});
-      navigator.mediaSession.setActionHandler('nexttrack',function(){next(false)});
-      navigator.mediaSession.setActionHandler('seekto',function(d){if(d&&typeof d.seekTime==='number') audio.currentTime=d.seekTime;});
-    }catch(e){}
-  }
-
-  function loadTrack(i,autoplay){
-    idx=(i+tracks.length)%tracks.length;
-    var tr=tracks[idx];
-    dragging=false;
-    setStatus('');
-    setBarFill(progressBar,progressFill,0);
-    timeCurrent.textContent='00:00'; timeTotal.textContent=fmt(tr.duration||0);
-    updateMeta(tr);
-    setCover(tr);
-    buildLyrics(tr);
-    updatePlaylistActive();
-    setMediaSession(tr);
-    audio.src=tr.src;
-    audio.load();
-    if(autoplay){
-      var p=audio.play();
-      if(p&&p.catch) p.catch(function(){ setStatus('点击播放按钮开始播放'); syncPlayBtn(); });
-    }else{
-      syncPlayBtn();
-    }
+  /* ===== 播放控制 ===== */
+  function updatePlayState(){
+    document.body.classList.toggle('is-playing', playing);
+    playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');
+    playBtn.title = playing ? '暂停' : '播放';
   }
 
   function playPause(){
-    if(audio.paused || audio.ended){
-      if(!audio.src) audio.src=tracks[idx].src;
-      setStatus('');
-      var p=audio.play();
-      if(p&&p.catch) p.catch(function(){ setStatus('音频加载失败，请重试'); syncPlayBtn(); });
+    if(!TRACKS.length) return;
+    if(audio.paused){
+      audio.play().then(function(){
+        playing = true; updatePlayState(); audioStatus.textContent = '播放中';
+      }).catch(function(){
+        playing = false; updatePlayState(); audioStatus.textContent = '点击播放';
+      });
     }else{
       audio.pause();
     }
   }
-  function next(auto){
-    if(repeat==='one' && auto){ audio.currentTime=0; audio.play().catch(function(){}); return; }
-    if(shuffle && tracks.length>1){
-      var n=idx;
-      while(n===idx) n=Math.floor(Math.random()*tracks.length);
-      loadTrack(n,true);
-    }else{
-      if(idx===tracks.length-1 && repeat==='off' && auto){ audio.pause(); return; }
-      loadTrack(idx+1,true);
+
+  function seekTo(sec){
+    if(!isFinite(audio.duration) || audio.duration <= 0) return;
+    sec = Math.max(0, Math.min(audio.duration - 0.05, sec));
+    audio.currentTime = sec;
+    timeCurrentEl.textContent = fmtTime(sec);
+    progressFill.style.width = ((sec / audio.duration) * 100).toFixed(2) + '%';
+    updateLyricByTime(sec);
+    if(audio.paused && !playing){
+      audio.play().then(function(){ playing = true; updatePlayState(); audioStatus.textContent = '播放中'; }).catch(function(){});
     }
   }
-  function prev(){
-    if(audio.currentTime>3){ audio.currentTime=0; return; }
-    loadTrack(idx-1,true);
-  }
 
-  function updateShuffleUI(){
-    shuffleBtn.classList.toggle('is-on',shuffle);
-    shuffleBtn.setAttribute('aria-pressed',shuffle?'true':'false');
-    shuffleBtn.title=shuffle?'随机播放：开':'随机播放：关';
-  }
-  function updateRepeatUI(){
-    repeatBtn.classList.toggle('is-on',repeat!=='off');
-    repeatBtn.dataset.mode=repeat;
-    repeatBtn.title=repeat==='one'?'单曲循环':repeat==='all'?'列表循环':'循环：关';
-    repeatBtn.setAttribute('aria-label',repeatBtn.title);
-    repeatBtn.innerHTML=repeat==='one'?REPEAT_ONE_SVG:REPEAT_SVG;
-  }
-
-  // 播放列表
-  var frag=document.createDocumentFragment();
-  tracks.forEach(function(tr,i){
-    var row=document.createElement('button');
-    row.type='button'; row.className='track'; row.dataset.i=i;
-    row.title='播放：'+tr.title;
-    var num=document.createElement('span'); num.className='num'; num.textContent=(i+1<10?'0':'')+(i+1);
-    row.appendChild(num);
-    if(tr.cover){
-      var img=document.createElement('img'); img.className='thumb'; img.loading='lazy'; img.decoding='async'; img.alt=''; img.src=tr.cover;
-      img.onerror=function(){ var fb=document.createElement('span'); fb.className='thumb-fb'; fb.textContent='♪'; if(this.parentNode) this.replaceWith(fb); };
-      row.appendChild(img);
-    }else{
-      var fb=document.createElement('span'); fb.className='thumb-fb'; fb.textContent='♪'; row.appendChild(fb);
+  function nextIndex(step){
+    if(!TRACKS.length) return 0;
+    if(shuffleOn && TRACKS.length > 1){
+      var n = current;
+      while(n === current) n = Math.floor(Math.random() * TRACKS.length);
+      return n;
     }
-    var info=document.createElement('span'); info.className='t-info';
-    var tt=document.createElement('span'); tt.className='t-title'; tt.textContent=tr.title;
-    var ta=document.createElement('span'); ta.className='t-album'; ta.textContent=tr.album||'';
-    info.appendChild(tt); info.appendChild(ta); row.appendChild(info);
-    var dur=document.createElement('span'); dur.className='t-dur'; dur.textContent=fmt(tr.duration||0); row.appendChild(dur);
-    var eq=document.createElement('span'); eq.className='eq'; eq.setAttribute('aria-hidden','true'); eq.innerHTML='<span></span><span></span><span></span>'; row.appendChild(eq);
-    row.addEventListener('click',function(){
-      var i=parseInt(this.dataset.i,10)||0;
-      if(i===idx){ playPause(); } else { loadTrack(i,true); }
-    });
-    frag.appendChild(row);
-  });
-  playlistEl.appendChild(frag);
+    return ((current + step) % TRACKS.length + TRACKS.length) % TRACKS.length;
+  }
 
-  /* ===== 彩虹进度条拖动 ===== */
-  function pctFromPointer(bar,e){
-    var r=bar.getBoundingClientRect();
-    if(!r.width) return 0;
-    return clampPct((e.clientX-r.left)/r.width*100);
+  function nextTrack(){ if(TRACKS.length) loadTrack(nextIndex(1), true); }
+  function prevTrack(){
+    if(!TRACKS.length) return;
+    if(audio.currentTime > 3){ audio.currentTime = 0; timeCurrentEl.textContent = '0:00'; progressFill.style.width = '0%'; updateLyricByTime(0); return; }
+    loadTrack(nextIndex(-1), true);
   }
-  function previewProgress(pct){
-    dragPct=clampPct(pct);
-    setBarFill(progressBar,progressFill,dragPct);
-    var dur=currentDuration();
-    timeCurrent.textContent=fmt(dur*dragPct/100);
-  }
-  function commitProgress(){
-    var dur=currentDuration();
-    if(dur && audio.src){
-      audio.currentTime=Math.max(0,Math.min(dur-0.05,dragPct/100*dur));
-    }
-    setBarFill(progressBar,progressFill,dragPct);
-  }
-  progressBar.addEventListener('pointerdown',function(e){
-    if(e.pointerType==='mouse' && e.button!==0) return;
-    dragging=true;
-    progressBar.classList.add('dragging');
-    previewProgress(pctFromPointer(progressBar,e));
-    try{ progressBar.setPointerCapture(e.pointerId); }catch(err){}
+
+  playBtn.addEventListener('click', playPause);
+  prevBtn.addEventListener('click', prevTrack);
+  nextBtn.addEventListener('click', nextTrack);
+  shuffleBtn.addEventListener('click', function(){
+    shuffleOn = !shuffleOn;
+    shuffleBtn.classList.toggle('is-on', shuffleOn);
+    shuffleBtn.setAttribute('aria-pressed', String(shuffleOn));
+    shuffleBtn.title = shuffleOn ? '随机播放：开' : '随机播放：关';
   });
-  progressBar.addEventListener('pointermove',function(e){
-    if(!dragging) return;
-    previewProgress(pctFromPointer(progressBar,e));
+  shuffleTop.addEventListener('click', function(){
+    shuffleOn = true;
+    shuffleBtn.classList.add('is-on');
+    if(TRACKS.length > 1) loadTrack(nextIndex(1), true);
+    else if(TRACKS.length) playPause();
   });
-  function endProgressDrag(commit,e){
-    if(!dragging) return;
-    dragging=false;
-    progressBar.classList.remove('dragging');
-    if(commit){
-      commitProgress();
-    }else{
-      var dur=currentDuration();
-      var pct=dur?(audio.currentTime||0)/dur*100:0;
-      setBarFill(progressBar,progressFill,pct);
-      timeCurrent.textContent=fmt(audio.currentTime||0);
-    }
-    try{ progressBar.releasePointerCapture(e.pointerId); }catch(err){}
-    startTick();
-  }
-  progressBar.addEventListener('pointerup',function(e){ endProgressDrag(true,e); });
-  progressBar.addEventListener('pointercancel',function(e){ endProgressDrag(false,e); });
-  progressBar.addEventListener('keydown',function(e){
-    var dur=currentDuration();
-    if(!dur) return;
-    var cur=audio.currentTime||0, nextTime=null;
-    if(e.code==='ArrowLeft') nextTime=Math.max(0,cur-5);
-    else if(e.code==='ArrowRight') nextTime=Math.min(dur-0.05,cur+5);
-    else if(e.code==='Home') nextTime=0;
-    else if(e.code==='End') nextTime=Math.max(0,dur-0.05);
-    if(nextTime!==null){
-      e.preventDefault();
-      audio.currentTime=nextTime;
-      dragPct=nextTime/dur*100;
-      setBarFill(progressBar,progressFill,dragPct);
-      timeCurrent.textContent=fmt(nextTime);
-    }
+  repeatBtn.addEventListener('click', function(){
+    repeatOn = !repeatOn;
+    audio.loop = repeatOn;
+    repeatBtn.classList.toggle('is-on', repeatOn);
+    repeatBtn.setAttribute('aria-pressed', String(repeatOn));
+    repeatBtn.title = repeatOn ? '单曲循环：开' : '单曲循环：关';
   });
 
-  /* ===== 彩虹音量条 ===== */
-  function applyVolumePct(pct){
-    pct=clampPct(pct);
-    var v=pct/100;
-    audio.volume=v;
-    audio.muted=v<=0.001;
-    setBarFill(volumeBar,volumeFill,pct);
-    if(v>0.001) lastVol=v;
-    muteBtn.title=audio.muted?'取消静音':'静音';
-    muteBtn.setAttribute('aria-label',audio.muted?'取消静音':'静音');
+  /* ===== 音频事件 ===== */
+  audio.addEventListener('loadedmetadata', function(){
+    if(isFinite(audio.duration)) timeTotalEl.textContent = fmtTime(audio.duration);
+    measureBars();
+  });
+  audio.addEventListener('durationchange', function(){
+    if(isFinite(audio.duration)) timeTotalEl.textContent = fmtTime(audio.duration);
+  });
+  audio.addEventListener('play', function(){
+    playing = true;
+    updatePlayState();
+    audioStatus.textContent = '播放中';
+    renderPlaylist();
+  });
+  audio.addEventListener('pause', function(){
+    playing = false;
+    updatePlayState();
+    audioStatus.textContent = '已暂停';
+    renderPlaylist();
+  });
+  audio.addEventListener('waiting', function(){ if(playing) audioStatus.textContent = '缓冲中'; });
+  audio.addEventListener('playing', function(){ if(playing) audioStatus.textContent = '播放中'; });
+  audio.addEventListener('error', function(){
+    playing = false;
+    updatePlayState();
+    audioStatus.textContent = '音频加载失败';
+  });
+  audio.addEventListener('ended', function(){
+    if(repeatOn){ audio.currentTime = 0; audio.play().catch(function(){}); return; }
+    nextTrack();
+  });
+
+  var lastSec = -1;
+  function tick(){
+    var dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+    if(!dragging){
+      var cur = audio.currentTime || 0;
+      if(dur > 0){
+        var pct = Math.max(0, Math.min(1, cur / dur));
+        progressFill.style.width = (pct * 100).toFixed(2) + '%';
+        progressBar.setAttribute('aria-valuenow', Math.round(pct * 100));
+      }
+      var sec = Math.floor(cur);
+      if(sec !== lastSec){
+        lastSec = sec;
+        timeCurrentEl.textContent = fmtTime(cur);
+        var activeTrack = playlistEl.querySelector('.track.active .t-dur');
+        if(activeTrack) activeTrack.textContent = fmtTime(cur);
+      }
+      updateLyricByTime(cur);
+    }
+    requestAnimationFrame(tick);
   }
-  var volDragging=false;
-  volumeBar.addEventListener('pointerdown',function(e){
-    if(e.pointerType==='mouse' && e.button!==0) return;
-    volDragging=true;
-    volumeBar.classList.add('dragging');
-    applyVolumePct(pctFromPointer(volumeBar,e));
-    try{ volumeBar.setPointerCapture(e.pointerId); }catch(err){}
+
+  window.addEventListener('resize', function(){
+    measureBars();
   });
-  volumeBar.addEventListener('pointermove',function(e){
-    if(!volDragging) return;
-    applyVolumePct(pctFromPointer(volumeBar,e));
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden) measureBars();
   });
-  function endVolumeDrag(e){
-    if(!volDragging) return;
-    volDragging=false;
-    volumeBar.classList.remove('dragging');
-    try{ volumeBar.releasePointerCapture(e.pointerId); }catch(err){}
+
+  audio.volume = 1;
+  audio.loop = false;
+  setVolumeFill(1);
+  applyMute();
+  if(TRACKS.length){
+    loadTrack(0, false);
+  }else{
+    trackTitleEl.textContent = '暂无歌曲';
+    playlistEl.innerHTML = '<div style="padding:18px 4px;font-size:13px;color:#9ca3af">歌曲数据为空</div>';
   }
-  volumeBar.addEventListener('pointerup',endVolumeDrag);
-  volumeBar.addEventListener('pointercancel',endVolumeDrag);
-  volumeBar.addEventListener('keydown',function(e){
-    var cur=parseFloat(volumeBar.getAttribute('aria-valuenow'))||0,next=null;
-    if(e.code==='ArrowLeft'||e.code==='ArrowDown') next=cur-5;
-    else if(e.code==='ArrowRight'||e.code==='ArrowUp') next=cur+5;
-    else if(e.code==='Home') next=0;
-    else if(e.code==='End') next=100;
-    if(next!==null){
-      e.preventDefault();
-      applyVolumePct(next);
-      if(next<=0) lastVol=0.85;
-    }
-  });
-  muteBtn.addEventListener('click',function(){
-    if(audio.muted || audio.volume<=0.001){
-      var v=lastVol>0.001?lastVol:0.85;
-      applyVolumePct(v*100);
-    }else{
-      applyVolumePct(0);
-    }
-  });
-
-  playBtn.addEventListener('click',playPause);
-  prevBtn.addEventListener('click',prev);
-  nextBtn.addEventListener('click',function(){next(false)});
-  shuffleBtn.addEventListener('click',function(){ shuffle=!shuffle; updateShuffleUI(); });
-  repeatBtn.addEventListener('click',function(){
-    repeat = repeat==='all' ? 'one' : repeat==='one' ? 'off' : 'all';
-    updateRepeatUI();
-  });
-  randomBtn.addEventListener('click',function(){
-    if(tracks.length<2){ loadTrack(0,true); return; }
-    var n=idx; while(n===idx) n=Math.floor(Math.random()*tracks.length);
-    loadTrack(n,true);
-  });
-
-  audio.addEventListener('loadedmetadata',function(){ if(isFinite(audio.duration)&&audio.duration>0) timeTotal.textContent=fmt(audio.duration); });
-  audio.addEventListener('durationchange',function(){ if(isFinite(audio.duration)&&audio.duration>0) timeTotal.textContent=fmt(audio.duration); });
-  audio.addEventListener('play',function(){ setStatus(''); syncPlayBtn(); startTick(); });
-  audio.addEventListener('playing',function(){ setStatus(''); syncPlayBtn(); startTick(); });
-  audio.addEventListener('pause',function(){ syncPlayBtn(); if(raf){cancelAnimationFrame(raf);raf=0;} });
-  audio.addEventListener('ended',function(){ next(true); });
-  audio.addEventListener('waiting',function(){ setStatus('缓冲中…'); });
-  audio.addEventListener('canplay',function(){ if(audioStatus.textContent==='缓冲中…') setStatus(''); });
-  audio.addEventListener('error',function(){ setStatus('音频加载失败，请检查网络后重试'); syncPlayBtn(); });
-  audio.addEventListener('timeupdate',function(){
-    if(!dragging && audio.paused){
-      var dur=currentDuration();
-      var pct=dur?(audio.currentTime||0)/dur*100:0;
-      setBarFill(progressBar,progressFill,pct);
-      timeCurrent.textContent=fmt(audio.currentTime||0);
-    }
-  });
-
-  document.addEventListener('keydown',function(e){
-    var tag=(document.activeElement&&document.activeElement.tagName)||'';
-    if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(tag)) return;
-    if(e.code==='Space'){ e.preventDefault(); playPause(); }
-    else if(e.code==='ArrowRight' && e.altKey){ e.preventDefault(); audio.currentTime=Math.min(currentDuration(),(audio.currentTime||0)+5); }
-    else if(e.code==='ArrowLeft' && e.altKey){ e.preventDefault(); audio.currentTime=Math.max(0,(audio.currentTime||0)-5); }
-  });
-  window.addEventListener('resize',function(){ layoutBars(); });
-
-  audio.volume=0.85;
-  updateShuffleUI();
-  updateRepeatUI();
-  loadTrack(0,false);
-  layoutBars();
-  requestAnimationFrame(layoutBars);
+  requestAnimationFrame(tick);
 })();
 </script>
-<script src="/visit.js"></script>
 </body>
 </html>
