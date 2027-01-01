@@ -94,8 +94,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px;b
 }
 .progress-fill{box-shadow:0 0 6px rgba(125,211,252,.32)}
 
-/* 控制按钮 */
-.console{display:flex;align-items:center;justify-content:center;gap:18px;padding:14px 16px 18px;border-top:1px solid #f2f2f2}
+/* 控制按钮：播放按钮严格居中，两侧按钮按中心对称排布 */
+.console{position:relative;display:flex;align-items:center;justify-content:center;min-height:72px;padding:14px 16px 18px;border-top:1px solid #f2f2f2}
+.console > #prevBtn{position:absolute;right:calc(50% + 70px);top:0;bottom:0;margin:auto 0}
+.console-right{position:absolute;left:calc(50% + 70px);top:0;bottom:0;display:flex;align-items:center;gap:14px}
 .ctrl{
   width:40px;height:40px;border-radius:50%;flex:none;
   display:inline-flex;align-items:center;justify-content:center;
@@ -109,7 +111,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px;b
 
 /* 与首页一模一样的彩虹播放按钮 */
 @property --play-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
-.play-stage{display:flex;flex-direction:column;align-items:center;gap:4px}
+.play-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px}
 .play-btn{
   appearance:none;-webkit-appearance:none;border:none;background:none;padding:2px 6px;margin:0;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
@@ -145,6 +147,8 @@ body.is-playing .play-disc .ico-pause{display:block}
 @keyframes eq-bounce{0%{transform:scaleY(.55)}100%{transform:scaleY(1.05)}}
 @keyframes play-pulse{0%{transform:scale(.96);opacity:.55}100%{transform:scale(1.32);opacity:0}}
 @keyframes play-rainbow{0%{--play-angle:0deg}100%{--play-angle:360deg}}
+/* 点击播放时的音符彩屑（与首页一致） */
+.music-note{position:fixed;z-index:9998;pointer-events:none;font-weight:800;line-height:1;will-change:transform,opacity;text-shadow:0 0 10px rgba(255,255,255,.9);-webkit-user-select:none;user-select:none}
 
 /* 歌词：默认显示，当前行逐字跳动彩蛋与首页一致 */
 .lyrics-panel{padding:4px 18px 10px;border-top:1px solid #f2f2f2}
@@ -259,17 +263,30 @@ body.drawer-open{overflow:hidden}
   .lyrics-panel{padding:2px 12px 8px}
   .lyric-line{font-size:15px}
   .lyric-line.active{font-size:17px}
-  .console{padding:12px 8px 14px;gap:10px}
+  .console{min-height:66px;padding:12px 8px 14px}
+  .console > #prevBtn{right:calc(50% + 51px)}
+  .console-right{left:calc(50% + 51px);gap:8px}
+  .ctrl,.lyric-toggle{width:36px;height:36px}
+  .console .icon-btn{width:34px;height:34px}
+  .play-btn{padding:2px 2px;gap:4px}
+  .play-eq{gap:2px}
+  .play-eq span{width:2px}
   .track{grid-template-columns:20px 40px minmax(0,1fr) auto;gap:9px}
   .track .thumb{width:40px;height:40px}
 }
 @media (max-width:360px){
-  .console{gap:6px;padding:12px 6px 14px}
-  .ctrl,.lyric-toggle{width:36px;height:36px}
+  .console{min-height:62px;padding:12px 6px 14px}
+  .console > #prevBtn{right:calc(50% + 49px)}
+  .console-right{left:calc(50% + 49px);gap:6px}
+  .ctrl,.lyric-toggle{width:34px;height:34px}
   .lyric-toggle{font-size:12px}
   .console .icon-btn{width:32px;height:32px}
-  .play-btn{padding:2px 2px;gap:4px}
-  .play-eq span{width:2px}
+}
+@media (max-width:340px){
+  .console{min-height:58px;padding:12px 4px 14px}
+  .console > #prevBtn{right:calc(50% + 31px)}
+  .console-right{left:calc(50% + 31px)}
+  .play-eq{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   .ly-char.now{animation:none}
@@ -328,13 +345,15 @@ body.drawer-open{overflow:hidden}
             <span class="play-eq play-eq-right" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
           </button>
         </div>
-        <button class="ctrl" id="nextBtn" type="button" aria-label="下一首" title="下一首">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8V4z" fill="currentColor" stroke="none"/><path d="M19 5v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        </button>
-        <button class="ctrl lyric-toggle" id="lyricToggle" type="button" aria-expanded="true" aria-controls="lyricsPanel" aria-label="收起歌词" title="收起歌词">词</button>
-        <button class="icon-btn" id="drawerOpenBtn" type="button" aria-label="打开歌曲列表" title="歌曲列表" aria-expanded="false" aria-controls="playlistDrawer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
-        </button>
+        <div class="console-right">
+          <button class="ctrl" id="nextBtn" type="button" aria-label="下一首" title="下一首">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8V4z" fill="currentColor" stroke="none"/><path d="M19 5v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button class="ctrl lyric-toggle" id="lyricToggle" type="button" aria-expanded="true" aria-controls="lyricsPanel" aria-label="收起歌词" title="收起歌词">词</button>
+          <button class="icon-btn" id="drawerOpenBtn" type="button" aria-label="打开歌曲列表" title="歌曲列表" aria-expanded="false" aria-controls="playlistDrawer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+          </button>
+        </div>
       </div>
     </section>
   </main>
@@ -476,8 +495,8 @@ body.drawer-open{overflow:hidden}
         '<span class="t-info"><span class="t-title">' + escapeHtml(tr.title || '') + '</span><span class="t-artist">' + escapeHtml(tr.artist || '周杰伦') + '</span></span>' +
         '<span class="t-dur">' + dur + '</span>';
 
-      btn.addEventListener('click', function(){
-        if(i === current) playPause();
+      btn.addEventListener('click', function(ev){
+        if(i === current) playPause(ev);
         else loadTrack(i, true);
         closeDrawer();
       });
@@ -760,16 +779,46 @@ body.drawer-open{overflow:hidden}
     playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');
     playBtn.title = playing ? '暂停' : '播放';
   }
-  function playPause(){
+  function playPause(ev){
     if(!TRACKS.length) return;
     if(audio.paused){
       audio.play().then(function(){
         playing = true; updatePlayState();
+        var x, y;
+        if(ev && typeof ev.clientX === 'number' && (ev.clientX || ev.clientY)){
+          x = ev.clientX; y = ev.clientY;
+        }else{
+          var r = playBtn.getBoundingClientRect();
+          x = r.left + r.width / 2; y = r.top + r.height / 2;
+        }
+        celebrateMusicStart(x, y);
       }).catch(function(){
         playing = false; updatePlayState();
       });
     }else{
       audio.pause();
+    }
+  }
+  /* 音符彩屑：与首页 celebrateMusicStart 相同 */
+  function celebrateMusicStart(t, e){
+    var n = ["♪","♫","♬","♪","♫","♩","♪","♫","♬","♪"];
+    var a = ["#ff2d8a","#ff8a3d","#ffd43b","#2fd39b","#38bdf8","#a855f7"];
+    for(var i = 0; i < 10; i++){
+      var r = document.createElement("span");
+      r.className = "music-note";
+      r.textContent = n[i % n.length];
+      r.style.left = (t + 44 * (Math.random() - .5)) + "px";
+      r.style.top = (e - 8) + "px";
+      r.style.color = a[i % a.length];
+      r.style.fontSize = (16 + 14 * Math.random()) + "px";
+      document.body.appendChild(r);
+      var o = 180 * (Math.random() - .5), s = 90 + 140 * Math.random(), l = 60 * (Math.random() - .5);
+      var c = r.animate([
+        {transform:"translate(-50%, -50%) scale(0.5) rotate(0deg)",opacity:0},
+        {transform:"translate(calc(-50% + " + (.35 * o) + "px), calc(-50% - " + (.35 * s) + "px)) scale(1.15) rotate(" + (.4 * l) + "deg)",opacity:1,offset:.25},
+        {transform:"translate(calc(-50% + " + o + "px), calc(-50% - " + s + "px)) scale(0.8) rotate(" + l + "deg)",opacity:0}
+      ],{duration:1100 + 500 * Math.random(),delay:180 * Math.random(),easing:"cubic-bezier(0.2, 0.65, 0.3, 1)",fill:"both"});
+      c.onfinish = c.oncancel = function(){ r.remove(); };
     }
   }
   function seekTo(sec){
