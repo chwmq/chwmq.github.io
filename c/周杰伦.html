@@ -104,9 +104,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px;b
 .ctrl:hover{background:var(--soft)}
 .ctrl:active{transform:scale(.96)}
 .ctrl svg{width:18px;height:18px;display:block}
-.lyric-toggle{font-size:13px;font-weight:600;letter-spacing:0;line-height:1}
-.lyric-toggle[aria-expanded="true"]{background:#111;color:#fff;border-color:#111}
-.lyric-toggle[aria-expanded="true"]:hover{background:#2a2a2a}
+.lyric-toggle{width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:#111;font-size:14px;font-weight:700;letter-spacing:0;line-height:1}
+.lyric-toggle:hover,.lyric-toggle:active{background:transparent;color:#111;transform:none}
 
 /* 与首页一模一样的彩虹播放按钮 */
 @property --play-angle{syntax:"<angle>";inherits:false;initial-value:0deg}

@@ -124,7 +124,9 @@ html[data-theme="night"] .coffee-link:hover,html[data-theme="night"] .contributo
 
 .articles{padding-top:10px;scroll-margin-top:0}
 
-.hero{touch-action:pan-x}
+.hero{touch-action:pan-y}
+
+@media (hover:hover) and (pointer:fine){html{scroll-behavior:auto}}
 
 .module-nav{position:sticky;top:10px;z-index:40;align-self:center;display:flex;align-items:center;justify-content:center;gap:2px;max-width:100%;padding:5px 7px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.92);box-shadow:0 8px 24px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.95);transition:background .2s ease,border-color .2s ease,box-shadow .2s ease}
 
@@ -1008,6 +1010,10 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
 
   var lockUntil=0,rafId=0,scrollIdle=0,safetyTimer=0,programmatic=false;
 
+  var motionQuery=window.matchMedia('(hover: none) and (pointer: coarse)');
+
+  function useScrollAnim(){return motionQuery.matches}
+
   function articlesTop(){return Math.max(0,Math.round(articles.getBoundingClientRect().top+window.pageYOffset))}
 
   function near(a,b){return Math.abs(a-b)<=4}
@@ -1041,6 +1047,12 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
     var dist=y-startY;
     if(Math.abs(dist)<1){root.classList.remove('is-scrolling');return}
     stopAnim();
+    if(!useScrollAnim()){
+      programmatic=true;
+      window.scrollTo(0,y);
+      programmatic=false;
+      return;
+    }
     root.classList.add('is-scrolling');
     var abs=Math.abs(dist);
     var dur=Math.min(980,Math.max(560,460+abs*0.58));
@@ -1090,7 +1102,7 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
 
   window.addEventListener('wheel',function(e){
 
-    if(e.ctrlKey) return;
+    if(!useScrollAnim()||e.ctrlKey) return;
 
     var now=performance.now();
 
@@ -1106,27 +1118,32 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
 
   },{passive:false});
 
-  var touchStartY=null;
+  var touchStartY=null,touchStartX=null;
 
   window.addEventListener('touchstart',function(e){
 
-    if(e.touches.length!==1||performance.now()<lockUntil){touchStartY=null;return}
+    if(e.touches.length!==1){touchStartY=null;return}
+
+    if(touchStartY===null){
+      stopAnim();
+      programmatic=false;
+      lockUntil=0;
+    }
 
     touchStartY=e.touches[0].clientY;
+    touchStartX=e.touches[0].clientX;
 
   },{passive:true});
 
   window.addEventListener('touchmove',function(e){
 
-    if(e.touches.length!==1) return;
-
-    if(performance.now()<lockUntil){e.preventDefault();return}
-
-    if(touchStartY===null) return;
+    if(!useScrollAnim()||e.touches.length!==1||touchStartY===null) return;
 
     var dy=touchStartY-e.touches[0].clientY;
 
-    if(Math.abs(dy)<8) return;
+    var dx=(touchStartX===null?0:touchStartX)-e.touches[0].clientX;
+
+    if(Math.abs(dy)<6||Math.abs(dx)>Math.abs(dy)) return;
 
     var y=window.pageYOffset, top=articlesTop();
 
@@ -1206,7 +1223,7 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
 
       var top = Math.round(section.getBoundingClientRect().top + window.pageYOffset);
 
-      window.scrollTo({top: top, behavior: "smooth"});
+      window.scrollTo({top: top, behavior: window.matchMedia('(hover: none) and (pointer: coarse)').matches ? "smooth" : "auto"});
 
     }
 
