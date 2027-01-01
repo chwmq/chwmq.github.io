@@ -3,21 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#b4d2f0">
 <title>周杰伦 · CHWMQ</title>
 <style>
 *{box-sizing:border-box}
 :root{
-  --ink:#111;
-  --muted:#999;
+  --ink:#0f172a;
+  --muted:#64748b;
   --soft:#f4f4f4;
-  --lyric-row:52px;
+  --lyric-row:48px;
   --ease:cubic-bezier(.22,.61,.36,1);
 }
 html,body{min-height:100%}
 body{
   margin:0;
-  background:#fff;
+  background:#bcd8f2;
   color:var(--ink);
   font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   overflow-x:hidden;
@@ -29,22 +29,51 @@ a{color:inherit;text-decoration:none}
 button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px;border-radius:8px}
 ::selection{background:#111;color:#fff}
 ::-webkit-scrollbar{width:6px;height:6px}
-::-webkit-scrollbar-track{background:#fff}
-::-webkit-scrollbar-thumb{background:#d4d4d4;border-radius:999px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.28);border-radius:999px}
+::-webkit-scrollbar-thumb{background:#d4d4d4;border:2px solid rgba(255,255,255,.75);border-radius:999px}
 
-.app{max-width:520px;margin:0 auto;padding:36px 20px 48px}
+/* 与首页一致的云海背景 */
+.bg-cloudsea{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  contain:layout paint style;
+  background:linear-gradient(180deg,#b4d2f0 0,#cbe2f8 28%,#e4f0fc 50%,#c8dff6 72%,#aac9e9 100%);
+}
+.bg-cloudsea::before,.bg-cloudsea::after{
+  content:"";position:absolute;left:-20%;width:140%;background-repeat:no-repeat;
+  will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.bg-cloudsea::before{
+  top:6%;height:50%;opacity:.82;
+  filter:saturate(1.18) brightness(.965) contrast(1.02);
+  background:
+    radial-gradient(22% 36% at 18% 55%,#fff 0,rgba(255,255,255,.85) 35%,rgba(255,255,255,0) 70%),
+    radial-gradient(24% 40% at 48% 40%,#fff 0,rgba(255,255,255,.8) 38%,rgba(255,255,255,0) 72%),
+    radial-gradient(20% 34% at 78% 58%,#fff 0,rgba(255,255,255,.85) 35%,rgba(255,255,255,0) 70%);
+  animation:cloud-drift-far 34s ease-in-out infinite alternate;
+}
+.bg-cloudsea::after{
+  bottom:-10%;height:68%;opacity:1;
+  filter:saturate(1.2) brightness(.94) contrast(1.03);
+  background:
+    radial-gradient(26% 42% at 10% 42%,#fff 0,rgba(255,255,255,.95) 45%,rgba(255,255,255,0) 74%),
+    radial-gradient(30% 48% at 34% 34%,#fff 0,rgba(255,255,255,.95) 42%,rgba(255,255,255,.4) 68%,rgba(255,255,255,0) 80%),
+    radial-gradient(28% 46% at 62% 48%,#fff 0,rgba(255,255,255,.95) 45%,rgba(255,255,255,0) 76%),
+    radial-gradient(24% 40% at 88% 36%,#fff 0,rgba(255,255,255,.9) 40%,rgba(255,255,255,0) 74%);
+  animation:cloud-drift-near 24s ease-in-out infinite alternate;
+}
+@keyframes cloud-drift-far{0%{transform:translateX(-3%)}100%{transform:translateX(3%)}}
+@keyframes cloud-drift-near{0%{transform:translateX(-2.5%) translateY(0)}100%{transform:translateX(2.5%) translateY(-2%)}}
+
+.app{
+  position:relative;z-index:1;max-width:520px;min-height:100vh;min-height:100svh;
+  margin:0 auto;padding:24px 20px 34px;display:flex;flex-direction:column;
+}
+main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:14px 0 26px}
 
 /* 顶栏 */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
-.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
-.back{
-  display:inline-flex;align-items:center;gap:4px;
-  padding:6px 0;color:#111;font-size:14px;font-weight:500;line-height:1;flex:none;
-}
-.back:hover{opacity:.55}
-.back:active{transform:scale(.96)}
-.back svg{width:15px;height:15px;display:block}
-.brand{font-size:13px;font-weight:700;letter-spacing:.08em;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 0;margin-bottom:4px}
+.brand{font-size:13px;font-weight:700;letter-spacing:.14em;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{
   width:40px;height:40px;border-radius:50%;flex:none;
   display:inline-flex;align-items:center;justify-content:center;
@@ -56,17 +85,22 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px;b
 .icon-btn svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 
 /* 播放区 */
-.player-card{padding:0}
-.player-main{padding:18px 0 14px}
+.player-card{
+  width:100%;padding:26px 22px 20px;border-radius:24px;
+  background:rgba(255,255,255,.72);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 20px 50px rgba(30,64,120,.14),0 2px 8px rgba(30,64,120,.06);
+}
+.player-main{padding:0 0 12px}
 .track-title{
-  margin:0 0 7px;font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.5px;color:#111;
+  margin:0 0 7px;font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.5px;color:#0f172a;
   text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.track-sub{display:flex;align-items:center;justify-content:center;gap:8px;min-height:18px;margin-bottom:24px;font-size:14px;color:#777;white-space:nowrap;overflow:hidden}
-.track-artist{color:#555;flex:none}
+.track-sub{display:flex;align-items:center;justify-content:center;gap:8px;min-height:18px;margin-bottom:22px;font-size:14px;color:#52657a;white-space:nowrap;overflow:hidden}
+.track-artist{color:#334155;flex:none}
 
 /* 进度条（与首页同款彩虹进度条） */
-.progress-row{display:flex;align-items:center;gap:10px}
+.progress-row{display:flex;align-items:center;gap:10px;padding:0 2px}
 .time{min-width:32px;font-size:12px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums}
 .time.total{text-align:right}
 .progress-bar{
@@ -152,7 +186,7 @@ body.is-playing .play-disc .ico-pause{display:block}
 .music-note{position:fixed;z-index:9998;pointer-events:none;font-weight:800;line-height:1;will-change:transform,opacity;text-shadow:0 0 10px rgba(255,255,255,.9);-webkit-user-select:none;user-select:none}
 
 /* 歌词：默认显示，当前行逐字跳动彩蛋与首页一致 */
-.lyrics-panel{padding:14px 0 6px}
+.lyrics-panel{padding:12px 0 4px}
 .lyrics{position:relative;height:calc(var(--lyric-row) * 5);overflow:visible;transition:height .22s var(--ease)}
 .lyrics-panel.single .lyrics{height:var(--lyric-row)}
 .lyrics-panel.single .lyric-line{display:none}
@@ -160,18 +194,18 @@ body.is-playing .play-disc .ico-pause{display:block}
 .lyric-line{
   position:relative;display:block;height:var(--lyric-row);line-height:var(--lyric-row);
   margin:0;padding:0 4px;max-width:100%;
-  font-size:clamp(15px,2vw,18px);font-weight:600;color:rgba(17,17,17,.34);text-align:center;
+  font-size:clamp(15px,2vw,18px);font-weight:600;color:rgba(15,23,42,.36);text-align:center;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
   transition:color .18s var(--ease),font-size .18s var(--ease);
 }
-.lyric-line:hover{color:#333}
-.lyric-line.near{color:#8a8a8a}
+.lyric-line:hover{color:#1e293b}
+.lyric-line.near{color:rgba(15,23,42,.58)}
 .lyric-line.active{
-  color:rgba(17,17,17,.22);font-size:clamp(17px,2.2vw,21px);font-weight:800;
+  color:rgba(15,23,42,.28);font-size:clamp(17px,2.2vw,21px);font-weight:800;
   width:fit-content;max-width:100%;margin:0 auto;overflow:visible;text-overflow:clip;
 }
 .ly-char{
-  display:inline-block;color:rgba(17,17,17,.22);
+  display:inline-block;color:rgba(15,23,42,.28);
   will-change:transform;transition:color .16s ease;
 }
 .ly-char.sung{
@@ -214,7 +248,7 @@ body.drawer-open{overflow:hidden}
   width:min(100%,520px);max-height:64vh;max-height:64dvh;
   display:flex;flex-direction:column;
   background:#fff;border:0;
-  border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.14);
+  border-radius:22px 22px 0 0;box-shadow:0 -16px 46px rgba(30,64,120,.20);
   transform:translate(-50%,105%);visibility:hidden;pointer-events:none;
   transition:transform .3s var(--ease),visibility .3s var(--ease);
   padding-bottom:env(safe-area-inset-bottom,0);
@@ -242,9 +276,9 @@ body.drawer-open{overflow:hidden}
   padding:9px 10px;border:0;border-radius:10px;
   background:transparent;text-align:left;transition:background .15s ease;
 }
-.track:hover{background:#f7f7f7}
-.track.active{background:#f2f2f2}
-.track:active{background:#ededed}
+.track:hover{background:#f1f6fb}
+.track.active{background:#e8f1fa}
+.track:active{background:#dfeaf7}
 .track .num{font-size:12px;color:#b0b0b0;font-variant-numeric:tabular-nums}
 .track.active .num{color:#111;font-weight:700}
 .track .thumb{position:relative;width:44px;height:44px;border-radius:8px;overflow:hidden;background:#f2f2f2}
@@ -260,13 +294,15 @@ body.drawer-open{overflow:hidden}
 .track .t-dur{font-size:12px;color:#aaa;font-variant-numeric:tabular-nums}
 
 @media (max-width:620px){
-  :root{--lyric-row:46px}
-  .app{padding:20px 16px 36px}
-  .topbar{margin-bottom:18px}
-  .player-main{padding:14px 0 12px}
+  :root{--lyric-row:44px}
+  .app{padding:18px 14px 24px}
+  main{padding:10px 0 18px}
+  .topbar{padding:0 2px;margin-bottom:2px}
+  .player-card{padding:20px 16px 16px;border-radius:22px}
+  .player-main{padding:0 0 10px}
   .track-title{font-size:26px;margin-bottom:6px}
-  .track-sub{font-size:13px;margin-bottom:20px}
-  .lyrics-panel{padding:10px 0 4px}
+  .track-sub{font-size:13px;margin-bottom:18px}
+  .lyrics-panel{padding:8px 0 2px}
   .lyric-line{font-size:15px}
   .lyric-line.active{font-size:17px}
   .console{min-height:70px;padding:18px 0 6px}
@@ -286,7 +322,24 @@ body.drawer-open{overflow:hidden}
   .ctrl,.lyric-toggle,.console .icon-btn{width:34px;height:34px}
   .lyric-toggle{font-size:16px}
 }
+@media (max-height:680px){
+  :root{--lyric-row:42px}
+  .app{padding-top:14px;padding-bottom:16px}
+  main{padding:8px 0 12px}
+  .player-card{padding:16px 16px 12px}
+  .player-main{padding:0 0 8px}
+  .track-title{font-size:24px;margin-bottom:4px}
+  .track-sub{margin-bottom:14px}
+  .lyrics-panel{padding:6px 0 0}
+  .console{min-height:64px;padding:14px 0 0}
+}
+@media (max-width:360px) and (max-height:620px){
+  :root{--lyric-row:38px}
+  .lyric-line{font-size:14px}
+  .lyric-line.active{font-size:16px}
+}
 @media (prefers-reduced-motion:reduce){
+  .bg-cloudsea::before,.bg-cloudsea::after{animation:none}
   .ly-char.now{animation:none}
   .lyrics{transition:none}
   .playlist-drawer,.drawer-backdrop{transition:none}
@@ -299,15 +352,10 @@ body.drawer-open{overflow:hidden}
 -->
 </head>
 <body>
+<div class="bg-cloudsea" aria-hidden="true"></div>
 <div class="app">
   <header class="topbar">
-    <div class="topbar-left">
-      <a class="back" href="../index.html" aria-label="返回首页">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-        <span>返回</span>
-      </a>
-      <div class="brand">CHWMQ</div>
-    </div>
+    <div class="brand">CHWMQ</div>
   </header>
 
   <main>
