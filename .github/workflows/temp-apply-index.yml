@@ -1,0 +1,28 @@
+name: Temp apply homepage fix
+
+on:
+  push:
+    paths:
+      - '.github/workflows/temp-apply-index.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.event.head_commit.message == 'temp: trigger homepage apply'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply optimized index.html
+        run: |
+          set -euo pipefail
+          curl -fsSL 'https://aka.doubaocdn.com/s/0B0Azk0qWU' -o "$RUNNER_TEMP/index-opt.html"
+          echo "255209785f437cf8cacd867b8c4c201ed3e3342623e37205d1143fb58c56376a  $RUNNER_TEMP/index-opt.html" | sha256sum -c -
+          cp "$RUNNER_TEMP/index-opt.html" index.html
+          git config user.name 'CHWMQ'
+          git config user.email 'chwmqwork@outlook.com'
+          git add index.html
+          if git diff --cached --quiet; then echo 'no change'; exit 0; fi
+          git commit -m 'perf: 首页拖动时避免彩屑和波纹残影'
+          git push
