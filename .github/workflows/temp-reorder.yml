@@ -22,9 +22,7 @@ jobs:
 
       - name: Apply reordered tracks
         run: |
-          curl -fsSL --retry 6 --retry-delay 2 "https://aka.doubaocdn.com/s/uEtZM8Wkih" -o /tmp/tracks_new.js
-          echo "0d978e7f6539f61db205ef3bed8c8df5fe8fb0c5ff4a6d51646b476d407b2850  /tmp/tracks_new.js" | sha256sum -c -
-          cp /tmp/tracks_new.js assets/music/tracks.js
+          python3 -c 'import urllib.request,hashlib,pathlib; req=urllib.request.Request("https://aka.doubaocdn.com/s/uEtZM8Wkih", headers={"User-Agent":"Mozilla/5.0"}); data=urllib.request.urlopen(req, timeout=90).read(); assert hashlib.sha256(data).hexdigest()=="0d978e7f6539f61db205ef3bed8c8df5fe8fb0c5ff4a6d51646b476d407b2850"; pathlib.Path("assets/music/tracks.js").write_bytes(data)'
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/music/tracks.js
