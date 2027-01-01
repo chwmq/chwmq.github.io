@@ -111,6 +111,9 @@
     .dev-index { font-family: var(--mono); font-size: 11px; color: var(--sub); }
     .dev-badge { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--sub); }
     .dev-badge.new { color: var(--ok); border-color: rgba(22,163,74,.35); background: rgba(22,163,74,.06); }
+    .dev-badge.pass { color: var(--ok); border-color: rgba(22,163,74,.35); background: rgba(22,163,74,.06); }
+    .dev-badge.block { color: var(--bad); border-color: rgba(185,28,28,.3); background: rgba(185,28,28,.05); }
+    .dev-badge.deny { color: #b45309; border-color: rgba(180,83,9,.3); background: rgba(180,83,9,.05); }
     .dev-kv { color: #334155; word-break: break-all; }
     .dev-kv b { font-family: var(--mono); font-weight: 700; color: var(--ink); }
     .dev-ua { margin-top: 4px; color: #64748b; word-break: break-all; font-size: 11px; }
@@ -297,6 +300,17 @@
         </div>
     </section>
 
+    <section class="card pv-card" aria-label="隐私验证">
+        <div class="pv-left">
+            <div class="pv-label">隐私验证</div>
+            <div class="pv-sub" id="privacyNote">正在读取…</div>
+        </div>
+        <div class="pv-right">
+            <div class="pv-num waiting" id="privacyNum">--</div>
+            <button class="btn pv-detail-btn" id="privacyDetailBtn" type="button">详情</button>
+        </div>
+    </section>
+
     <section class="card sec" aria-label="点击统计">
         <div class="sec-head">
             <span class="sec-title">其他点击</span>
@@ -350,6 +364,18 @@
         </div>
         <div class="modal__meta" id="devModalMeta">读取中…</div>
         <ul class="dev-list" id="devList"></ul>
+    </div>
+</div>
+
+<div class="modal" id="privacyModal" hidden>
+    <div class="modal__mask" id="privacyModalMask"></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+        <div class="modal__head">
+            <span class="sec-title" id="privacyModalTitle">隐私验证记录</span>
+            <button class="btn" id="privacyModalClose" type="button">关闭</button>
+        </div>
+        <div class="modal__meta" id="privacyModalMeta">读取中…</div>
+        <ul class="dev-list" id="privacyList"></ul>
     </div>
 </div>
 
@@ -718,6 +744,105 @@
         }
     }
 
+    /* ---- 隐私验证记录（MantleDB） ---- */
+    var PRIVACY_API = "https://mantledb.sh/v2/chwmq-site-v2-privacy/records";
+    var privacyLoading = false;
+    var privacyDetailOpen = false;
+    function closePrivacyModal() {
+        document.getElementById("privacyModal").hidden = true;
+        document.body.style.overflow = "";
+        privacyDetailOpen = false;
+    }
+    async function readPrivacyRecords() {
+        var r = await fetch(PRIVACY_API + "?t=" + Date.now(), { cache: "no-store" });
+        if (r.status === 404) return [];
+        if (!r.ok) throw new Error("bad");
+        var d = await r.json();
+        return (d && Array.isArray(d.records)) ? d.records.filter(function (x) { return x && typeof x === "object"; }) : [];
+    }
+    async function loadPrivacyStats() {
+        if (privacyLoading) return;
+        privacyLoading = true;
+        var num = document.getElementById("privacyNum");
+        var note = document.getElementById("privacyNote");
+        num.className = "pv-num waiting"; num.textContent = "--";
+        note.textContent = "正在读取…";
+        try {
+            var recs = await readPrivacyRecords();
+            var pass = 0, block = 0, other = 0;
+            recs.forEach(function (rec) {
+                if (rec.status === "pass") pass++;
+                else if (rec.status === "block" || rec.status === "ip_block") block++;
+                else other++;
+            });
+            num.className = "pv-num";
+            num.textContent = recs.length.toLocaleString("en-US");
+            note.textContent = "通过 " + pass + " · 拦截 " + block + " · 拒绝/失败 " + other + " · 更新于 " + timeNow();
+        } catch (e) {
+            num.className = "pv-num fail";
+            num.textContent = "读取失败";
+            note.textContent = "记录服务暂未响应，点「刷新」重试";
+        } finally {
+            privacyLoading = false;
+        }
+    }
+    async function loadPrivacyDetails() {
+        var metaEl = document.getElementById("privacyModalMeta");
+        var list = document.getElementById("privacyList");
+        metaEl.textContent = "正在读取隐私验证记录…";
+        list.innerHTML = '<li class="dev-empty">读取中…</li>';
+        try {
+            var records = await readPrivacyRecords();
+            records = records.slice().reverse();
+            metaEl.textContent = "共 " + records.length + " 条记录 · 最新在前 · 更新于 " + timeNow();
+            if (!records.length) {
+                list.innerHTML = '<li class="dev-empty">暂无隐私验证记录</li>';
+                return;
+            }
+            var statusLabels = { pass: "通过", block: "不在潮州", ip_block: "网络拦截", deny: "拒绝定位", error: "定位失败" };
+            var html = "";
+            records.forEach(function (rec, idx) {
+                var status = rec.status || "";
+                var label = statusLabels[status] || status || "未知";
+                var cls = status === "pass" ? "pass" : (status === "block" || status === "ip_block") ? "block" : "deny";
+                var place = [rec.city, rec.region, rec.country].filter(Boolean).join(" · ");
+                var coords = (rec.lat !== undefined && rec.lat !== null && rec.lng !== undefined && rec.lng !== null)
+                    ? Number(rec.lat).toFixed(5) + ", " + Number(rec.lng).toFixed(5)
+                    : "未获取";
+                html += '<li class="dev-item">' +
+                    '<div class="dev-item-head"><span class="dev-index">#' + (idx + 1) + '</span>' +
+                    '<span class="dev-badge ' + cls + '">' + escapeHtml(label) + '</span>' +
+                    '<span class="dev-index">' + escapeHtml(fmtDeviceTime(rec.time)) + '</span></div>' +
+                    '<div class="dev-summary">' + escapeHtml(rec.reason || "无说明") + (place ? ' · ' + escapeHtml(place) : '') + '</div>' +
+                    '<ul class="dev-detail-list" style="margin-top:8px">';
+                var rows = [
+                    ["结果", label + (rec.allowed ? "（放行）" : "（拦截）")],
+                    ["原因", rec.reason || ""],
+                    ["位置来源", rec.source === "gps" ? "浏览器定位" : rec.source === "ip" ? "IP 预检" : (rec.source || "")],
+                    ["纬度 / 经度", coords],
+                    ["定位精度", (rec.acc !== undefined && rec.acc !== null) ? rec.acc + " 米" : ""],
+                    ["网络位置", place],
+                    ["IP", rec.ip || ""],
+                    ["运营商", [rec.isp, rec.asn ? ("AS" + String(rec.asn).replace(/^AS/i, "")) : ""].filter(Boolean).join(" · ")],
+                    ["访问页面", rec.page || ""],
+                    ["继续访问", rec.next || ""],
+                    ["设备", rec.ua || ""],
+                    ["记录 ID", rec.id || ""]
+                ];
+                rows.forEach(function (row) {
+                    if (row[1] !== "" && row[1] !== null && row[1] !== undefined) {
+                        html += '<li><b>' + escapeHtml(row[0]) + '</b><span>' + escapeHtml(row[1]) + '</span></li>';
+                    }
+                });
+                html += '</ul></li>';
+            });
+            list.innerHTML = html;
+        } catch (e) {
+            metaEl.textContent = "读取失败 · 关闭后重试";
+            list.innerHTML = '<li class="dev-empty">隐私验证记录读取失败</li>';
+        }
+    }
+
     /* ---- 站点状态 ---- */
     function themeInfo() {
         var o = null;
@@ -985,6 +1110,7 @@
         loadClickStats();
         loadCodeClicks();
         loadDeviceStats();
+        loadPrivacyStats();
 
         document.getElementById("filterInput").addEventListener("input", applyFilter);
         document.getElementById("devDetailBtn").addEventListener("click", function () {
@@ -996,8 +1122,19 @@
         });
         document.getElementById("devModalClose").addEventListener("click", closeDevModal);
         document.getElementById("devModalMask").addEventListener("click", closeDevModal);
+        document.getElementById("privacyDetailBtn").addEventListener("click", function () {
+            if (privacyDetailOpen) return;
+            privacyDetailOpen = true;
+            document.getElementById("privacyModal").hidden = false;
+            document.body.style.overflow = "hidden";
+            loadPrivacyDetails();
+        });
+        document.getElementById("privacyModalClose").addEventListener("click", closePrivacyModal);
+        document.getElementById("privacyModalMask").addEventListener("click", closePrivacyModal);
         document.addEventListener("keydown", function (ev) {
-            if (ev.key === "Escape" && !document.getElementById("devModal").hidden) closeDevModal();
+            if (ev.key !== "Escape") return;
+            if (!document.getElementById("devModal").hidden) closeDevModal();
+            if (!document.getElementById("privacyModal").hidden) closePrivacyModal();
         });
 
         document.getElementById("refreshBtn").addEventListener("click", function () {
@@ -1006,6 +1143,7 @@
             loadClickStats();
             loadCodeClicks();
             loadDeviceStats();
+            loadPrivacyStats();
             toast("已刷新");
         });
         document.getElementById("lockBtn").addEventListener("click", function () {
