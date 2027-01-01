@@ -1,0 +1,23 @@
+name: temp-apply-map-live
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: startsWith(github.event.head_commit.message, 'temp:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify map.html
+        run: |
+          curl -fsSL --max-time 60 "https://aka.doubaocdn.com/s/mZt6OdtBqe" -o map.html
+          echo "38e64c621d47220c855ead05f13b277ff9db00e140411a25ba1392e0863c6023  map.html" | sha256sum -c -
+      - name: Commit map.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add map.html
+          git diff --cached --quiet || git commit -m "地图页改为单输入框实时显示地图"
+          git push
