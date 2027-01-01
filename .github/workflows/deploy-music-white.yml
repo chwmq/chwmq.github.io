@@ -1,0 +1,64 @@
+name: Deploy music white update
+
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-music-white.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download update package
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -X POST "https://temp.sh/PPEls/music-white-update.tar.gz" -o /tmp/music-white-update.tar.gz
+          echo "402a429d6d8ba3950976d6f81f4947b21464be814ce3c6351f8b8f83c77df8fe  /tmp/music-white-update.tar.gz" | sha256sum -c -
+
+      - name: Apply update
+        run: |
+          set -euo pipefail
+          tar -xzf /tmp/music-white-update.tar.gz -C .
+          test -s 'c/周杰伦.html'
+          git rm -q --ignore-unmatch -- '.github/workflows/deploy-music-white.yml'
+
+      - name: Commit and push changes
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update Jay Chou music page: white background, black buttons, per-character lyrics, list layout"
+            git push origin HEAD:main
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
