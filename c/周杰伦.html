@@ -58,14 +58,6 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px;b
 .card{background:#fff;border:1px solid var(--line);border-radius:14px}
 .player-card{overflow:hidden}
 .player-main{padding:18px 18px 14px}
-.eyebrow-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.eyebrow{font-size:11px;color:#999;font-variant-numeric:tabular-nums;letter-spacing:.4px}
-.text-btn{
-  padding:5px 9px;border:1px solid var(--line);border-radius:7px;
-  background:#fff;color:#111;font-size:12px;line-height:1.2;white-space:nowrap;flex:none;
-}
-.text-btn:hover{background:var(--soft)}
-.text-btn[aria-expanded="true"]{background:#111;color:#fff;border-color:#111}
 .track-title{
   margin:0 0 6px;font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.3px;color:#111;
   text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -112,6 +104,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px;b
 .ctrl:hover{background:var(--soft)}
 .ctrl:active{transform:scale(.96)}
 .ctrl svg{width:18px;height:18px;display:block}
+.lyric-toggle{font-size:13px;font-weight:600;letter-spacing:0;line-height:1}
+.lyric-toggle[aria-expanded="true"]{background:#111;color:#fff;border-color:#111}
+.lyric-toggle[aria-expanded="true"]:hover{background:#2a2a2a}
 
 /* 与首页一模一样的彩虹播放按钮 */
 @property --play-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
@@ -265,9 +260,17 @@ body.drawer-open{overflow:hidden}
   .lyrics-panel{padding:2px 12px 8px}
   .lyric-line{font-size:15px}
   .lyric-line.active{font-size:17px}
-  .console{padding:12px 12px 14px;gap:16px}
+  .console{padding:12px 8px 14px;gap:10px}
   .track{grid-template-columns:20px 40px minmax(0,1fr) auto;gap:9px}
   .track .thumb{width:40px;height:40px}
+}
+@media (max-width:360px){
+  .console{gap:6px;padding:12px 6px 14px}
+  .ctrl,.lyric-toggle{width:36px;height:36px}
+  .lyric-toggle{font-size:12px}
+  .console .icon-btn{width:32px;height:32px}
+  .play-btn{padding:2px 2px;gap:4px}
+  .play-eq span{width:2px}
 }
 @media (prefers-reduced-motion:reduce){
   .ly-char.now{animation:none}
@@ -288,20 +291,13 @@ body.drawer-open{overflow:hidden}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
         <span>返回</span>
       </a>
-      <div class="brand">周杰伦</div>
+      <div class="brand">CHWMQ</div>
     </div>
-    <button class="icon-btn" id="drawerOpenBtn" type="button" aria-label="打开歌曲列表" title="歌曲列表" aria-expanded="false" aria-controls="playlistDrawer">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
-    </button>
   </header>
 
   <main>
     <section class="player-card card" aria-label="播放器">
       <div class="player-main">
-        <div class="eyebrow-row">
-          <span class="eyebrow" id="trackIndex">01 / 18</span>
-          <button class="text-btn" id="lyricToggle" type="button" aria-expanded="true" aria-controls="lyricsPanel">收起歌词</button>
-        </div>
         <h1 class="track-title" id="trackTitle">加载中</h1>
         <div class="track-sub">
           <span class="track-artist" id="trackArtist">周杰伦</span>
@@ -336,6 +332,10 @@ body.drawer-open{overflow:hidden}
         <button class="ctrl" id="nextBtn" type="button" aria-label="下一首" title="下一首">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8V4z" fill="currentColor" stroke="none"/><path d="M19 5v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         </button>
+        <button class="ctrl lyric-toggle" id="lyricToggle" type="button" aria-expanded="true" aria-controls="lyricsPanel" aria-label="收起歌词" title="收起歌词">词</button>
+        <button class="icon-btn" id="drawerOpenBtn" type="button" aria-label="打开歌曲列表" title="歌曲列表" aria-expanded="false" aria-controls="playlistDrawer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+        </button>
       </div>
     </section>
   </main>
@@ -367,7 +367,6 @@ body.drawer-open{overflow:hidden}
   var audio = new Audio();
   audio.preload = 'metadata';
 
-  var trackIndexEl = $('trackIndex');
   var trackTitleEl = $('trackTitle');
   var trackArtistEl = $('trackArtist');
   var timeCurrentEl = $('timeCurrent');
@@ -422,10 +421,9 @@ body.drawer-open{overflow:hidden}
     i = ((i % TRACKS.length) + TRACKS.length) % TRACKS.length;
     current = i;
     var tr = TRACKS[i];
-    trackIndexEl.textContent = pad2(i + 1) + ' / ' + pad2(TRACKS.length);
     trackTitleEl.textContent = tr.title || '未知歌曲';
     trackArtistEl.textContent = tr.artist || '周杰伦';
-    document.title = (tr.title || '周杰伦') + ' · CHWMQ';
+    document.title = (tr.title || '周杰伦') + ' · ' + (tr.artist || '周杰伦') + ' · CHWMQ';
     timeCurrentEl.textContent = '0:00';
     timeTotalEl.textContent = '0:00';
     progressFill.style.width = '0%';
@@ -691,7 +689,8 @@ body.drawer-open{overflow:hidden}
     lyricsVisible = !!show;
     lyricsPanel.hidden = !lyricsVisible;
     lyricToggle.setAttribute('aria-expanded', String(lyricsVisible));
-    lyricToggle.textContent = lyricsVisible ? '收起歌词' : '歌词';
+    lyricToggle.setAttribute('aria-label', lyricsVisible ? '收起歌词' : '显示歌词');
+    lyricToggle.title = lyricsVisible ? '收起歌词' : '显示歌词';
     if(lyricsVisible){
       layoutActiveGradient();
       updateCharProgress(audio.currentTime || 0);
