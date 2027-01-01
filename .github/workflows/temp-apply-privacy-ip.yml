@@ -1,0 +1,23 @@
+name: temp-apply-privacy-ip
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: startsWith(github.event.head_commit.message, 'temp:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify privacy.html
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/5dhdD3dvSP" -o privacy.html
+          echo "8abcc13af423c157ad834ea86753a905e9540ba081076921dd783010e22f137b  privacy.html" | sha256sum -c -
+      - name: Commit privacy.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add privacy.html
+          git diff --cached --quiet || git commit -m "优化隐私验证IP预检：多源汇总并改为非阻断预警"
+          git push
