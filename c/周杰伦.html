@@ -187,25 +187,23 @@ body.is-playing .play-disc .ico-pause{display:block}
 
 /* 歌词：默认显示，当前行逐字跳动彩蛋与首页一致 */
 .lyrics-panel{padding:12px 0 4px}
-.lyrics{position:relative;height:calc(var(--lyric-row) * 5);overflow:visible;transition:height .22s var(--ease)}
+.lyrics{position:relative;height:calc(var(--lyric-row) * 5);overflow:hidden;transition:height .22s var(--ease)}
+.lyrics-track{display:flex;flex-direction:column;will-change:transform;transition:transform .38s cubic-bezier(.22,.61,.36,1)}
 .lyrics-panel.single .lyrics{height:var(--lyric-row)}
 .lyrics-panel.single .lyric-line{display:none}
 .lyrics-panel.single .lyric-line.active,.lyrics-panel.single .lyric-line.peek{display:block}
 .lyric-line{
-  position:relative;display:block;height:var(--lyric-row);line-height:var(--lyric-row);
+  position:relative;display:block;flex:none;height:var(--lyric-row);line-height:var(--lyric-row);
   margin:0;padding:0 4px;max-width:100%;
-  font-size:clamp(15px,2vw,17px);font-weight:500;color:rgba(15,23,42,.34);text-align:center;
+  font-size:clamp(15px,2vw,17px);font-weight:500;color:rgba(15,23,42,.42);text-align:center;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
-  transition:color .18s var(--ease);
 }
-.lyric-line:hover{color:#1e293b}
-.lyric-line.near{color:rgba(15,23,42,.56)}
 .lyric-line.active{
-  color:rgba(15,23,42,.34);font-weight:700;
+  color:rgba(15,23,42,.42);font-weight:700;
   width:fit-content;max-width:100%;margin:0 auto;overflow:visible;text-overflow:clip;
 }
 .ly-char{
-  display:inline-block;color:rgba(15,23,42,.28);
+  display:inline-block;color:inherit;
   will-change:transform;transition:color .16s ease;
 }
 .ly-char.sung{
@@ -342,7 +340,7 @@ body.drawer-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   .bg-cloudsea::before,.bg-cloudsea::after{animation:none}
   .ly-char.now{animation:none}
-  .lyrics{transition:none}
+  .lyrics,.lyrics-track{transition:none}
   .playlist-drawer,.drawer-backdrop{transition:none}
 }
 </style>
@@ -462,7 +460,7 @@ body.drawer-open{overflow:hidden}
 
   var lyricData = [];
   var lyricRowEls = [];
-  var lyricStart = 0;
+  var lyricTrackEl = null;
   var activeLyric = -1;
   var activeLineIndex = -1;
   var activeLineChars = [];
@@ -595,12 +593,12 @@ body.drawer-open{overflow:hidden}
     if(e.key === 'Escape' && drawerOpen) closeDrawer();
   });
 
-  /* 歌词：固定 5 句，当前行逐字显现 */
+  /* 歌词：视口固定 5 句，整轨平滑滚动，当前行逐字显现 */
   function buildLyrics(tr){
     lyricData = Array.isArray(tr.lyrics) ? tr.lyrics.slice() : [];
     activeLyric = -1;
-    lyricStart = 0;
     lyricRowEls = [];
+    lyricTrackEl = null;
     resetActiveLineChars();
     lyricsEl.innerHTML = '';
     if(!lyricData.length){
@@ -611,35 +609,42 @@ body.drawer-open{overflow:hidden}
       lyricsEl.appendChild(empty);
       return;
     }
-    renderLyricWindow();
-  }
-
-  function renderLyricWindow(){
-    lyricsEl.innerHTML = '';
-    lyricRowEls = [];
-    if(!lyricData.length) return;
-    var n = lyricData.length;
-    var start = 0;
-    if(activeLyric >= 0 && n > LYRIC_WINDOW){
-      start = Math.max(0, Math.min(activeLyric - 2, n - LYRIC_WINDOW));
-    }
-    lyricStart = start;
+    lyricTrackEl = document.createElement('div');
+    lyricTrackEl.className = 'lyrics-track';
     var frag = document.createDocumentFragment();
-    for(var j = 0; j < LYRIC_WINDOW && start + j < n; j++){
+    lyricData.forEach(function(item, idx){
       var row = document.createElement('p');
       row.className = 'lyric-line';
-      var idx = start + j;
       row.dataset.i = idx;
-      row.textContent = lyricData[idx].text || '';
+      row.textContent = item.text || '';
       row.addEventListener('click', (function(i){
         return function(){ seekTo(parseFloat(lyricData[i].t) || 0); };
       })(idx));
       lyricRowEls.push(row);
       frag.appendChild(row);
-    }
-    lyricsEl.appendChild(frag);
+    });
+    lyricTrackEl.appendChild(frag);
+    lyricsEl.appendChild(lyricTrackEl);
     setLyricRowClasses();
-    if(activeLyric >= 0) prepareActiveLine();
+    positionLyricTrack(true);
+  }
+
+  function positionLyricTrack(instant){
+    if(!lyricTrackEl) return;
+    var target = 'translate3d(0,0px,0)';
+    if(lyricMode !== LYRIC_ONE && activeLyric >= 0 && lyricData.length > LYRIC_WINDOW){
+      var rowSize = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lyric-row')) || 44;
+      var offset = Math.max(0, Math.min(activeLyric - 2, lyricData.length - LYRIC_WINDOW));
+      target = 'translate3d(0,' + (-offset * rowSize) + 'px,0)';
+    }
+    if(instant){
+      lyricTrackEl.style.transition = 'none';
+      lyricTrackEl.style.transform = target;
+      void lyricTrackEl.offsetHeight;
+      lyricTrackEl.style.transition = '';
+    }else{
+      lyricTrackEl.style.transform = target;
+    }
   }
 
   function resetActiveLineChars(){
@@ -659,7 +664,6 @@ body.drawer-open{overflow:hidden}
         node.style.fontSize = '';
       }
       node.classList.toggle('active', isActive);
-      node.classList.toggle('near', activeLyric >= 0 && Math.abs(i - activeLyric) === 1);
     });
     syncSingleRow();
   }
@@ -789,15 +793,11 @@ body.drawer-open{overflow:hidden}
   function setActiveLyric(i){
     if(i === activeLyric) return;
     activeLyric = i;
-    var n = lyricData.length;
-    if(!n) return;
+    if(!lyricData.length) return;
     resetActiveLineChars();
-    if(i >= 0 && n > LYRIC_WINDOW){
-      var needStart = Math.max(0, Math.min(i - 2, n - LYRIC_WINDOW));
-      if(needStart !== lyricStart){ renderLyricWindow(); return; }
-    }
     setLyricRowClasses();
     if(activeLyric >= 0) prepareActiveLine();
+    positionLyricTrack();
   }
 
   function updateLyricByTime(t){
@@ -832,9 +832,8 @@ body.drawer-open{overflow:hidden}
     lyricToggle.title = nextLabel;
     syncSingleRow();
     if(!off){
-      layoutActiveGradient();
-      updateCharProgress(audio.currentTime || 0);
       measureBars();
+      updateCharProgress(audio.currentTime || 0);
     }
   }
   lyricToggle.addEventListener('click', function(){
@@ -845,6 +844,7 @@ body.drawer-open{overflow:hidden}
   function measureBars(){
     barW = progressBar.getBoundingClientRect().width || 1;
     progressFill.style.setProperty('--bar-w', barW + 'px');
+    positionLyricTrack(true);
     layoutActiveGradient();
   }
   window.addEventListener('resize', measureBars);
