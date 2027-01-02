@@ -74,12 +74,12 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px;b
 main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:14px 0 26px}
 
 /* 顶栏 */
-.topbar{position:fixed;top:0;left:0;z-index:10;display:flex;align-items:center;gap:12px;padding:18px 22px;margin:0;pointer-events:none}
-.back{display:inline-flex;align-items:center;gap:3px;padding:6px 12px 6px 8px;border:1.5px solid #111;border-radius:8px;background:transparent;color:#111;font-size:15px;font-weight:500;line-height:1;flex:none;pointer-events:auto;transition:opacity .16s ease,transform .16s ease}
+.topbar{position:fixed;top:0;left:0;z-index:10;display:flex;align-items:center;gap:clamp(8px,1.2vw,12px);padding:clamp(12px,1.5vw,18px) clamp(14px,2vw,22px);margin:0;pointer-events:none}
+.back{display:inline-flex;align-items:center;gap:clamp(2px,.3vw,3px);padding:clamp(4px,.6vw,6px) clamp(8px,1.1vw,12px) clamp(4px,.6vw,6px) clamp(6px,.8vw,8px);border:clamp(1.2px,.15vw,1.5px) solid #111;border-radius:clamp(6px,.7vw,8px);background:transparent;color:#111;font-size:clamp(12px,1.5vw,15px);font-weight:500;line-height:1;flex:none;pointer-events:auto;transition:opacity .16s ease,transform .16s ease}
 .back:hover{opacity:.55}
 .back:active{transform:scale(.96)}
-.back svg{width:17px;height:17px;display:block}
-.brand{font-family:PeacekeeperEliteBold,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:24px;font-weight:900;letter-spacing:.12em;line-height:1;color:#0f172a;white-space:nowrap;pointer-events:auto}
+.back svg{width:clamp(13px,1.5vw,17px);height:clamp(13px,1.5vw,17px);display:block;flex:none}
+.brand{font-family:PeacekeeperEliteBold,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:clamp(17px,2.6vw,24px);font-weight:900;letter-spacing:.12em;line-height:1;color:#0f172a;white-space:nowrap;pointer-events:auto}
 .icon-btn{
   width:40px;height:40px;border-radius:50%;flex:none;
   display:inline-flex;align-items:center;justify-content:center;
@@ -304,7 +304,6 @@ body.drawer-open{overflow:hidden}
   :root{--lyric-row:44px}
   .app{padding:18px 14px 24px}
   main{padding:10px 0 18px}
-  .topbar{padding:16px 18px;margin:0}
   .player-card{padding:20px 16px 16px;border-radius:22px}
   .player-main{padding:0}
   .track-title{font-size:26px;margin-bottom:6px}
@@ -360,7 +359,7 @@ body.layout-full .progress-row{flex:none;margin:0 2px 2px}
 body.layout-full .console{flex:none;min-height:74px;padding:10px 0 2px}
 @media (max-width:620px){
   body.layout-full .app{padding:0 14px max(14px,env(safe-area-inset-bottom))}
-  body.layout-full main{padding:56px 0 0}
+  body.layout-full main{padding:50px 0 0}
   body.layout-full .player-card{padding:4px 2px 0}
   body.layout-full .track-title{font-size:26px;margin-bottom:5px}
   body.layout-full .lyrics-panel{padding:10px 0 8px}
