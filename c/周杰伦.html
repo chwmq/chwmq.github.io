@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#b4d2f0">
+<meta name="theme-color" content="#ffffff">
 <title>周杰伦 · CHWMQ</title>
 <style>
 *{box-sizing:border-box}
@@ -65,6 +65,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px;b
 @keyframes cloud-drift-far{0%{transform:translateX(-3%)}100%{transform:translateX(3%)}}
 @keyframes cloud-drift-near{0%{transform:translateX(-2.5%) translateY(0)}100%{transform:translateX(2.5%) translateY(-2%)}}
 
+/* 页面背景：纯白 */
+body{background:#fff}
+.bg-cloudsea{display:none}
+
 .app{
   position:relative;z-index:1;max-width:520px;min-height:100vh;min-height:100svh;
   margin:0 auto;padding:24px 20px 34px;display:flex;flex-direction:column;
@@ -86,17 +90,17 @@ main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;
 
 /* 播放区 */
 .player-card{
-  width:100%;padding:24px 22px 18px;border-radius:4px;
-  background:#fff;
-  border:2px solid var(--ink);
-  box-shadow:none;
+  width:100%;padding:26px 22px 20px;border-radius:24px;
+  background:rgba(255,255,255,.72);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 20px 50px rgba(30,64,120,.14),0 2px 8px rgba(30,64,120,.06);
 }
 .player-main{padding:0 0 12px}
 .track-title{
-  margin:0 0 6px;font-size:26px;line-height:1.25;font-weight:700;letter-spacing:.02em;color:var(--ink);
+  margin:0 0 7px;font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.5px;color:#0f172a;
   text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.track-sub{display:flex;align-items:center;justify-content:center;gap:8px;min-height:18px;margin-bottom:18px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.track-sub{display:flex;align-items:center;justify-content:center;gap:8px;min-height:18px;margin-bottom:22px;font-size:14px;color:#52657a;white-space:nowrap;overflow:hidden}
 .track-artist{color:#334155;flex:none}
 
 /* 进度条（与首页同款彩虹进度条） */
@@ -247,41 +251,41 @@ body.drawer-open{overflow:hidden}
   position:fixed;left:50%;bottom:0;z-index:50;
   width:min(100%,520px);max-height:64vh;max-height:64dvh;
   display:flex;flex-direction:column;
-  background:#fff;border:0;border-top:2px solid var(--ink);
-  border-radius:0;box-shadow:none;
+  background:#fff;border:0;
+  border-radius:22px 22px 0 0;box-shadow:0 -16px 46px rgba(30,64,120,.20);
   transform:translate(-50%,105%);visibility:hidden;pointer-events:none;
   transition:transform .3s var(--ease),visibility .3s var(--ease);
   padding-bottom:env(safe-area-inset-bottom,0);
 }
 .playlist-drawer.open{transform:translate(-50%,0);visibility:visible;pointer-events:auto}
-.drawer-handle{width:40px;height:3px;border-radius:0;background:var(--ink);margin:10px auto 4px;flex:none}
+.drawer-handle{width:38px;height:4px;border-radius:999px;background:#d0d0d0;margin:10px auto 4px;flex:none}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 18px 10px;flex:none}
 .drawer-title{display:flex;align-items:baseline;gap:8px;min-width:0}
-.drawer-title h2{margin:0;font-size:16px;font-weight:700;color:var(--ink)}
-.drawer-title span{font-size:12px;color:var(--muted)}
+.drawer-title h2{margin:0;font-size:17px;font-weight:700;color:#111}
+.drawer-title span{font-size:12px;color:#999}
 .drawer-close{
-  width:32px;height:32px;border-radius:4px;flex:none;
+  width:32px;height:32px;border-radius:50%;flex:none;
   display:inline-flex;align-items:center;justify-content:center;
-  background:transparent;color:var(--ink);transition:background .16s ease;
+  background:transparent;color:#111;transition:background .16s ease;
 }
-.drawer-close:hover{background:#f1f5f9}
+.drawer-close:hover{background:#f2f2f2}
 .drawer-close svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .playlist{
   flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-  display:flex;flex-direction:column;gap:0;padding:0 10px 10px;
+  display:flex;flex-direction:column;gap:2px;padding:0 10px 10px;
 }
 .track{
   width:100%;display:grid;grid-template-columns:22px 44px minmax(0,1fr) auto;
   align-items:center;gap:12px;flex:none;
-  padding:9px 10px;border:0;border-radius:4px;
+  padding:9px 10px;border:0;border-radius:10px;
   background:transparent;text-align:left;transition:background .15s ease;
 }
-.track:hover{background:#f4f4f5}
-.track.active{background:var(--ink);color:#fff}
-.track:active{background:#1e293b}
+.track:hover{background:#f1f6fb}
+.track.active{background:#e8f1fa}
+.track:active{background:#dfeaf7}
 .track .num{font-size:12px;color:#b0b0b0;font-variant-numeric:tabular-nums}
-.track.active .num{color:#fff;font-weight:700}
-.track .thumb{position:relative;width:44px;height:44px;border-radius:3px;overflow:hidden;background:#f2f2f2}
+.track.active .num{color:#111;font-weight:700}
+.track .thumb{position:relative;width:44px;height:44px;border-radius:8px;overflow:hidden;background:#f2f2f2}
 .track .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .track .thumb-fb{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -289,8 +293,7 @@ body.drawer-open{overflow:hidden}
 }
 .track .t-info{min-width:0;display:flex;flex-direction:column;gap:2px}
 .track .t-title{font-size:14px;font-weight:500;color:#111;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.track.active .t-title{font-weight:600;color:#fff}
-.track.active .t-artist,.track.active .t-dur{color:rgba(255,255,255,.62)}
+.track.active .t-title{font-weight:700}
 .track .t-artist{font-size:12px;color:#999;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track .t-dur{font-size:12px;color:#aaa;font-variant-numeric:tabular-nums}
 
@@ -299,10 +302,10 @@ body.drawer-open{overflow:hidden}
   .app{padding:18px 14px 24px}
   main{padding:10px 0 18px}
   .topbar{padding:0 2px;margin-bottom:2px}
-  .player-card{padding:20px 16px 14px}
+  .player-card{padding:20px 16px 16px;border-radius:22px}
   .player-main{padding:0 0 10px}
-  .track-title{font-size:24px;margin-bottom:5px}
-  .track-sub{font-size:13px;margin-bottom:16px}
+  .track-title{font-size:26px;margin-bottom:6px}
+  .track-sub{font-size:13px;margin-bottom:18px}
   .lyrics-panel{padding:8px 0 2px}
   .lyric-line{font-size:15px}
   .console{min-height:70px;padding:18px 0 6px}
@@ -328,8 +331,8 @@ body.drawer-open{overflow:hidden}
   main{padding:8px 0 12px}
   .player-card{padding:16px 16px 12px}
   .player-main{padding:0 0 8px}
-  .track-title{font-size:22px;margin-bottom:4px}
-  .track-sub{margin-bottom:12px}
+  .track-title{font-size:24px;margin-bottom:4px}
+  .track-sub{margin-bottom:14px}
   .lyrics-panel{padding:6px 0 0}
   .console{min-height:64px;padding:14px 0 0}
 }
