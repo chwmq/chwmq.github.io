@@ -95,16 +95,16 @@ main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   box-shadow:0 20px 50px rgba(30,64,120,.14),0 2px 8px rgba(30,64,120,.06);
 }
-.player-main{padding:0 0 12px}
+.player-main{padding:0}
 .track-title{
   margin:0 0 7px;font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.5px;color:#0f172a;
   text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.track-sub{display:flex;align-items:center;justify-content:center;gap:8px;min-height:18px;margin-bottom:22px;font-size:14px;color:#52657a;white-space:nowrap;overflow:hidden}
+.track-sub{display:flex;align-items:center;justify-content:center;gap:8px;min-height:18px;margin-bottom:0;font-size:14px;color:#52657a;white-space:nowrap;overflow:hidden}
 .track-artist{color:#334155;flex:none}
 
 /* 进度条（与首页同款彩虹进度条） */
-.progress-row{display:flex;align-items:center;gap:10px;padding:0 2px}
+.progress-row{display:flex;align-items:center;gap:10px;padding:0 4px;margin:0 0 2px}
 .time{min-width:32px;font-size:12px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums}
 .time.total{text-align:right}
 .progress-bar{
@@ -133,7 +133,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;
 .progress-fill{box-shadow:0 0 6px rgba(125,211,252,.32)}
 
 /* 控制按钮：播放按钮严格居中，两侧按钮按中心对称排布 */
-.console{position:relative;display:flex;align-items:center;justify-content:center;min-height:78px;padding:22px 0 8px}
+.console{position:relative;display:flex;align-items:center;justify-content:center;min-height:78px;padding:16px 0 6px}
 .console-left{position:absolute;right:calc(50% + 70px);top:0;bottom:0;display:flex;align-items:center;gap:14px}
 .console-right{position:absolute;left:calc(50% + 70px);top:0;bottom:0;display:flex;align-items:center;gap:14px}
 .ctrl{
@@ -190,7 +190,7 @@ body.is-playing .play-disc .ico-pause{display:block}
 .music-note{position:fixed;z-index:9998;pointer-events:none;font-weight:800;line-height:1;will-change:transform,opacity;text-shadow:0 0 10px rgba(255,255,255,.9);-webkit-user-select:none;user-select:none}
 
 /* 歌词：默认显示，当前行逐字跳动彩蛋与首页一致 */
-.lyrics-panel{padding:12px 0 4px}
+.lyrics-panel{padding:14px 0 12px}
 .lyrics{position:relative;height:calc(var(--lyric-row) * 5);overflow:hidden;transition:height .22s var(--ease)}
 .lyrics-track{display:flex;flex-direction:column;will-change:transform;transition:transform .38s cubic-bezier(.22,.61,.36,1)}
 .lyrics-panel.single .lyrics{height:var(--lyric-row)}
@@ -303,12 +303,12 @@ body.drawer-open{overflow:hidden}
   main{padding:10px 0 18px}
   .topbar{padding:0 2px;margin-bottom:2px}
   .player-card{padding:20px 16px 16px;border-radius:22px}
-  .player-main{padding:0 0 10px}
+  .player-main{padding:0}
   .track-title{font-size:26px;margin-bottom:6px}
-  .track-sub{font-size:13px;margin-bottom:18px}
-  .lyrics-panel{padding:8px 0 2px}
+  .track-sub{font-size:13px;margin-bottom:0}
+  .lyrics-panel{padding:14px 0 10px}
   .lyric-line{font-size:15px}
-  .console{min-height:70px;padding:18px 0 6px}
+  .console{min-height:70px;padding:14px 0 4px}
   .console-left{right:calc(50% + 51px);gap:8px}
   .console-right{left:calc(50% + 51px);gap:8px}
   .ctrl,.lyric-toggle,.console .icon-btn{width:36px;height:36px}
@@ -330,11 +330,11 @@ body.drawer-open{overflow:hidden}
   .app{padding-top:14px;padding-bottom:16px}
   main{padding:8px 0 12px}
   .player-card{padding:16px 16px 12px}
-  .player-main{padding:0 0 8px}
+  .player-main{padding:0}
   .track-title{font-size:24px;margin-bottom:4px}
-  .track-sub{margin-bottom:14px}
-  .lyrics-panel{padding:6px 0 0}
-  .console{min-height:64px;padding:14px 0 0}
+  .track-sub{margin-bottom:0}
+  .lyrics-panel{padding:10px 0 8px}
+  .console{min-height:64px;padding:12px 0 0}
 }
 @media (max-width:360px) and (max-height:620px){
   :root{--lyric-row:38px}
@@ -367,17 +367,18 @@ body.drawer-open{overflow:hidden}
         <div class="track-sub">
           <span class="track-artist" id="trackArtist">周杰伦</span>
         </div>
-        <div class="progress-row">
-          <span class="time" id="timeCurrent">0:00</span>
-          <div class="progress-bar" id="progressBar" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <div class="progress-fill" id="progressFill"></div>
-          </div>
-          <span class="time total" id="timeTotal">0:00</span>
-        </div>
       </div>
 
       <div class="lyrics-panel" id="lyricsPanel">
         <div class="lyrics" id="lyrics"></div>
+      </div>
+
+      <div class="progress-row">
+        <span class="time" id="timeCurrent">0:00</span>
+        <div class="progress-bar" id="progressBar" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="time total" id="timeTotal">0:00</span>
       </div>
 
       <div class="console">
