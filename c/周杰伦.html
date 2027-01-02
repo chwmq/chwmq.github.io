@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#b4d2f0">
 <title>周杰伦 · CHWMQ</title>
 <style>
 @font-face{font-family:PeacekeeperEliteBold;src:url("../Tencent Peacekeeper Elite Bold-subset.ttf") format("truetype");font-weight:900;font-style:normal;font-display:swap;unicode-range:U+0043,U+0048,U+0057,U+004D,U+0051}
@@ -66,9 +66,6 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px;b
 @keyframes cloud-drift-far{0%{transform:translateX(-3%)}100%{transform:translateX(3%)}}
 @keyframes cloud-drift-near{0%{transform:translateX(-2.5%) translateY(0)}100%{transform:translateX(2.5%) translateY(-2%)}}
 
-/* 页面背景：纯白 */
-body{background:#fff}
-.bg-cloudsea{display:none}
 
 .app{
   position:relative;z-index:1;max-width:520px;min-height:100vh;min-height:100svh;
@@ -96,8 +93,8 @@ main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;
 /* 播放区 */
 .player-card{
   width:100%;padding:26px 22px 20px;border-radius:24px;
-  background:rgba(255,255,255,.72);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  background:transparent;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
   box-shadow:none;
 }
 .player-main{padding:0}
