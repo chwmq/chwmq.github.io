@@ -76,7 +76,11 @@ body{background:#fff}
 main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:14px 0 26px}
 
 /* 顶栏 */
-.topbar{position:fixed;top:0;left:0;z-index:10;padding:18px 22px;margin:0;pointer-events:none}
+.topbar{position:fixed;top:0;left:0;z-index:10;display:flex;align-items:center;gap:12px;padding:18px 22px;margin:0;pointer-events:none}
+.back{display:inline-flex;align-items:center;gap:2px;padding:6px 0;color:#111;font-size:15px;font-weight:500;line-height:1;flex:none;pointer-events:auto;transition:opacity .16s ease}
+.back:hover{opacity:.55}
+.back:active{transform:scale(.96)}
+.back svg{width:17px;height:17px;display:block}
 .brand{font-size:24px;font-weight:800;letter-spacing:.12em;line-height:1;color:#0f172a;white-space:nowrap;pointer-events:auto}
 .icon-btn{
   width:40px;height:40px;border-radius:50%;flex:none;
@@ -357,6 +361,10 @@ body.drawer-open{overflow:hidden}
 <div class="bg-cloudsea" aria-hidden="true"></div>
 <div class="app">
   <header class="topbar">
+    <a class="back" href="../index.html" aria-label="返回首页" title="返回首页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      <span>返回</span>
+    </a>
     <div class="brand">CHWMQ</div>
   </header>
 
