@@ -83,6 +83,9 @@ main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;
 .back:active{transform:scale(.96)}
 .back svg{width:17px;height:17px;display:block}
 .brand{font-family:PeacekeeperEliteBold,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:24px;font-weight:900;letter-spacing:.12em;line-height:1;color:#0f172a;white-space:nowrap;pointer-events:auto}
+.layout-toggle{position:fixed;top:18px;right:22px;z-index:10;padding:6px 12px;border:1.5px solid #111;border-radius:8px;background:transparent;color:#111;font-size:15px;font-weight:500;line-height:1;flex:none;transition:opacity .16s ease,transform .16s ease}
+.layout-toggle:hover{opacity:.55}
+.layout-toggle:active{transform:scale(.96)}
 .icon-btn{
   width:40px;height:40px;border-radius:50%;flex:none;
   display:inline-flex;align-items:center;justify-content:center;
@@ -345,6 +348,37 @@ body.drawer-open{overflow:hidden}
   :root{--lyric-row:38px}
   .lyric-line{font-size:14px}
 }
+/* 全屏歌词形态（默认）：歌名置顶、歌词填满中部、进度条与控制栏置底 */
+body.layout-full{overflow:hidden}
+body.layout-full .app{height:100vh;height:100svh;min-height:0;padding:0 20px max(16px,env(safe-area-inset-bottom));overflow:hidden}
+body.layout-full main{flex:1;min-height:0;align-items:stretch;justify-content:flex-start;padding:64px 0 0}
+body.layout-full .player-card{height:100%;min-height:0;display:flex;flex-direction:column;padding:6px 4px 0;border-radius:0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+body.layout-full .player-main{flex:none;padding:0 0 4px}
+body.layout-full .track-title{font-size:30px;margin:0 0 6px}
+body.layout-full .track-sub{margin-bottom:0}
+body.layout-full .lyrics-panel{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 0 10px}
+body.layout-full .lyrics{flex:1;height:auto;min-height:0;transition:none}
+body.layout-full .lyrics-panel.single{justify-content:center}
+body.layout-full .lyrics-panel.single .lyrics{flex:none;height:var(--lyric-row)}
+body.layout-full .lyrics-panel[hidden] + .progress-row{margin-top:auto}
+body.layout-full .progress-row{flex:none;margin:0 2px 2px}
+body.layout-full .console{flex:none;min-height:74px;padding:10px 0 2px}
+@media (max-width:620px){
+  body.layout-full .app{padding:0 14px max(14px,env(safe-area-inset-bottom))}
+  body.layout-full main{padding:56px 0 0}
+  body.layout-full .player-card{padding:4px 2px 0}
+  body.layout-full .track-title{font-size:26px;margin-bottom:5px}
+  body.layout-full .lyrics-panel{padding:10px 0 8px}
+  body.layout-full .console{min-height:68px;padding:10px 0 2px}
+  .layout-toggle{top:16px;right:18px}
+}
+@media (max-height:680px){
+  body.layout-full main{padding:52px 0 0}
+  body.layout-full .player-card{padding:2px 2px 0}
+  body.layout-full .track-title{font-size:24px;margin-bottom:3px}
+  body.layout-full .lyrics-panel{padding:6px 0 6px}
+  body.layout-full .console{min-height:62px;padding:8px 0 0}
+}
 @media (prefers-reduced-motion:reduce){
   .bg-cloudsea::before,.bg-cloudsea::after{animation:none}
   .ly-char.now{animation:none}
@@ -358,7 +392,7 @@ body.drawer-open{overflow:hidden}
 </script>
 -->
 </head>
-<body>
+<body class="layout-full">
 <div class="bg-cloudsea" aria-hidden="true"></div>
 <div class="app">
   <header class="topbar">
@@ -368,6 +402,7 @@ body.drawer-open{overflow:hidden}
     </a>
     <div class="brand">CHWMQ</div>
   </header>
+  <button class="layout-toggle" id="layoutToggle" type="button" aria-label="切换到卡片形态" title="切换到卡片形态">卡片</button>
 
   <main>
     <section class="player-card card" aria-label="播放器">
@@ -458,6 +493,7 @@ body.drawer-open{overflow:hidden}
   var lyricsEl = $('lyrics');
   var lyricsPanel = $('lyricsPanel');
   var lyricToggle = $('lyricToggle');
+  var layoutToggle = $('layoutToggle');
   var playlistEl = $('playlist');
   var playlistMeta = $('playlistMeta');
   var drawer = $('playlistDrawer');
@@ -469,6 +505,7 @@ body.drawer-open{overflow:hidden}
   var playing = false;
   var LYRIC_OFF = 0, LYRIC_ONE = 1, LYRIC_FULL = 2;
   var lyricMode = LYRIC_FULL;
+  var layoutMode = 'full';
   var drawerOpen = false;
 
   var lyricData = [];
@@ -642,12 +679,22 @@ body.drawer-open{overflow:hidden}
     positionLyricTrack(true);
   }
 
+  function visibleLyricRows(){
+    var rowSize = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lyric-row')) || 44;
+    var h = lyricsEl.clientHeight || 0;
+    var rows = Math.floor(h / rowSize);
+    if(!rows || rows < 1) rows = LYRIC_WINDOW;
+    return Math.max(3, rows);
+  }
+
   function positionLyricTrack(instant){
     if(!lyricTrackEl) return;
     var target = 'translate3d(0,0px,0)';
-    if(lyricMode !== LYRIC_ONE && activeLyric >= 0 && lyricData.length > LYRIC_WINDOW){
+    var winRows = visibleLyricRows();
+    if(lyricMode !== LYRIC_ONE && activeLyric >= 0 && lyricData.length > winRows){
       var rowSize = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lyric-row')) || 44;
-      var offset = Math.max(0, Math.min(activeLyric - 2, lyricData.length - LYRIC_WINDOW));
+      var focus = Math.floor(winRows / 2);
+      var offset = Math.max(0, Math.min(activeLyric - focus, lyricData.length - winRows));
       target = 'translate3d(0,' + (-offset * rowSize) + 'px,0)';
     }
     if(instant){
@@ -853,6 +900,40 @@ body.drawer-open{overflow:hidden}
     setLyricMode(nextLyricMode(lyricMode));
   });
 
+  /* 形态切换：全屏歌词（默认）/ 卡片 */
+  function setLayoutMode(mode){
+    layoutMode = mode === 'compact' ? 'compact' : 'full';
+    var full = layoutMode === 'full';
+    document.body.classList.toggle('layout-full', full);
+    document.body.classList.toggle('layout-compact', !full);
+    if(layoutToggle){
+      layoutToggle.textContent = full ? '卡片' : '全屏';
+      var label = full ? '切换到卡片形态' : '切换到全屏歌词形态';
+      layoutToggle.setAttribute('aria-label', label);
+      layoutToggle.title = label;
+    }
+    requestAnimationFrame(function(){
+      measureBars();
+      positionLyricTrack(true);
+      if(activeLyric >= 0) layoutActiveGradient();
+    });
+  }
+  if(layoutToggle){
+    layoutToggle.addEventListener('click', function(){
+      setLayoutMode(layoutMode === 'full' ? 'compact' : 'full');
+    });
+  }
+  if(window.ResizeObserver){
+    var lyricResizeRaf = 0;
+    new ResizeObserver(function(){
+      if(lyricResizeRaf) return;
+      lyricResizeRaf = requestAnimationFrame(function(){
+        lyricResizeRaf = 0;
+        measureBars();
+      });
+    }).observe(lyricsEl);
+  }
+
   /* 进度条拖拽 */
   function measureBars(){
     barW = progressBar.getBoundingClientRect().width || 1;
@@ -1024,6 +1105,7 @@ body.drawer-open{overflow:hidden}
     requestAnimationFrame(tick);
   }
 
+  setLayoutMode('full');
   if(TRACKS.length){
     loadTrack(0, false);
     setLyricMode(LYRIC_FULL);
