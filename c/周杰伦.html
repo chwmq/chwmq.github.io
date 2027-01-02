@@ -83,9 +83,6 @@ main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;
 .back:active{transform:scale(.96)}
 .back svg{width:17px;height:17px;display:block}
 .brand{font-family:PeacekeeperEliteBold,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:24px;font-weight:900;letter-spacing:.12em;line-height:1;color:#0f172a;white-space:nowrap;pointer-events:auto}
-.layout-toggle{position:fixed;top:18px;right:22px;z-index:10;padding:6px 12px;border:1.5px solid #111;border-radius:8px;background:transparent;color:#111;font-size:15px;font-weight:500;line-height:1;flex:none;transition:opacity .16s ease,transform .16s ease}
-.layout-toggle:hover{opacity:.55}
-.layout-toggle:active{transform:scale(.96)}
 .icon-btn{
   width:40px;height:40px;border-radius:50%;flex:none;
   display:inline-flex;align-items:center;justify-content:center;
@@ -113,6 +110,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;
 
 /* 进度条（与首页同款彩虹进度条） */
 .progress-row{display:flex;align-items:center;gap:10px;padding:0 4px;margin:0 0 2px}
+.lyrics-panel[hidden] + .progress-row{margin-top:14px}
 .time{min-width:32px;font-size:12px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums}
 .time.total{text-align:right}
 .progress-bar{
@@ -370,7 +368,6 @@ body.layout-full .console{flex:none;min-height:74px;padding:10px 0 2px}
   body.layout-full .track-title{font-size:26px;margin-bottom:5px}
   body.layout-full .lyrics-panel{padding:10px 0 8px}
   body.layout-full .console{min-height:68px;padding:10px 0 2px}
-  .layout-toggle{top:16px;right:18px}
 }
 @media (max-height:680px){
   body.layout-full main{padding:52px 0 0}
@@ -402,7 +399,6 @@ body.layout-full .console{flex:none;min-height:74px;padding:10px 0 2px}
     </a>
     <div class="brand">CHWMQ</div>
   </header>
-  <button class="layout-toggle" id="layoutToggle" type="button" aria-label="切换到卡片形态" title="切换到卡片形态">卡片</button>
 
   <main>
     <section class="player-card card" aria-label="播放器">
@@ -493,7 +489,6 @@ body.layout-full .console{flex:none;min-height:74px;padding:10px 0 2px}
   var lyricsEl = $('lyrics');
   var lyricsPanel = $('lyricsPanel');
   var lyricToggle = $('lyricToggle');
-  var layoutToggle = $('layoutToggle');
   var playlistEl = $('playlist');
   var playlistMeta = $('playlistMeta');
   var drawer = $('playlistDrawer');
@@ -505,7 +500,6 @@ body.layout-full .console{flex:none;min-height:74px;padding:10px 0 2px}
   var playing = false;
   var LYRIC_OFF = 0, LYRIC_ONE = 1, LYRIC_FULL = 2;
   var lyricMode = LYRIC_FULL;
-  var layoutMode = 'full';
   var drawerOpen = false;
 
   var lyricData = [];
@@ -879,11 +873,17 @@ body.layout-full .console{flex:none;min-height:74px;padding:10px 0 2px}
   function nextLyricMode(mode){
     return mode === LYRIC_FULL ? LYRIC_ONE : (mode === LYRIC_ONE ? LYRIC_OFF : LYRIC_FULL);
   }
+  function syncLayoutMode(mode){
+    var full = mode === LYRIC_FULL;
+    document.body.classList.toggle('layout-full', full);
+    document.body.classList.toggle('layout-compact', !full);
+  }
   function setLyricMode(mode){
     lyricMode = mode;
     var off = mode === LYRIC_OFF;
     lyricsPanel.hidden = off;
     lyricsPanel.classList.toggle('single', mode === LYRIC_ONE);
+    syncLayoutMode(mode);
     lyricToggle.setAttribute('aria-expanded', String(!off));
     lyricToggle.setAttribute('data-mode', lyricModeName(mode));
     var next = nextLyricMode(mode);
@@ -895,34 +895,15 @@ body.layout-full .console{flex:none;min-height:74px;padding:10px 0 2px}
       measureBars();
       updateCharProgress(audio.currentTime || 0);
     }
+    requestAnimationFrame(function(){
+      measureBars();
+      positionLyricTrack(true);
+      if(!off) updateCharProgress(audio.currentTime || 0);
+    });
   }
   lyricToggle.addEventListener('click', function(){
     setLyricMode(nextLyricMode(lyricMode));
   });
-
-  /* 形态切换：全屏歌词（默认）/ 卡片 */
-  function setLayoutMode(mode){
-    layoutMode = mode === 'compact' ? 'compact' : 'full';
-    var full = layoutMode === 'full';
-    document.body.classList.toggle('layout-full', full);
-    document.body.classList.toggle('layout-compact', !full);
-    if(layoutToggle){
-      layoutToggle.textContent = full ? '卡片' : '全屏';
-      var label = full ? '切换到卡片形态' : '切换到全屏歌词形态';
-      layoutToggle.setAttribute('aria-label', label);
-      layoutToggle.title = label;
-    }
-    requestAnimationFrame(function(){
-      measureBars();
-      positionLyricTrack(true);
-      if(activeLyric >= 0) layoutActiveGradient();
-    });
-  }
-  if(layoutToggle){
-    layoutToggle.addEventListener('click', function(){
-      setLayoutMode(layoutMode === 'full' ? 'compact' : 'full');
-    });
-  }
   if(window.ResizeObserver){
     var lyricResizeRaf = 0;
     new ResizeObserver(function(){
@@ -1105,7 +1086,6 @@ body.layout-full .console{flex:none;min-height:74px;padding:10px 0 2px}
     requestAnimationFrame(tick);
   }
 
-  setLayoutMode('full');
   if(TRACKS.length){
     loadTrack(0, false);
     setLyricMode(LYRIC_FULL);
