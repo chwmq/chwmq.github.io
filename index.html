@@ -1124,12 +1124,7 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
     root.style.scrollBehavior='';
   }
 
-  function bottomY(){
-    var d=document.documentElement;
-    return Math.max(0,Math.round((d.scrollHeight||document.body.scrollHeight)-window.innerHeight));
-  }
-
-  function go(y,customDur){
+  function go(y){
     clearTimeout(safetyTimer);
     var startY=window.pageYOffset;
     var dist=y-startY;
@@ -1143,7 +1138,7 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
     }
     root.classList.add('is-scrolling');
     var abs=Math.abs(dist);
-    var dur=customDur||Math.min(400,Math.max(240,220+abs*0.18));
+    var dur=Math.min(400,Math.max(240,220+abs*0.18));
     var start=performance.now();
     programmatic=true;
     lockUntil=start+dur+260;
@@ -1168,13 +1163,6 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
 
   function goArticles(){go(articlesTop())}
 
-  function goBottom(){
-    var y=bottomY();
-    var dist=y-window.pageYOffset;
-    if(dist<2) return;
-    go(y,Math.min(460,Math.max(300,300+dist*0.45)));
-  }
-
   function goHome(){window.scrollTo({top:0,behavior:'instant'})}
 
   var hint=document.querySelector('.scroll-hint');
@@ -1197,20 +1185,16 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
     if(!useScrollAnim()) window.scrollTo(0,articlesTop());
   });
 
-  var touchActive=false,touchStartY=null,touchStartX=null,touchHandled=false,touchTarget=null;
+  var touchActive=false,touchStartY=null,touchStartX=null,touchHandled=false;
 
   window.addEventListener('touchstart',function(e){
 
-    touchActive=false;touchHandled=false;touchStartY=null;touchStartX=null;touchTarget=null;
+    touchActive=false;touchHandled=false;touchStartY=null;touchStartX=null;
 
     if(!useScrollAnim()||e.touches.length!==1||rafId) return;
 
-    var top=articlesTop();
-    var y=window.pageYOffset;
-
-    if(y<top-2){touchTarget="articles"}
-    else if(y<bottomY()-2){touchTarget="bottom"}
-    else return;
+    // 只在首页 hero 区域拦截上滑，文章列表与页脚保持浏览器原生滚动
+    if(window.pageYOffset>=articlesTop()-2) return;
 
     touchActive=true;
     touchStartY=e.touches[0].clientY;
@@ -1241,16 +1225,16 @@ function frame(t){const e=Math.min(.05,(t-lastFrame)/1e3);lastFrame=t;if(audioPl
     touchHandled=true;
     touchStartY=null;
 
-    if(touchTarget==="bottom"){goBottom()}else{goArticles()}
+    goArticles();
 
   },{passive:false});
 
   window.addEventListener('touchend',function(){
-    touchActive=false;touchHandled=false;touchStartY=null;touchStartX=null;touchTarget=null;
+    touchActive=false;touchHandled=false;touchStartY=null;touchStartX=null;
   },{passive:true});
 
   window.addEventListener('touchcancel',function(){
-    touchActive=false;touchHandled=false;touchStartY=null;touchStartX=null;touchTarget=null;
+    touchActive=false;touchHandled=false;touchStartY=null;touchStartX=null;
   },{passive:true});
 
 })();
